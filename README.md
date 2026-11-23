@@ -10,3 +10,9 @@ Mr. Carr's science animations for Earth & Space Science and Environmental Scienc
 | The Fastest Thing Ever Built (Unit 3, Kepler's laws) | Earth & Space Science | `fastest-thing-ever-built/` |
 | Oil Spill Clean Up Simulation | Environmental Science | `oil-spill-cleanup/` |
 | How Fracking Works | Environmental Science | `how-fracking-works/` |
+
+## Class Tools
+
+| Tool | Folder |
+| --- | --- |
+| Class Timer: countdown with a Pop out button that puts it in a small always-on-top box (Chrome). Add `?m=3` to the link for a different start time. | `timer/` |

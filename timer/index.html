@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Timer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#dfe3e8;--accent:#c2410c;--warn:#b45309;--done:#b91c1c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center}
+main{width:100%;max-width:560px;padding:24px 16px;text-align:center}
+h1{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 14px;font-weight:600}
+.howto{font-size:14px;color:var(--muted);margin:18px 0 0;line-height:1.45}
+#timer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 16px 16px;transition:background .3s,border-color .3s}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(64px,22vw,140px);line-height:1;letter-spacing:.02em}
+#timer.warn #clock{color:var(--warn)}
+#timer.done{background:var(--done);border-color:var(--done)}
+#timer.done #clock,#timer.done .label{color:#fff}
+.label{font-size:13px;color:var(--muted);margin-top:6px;min-height:1.2em}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+button{font:inherit;font-size:15px;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;min-width:44px;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;min-width:96px}
+button.pop{background:#374151;border-color:#374151;color:#fff;font-weight:600}
+.presets button{font-size:14px;padding:6px 10px}
+.presets button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+label.sound{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:12px;cursor:pointer}
+/* Compact layout when the timer is in the small floating window */
+body.mini{background:#fff}
+body.mini main{padding:6px;max-width:none}
+body.mini #timer{border:0;border-radius:0;padding:4px 6px 6px;height:100vh;display:flex;flex-direction:column;justify-content:center}
+body.mini #clock{font-size:min(30vw,52vh)}
+body.mini .row{margin-top:6px;gap:6px}
+body.mini .presets,body.mini .pop,body.mini label.sound,body.mini .label{display:none}
+body.mini button{padding:4px 10px;min-height:32px;font-size:14px}
+body.mini button.primary{min-width:70px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Class Timer</h1>
+  <div id="timer">
+    <div id="clock">5:00</div>
+    <div class="label" id="label">Ready</div>
+    <div class="row">
+      <button class="primary" id="startBtn">Start</button>
+      <button id="resetBtn">Reset</button>
+      <button id="minus" title="Take off 1 minute">&minus;1</button>
+      <button id="plus" title="Add 1 minute">+1</button>
+    </div>
+    <div class="row presets" id="presets"></div>
+    <div class="row">
+      <button class="pop" id="popBtn">Pop out</button>
+    </div>
+    <label class="sound"><input type="checkbox" id="sound" checked> Beep at 0:00</label>
+  </div>
+  <p class="howto" id="howto">Click <b>Pop out</b> to put the timer in a small box that stays on top. Then go back to the agenda tab. Keep this tab open. Closing it closes the box.</p>
+</main>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var startMin = parseFloat(params.get('m'));
+  if (!(startMin > 0 && startMin <= 120)) startMin = 5;
+
+  var total = Math.round(startMin * 60);   // seconds the timer resets to
+  var left = total;                         // seconds remaining
+  var endAt = null;                         // timestamp when running
+  var tick = null;
+  var beeped = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var timerEl = $('timer'), clock = $('clock'), label = $('label'), startBtn = $('startBtn');
+  var soundEl = $('sound'), popBtn = $('popBtn'), howto = $('howto');
+  var HOWTO = howto.innerHTML;
+
+  function fmt(s){
+    s = Math.max(0, Math.ceil(s));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function render(){
+    clock.textContent = fmt(left);
+    timerEl.classList.toggle('warn', left > 0 && left <= 60);
+    timerEl.classList.toggle('done', left <= 0);
+    startBtn.textContent = endAt ? 'Pause' : (left <= 0 ? 'Restart' : (left < total ? 'Resume' : 'Start'));
+    label.textContent = left <= 0 ? "Time's up" : (endAt ? 'Running' : (left < total ? 'Paused' : 'Ready'));
+    document.title = (left <= 0 ? "Time's up" : fmt(left)) + ' | Timer';
+  }
+
+  function start(){
+    if (left <= 0) { left = total; beeped = false; }
+    endAt = Date.now() + left * 1000;
+    clearInterval(tick);
+    tick = setInterval(update, 200);
+    render();
+  }
+  function pause(){
+    if (!endAt) return;
+    left = (endAt - Date.now()) / 1000;
+    endAt = null; clearInterval(tick); render();
+  }
+  function reset(){
+    endAt = null; clearInterval(tick); left = total; beeped = false; render();
+  }
+  function update(){
+    left = (endAt - Date.now()) / 1000;
+    if (left <= 0) {
+      left = 0; endAt = null; clearInterval(tick);
+      if (!beeped) { beeped = true; if (soundEl.checked) beep(); }
+    }
+    render();
+  }
+  function setTotal(sec){
+    total = Math.max(60, Math.min(120 * 60, sec));
+    var running = !!endAt;
+    endAt = null; clearInterval(tick); left = total; beeped = false;
+    if (running) start(); else render();
+    markPreset();
+  }
+  function adjust(delta){
+    if (endAt) { endAt += delta * 1000; if (endAt < Date.now()) endAt = Date.now(); update(); }
+    else { left = Math.max(0, left + delta); if (left > 0) beeped = false; render(); }
+  }
+
+  var ctx = null;
+  function beep(){
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.45, 0.9].forEach(function(t){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.35);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.4);
+      });
+    } catch (e) {}
+  }
+
+  // presets
+  var presetBox = $('presets');
+  [1, 2, 3, 5, 10, 15].forEach(function(m){
+    var b = document.createElement('button');
+    b.textContent = m + ' min'; b.dataset.min = m;
+    b.onclick = function(){ setTotal(m * 60); };
+    presetBox.appendChild(b);
+  });
+  function markPreset(){
+    Array.prototype.forEach.call(presetBox.children, function(b){
+      b.classList.toggle('on', +b.dataset.min * 60 === total);
+    });
+  }
+
+  startBtn.onclick = function(){
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    endAt ? pause() : start();
+  };
+  $('resetBtn').onclick = reset;
+  $('plus').onclick = function(){ adjust(60); };
+  $('minus').onclick = function(){ adjust(-60); };
+
+  // Pop out: Chrome's always-on-top mini window (Document Picture-in-Picture).
+  // Falls back to a small popup window in browsers without it.
+  var pipWin = null;
+  popBtn.onclick = async function(){
+    if (pipWin) { pipWin.close(); return; }
+    if ('documentPictureInPicture' in window) {
+      try {
+        pipWin = await documentPictureInPicture.requestWindow({ width: 300, height: 170 });
+        Array.prototype.forEach.call(document.querySelectorAll('style'), function(s){
+          pipWin.document.head.appendChild(s.cloneNode(true));
+        });
+        pipWin.document.body.className = 'mini';
+        var holder = pipWin.document.createElement('main');
+        holder.appendChild(timerEl);
+        pipWin.document.body.appendChild(holder);
+        popBtn.textContent = 'Bring back';
+        howto.textContent = 'The timer is in the small box. Keep this tab open.';
+        pipWin.addEventListener('pagehide', function(){
+          document.querySelector('main').insertBefore(timerEl, howto);
+          pipWin = null;
+          popBtn.textContent = 'Pop out';
+          howto.innerHTML = HOWTO;
+        });
+        return;
+      } catch (e) { pipWin = null; }
+    }
+    // Fallback: a plain small window (not always on top)
+    var url = location.pathname + '?m=' + (total / 60) + '&mini=1';
+    window.open(url, 'classTimer', 'width=320,height=200,menubar=no,toolbar=no,location=no,status=no');
+  };
+
+  if (params.get('mini') === '1') { document.body.className = 'mini'; }
+  if (params.get('start') === '1') start();
+
+  markPreset();
+  render();
+})();
+</script>
+</body>
+</html>
