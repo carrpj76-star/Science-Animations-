@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth's Tilt and NY Seasons</title>
+<style>
+  :root {
+    --bg: #eef1f5; --panel: #ffffff; --ink: #18212d; --muted: #566273; --line: #d6dce4;
+    --june: #c2410c; --dec: #1d5fb0; --equi: #7b8594;
+    --sun: #f2b705; --sun-dark: #a87a00; --day: #d4e6f6; --night: #334055;
+    --ground: #e1e8d8; --ground-line: #a7b699; --sky: #f6f9fd; --accent: #0f5f73;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.4; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 14px 16px 22px; }
+  header { margin-bottom: 10px; }
+  h1 { font-size: 1.45rem; margin: 0 0 2px; letter-spacing: -0.01em; }
+  .target { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  .target b { color: var(--ink); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+
+  .guide { display: flex; gap: 14px; align-items: center; padding: 10px 14px; margin-bottom: 12px; border-left: 5px solid var(--accent); }
+  .count { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); white-space: nowrap; min-width: 6.5em; }
+  #caption { margin: 0; flex: 1; font-size: 1.02rem; min-height: 2.9em; display: flex; align-items: center; }
+  .nav { display: flex; gap: 8px; flex-shrink: 0; }
+  button { font: inherit; font-size: 0.9rem; border: 1px solid var(--line); background: #f6f8fa; color: var(--ink); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+  button:hover { background: #e9edf2; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #0b4b5b; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .panel { padding: 10px 12px; margin: 0; }
+  .panel h2, .data h2 { font-size: 1rem; margin: 0; }
+  .sub { font-size: 0.82rem; color: var(--muted); margin: 1px 0 0; }
+  .panel svg { display: block; width: 100%; height: auto; margin-top: 4px; }
+  figcaption { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-top: 4px; }
+  .key { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 22px; height: 5px; border-radius: 3px; }
+  .dash { display: inline-block; width: 22px; height: 0; border-top: 2px dashed var(--muted); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+  .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .clock { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+  .clock b { color: var(--ink); font-variant-numeric: tabular-nums; min-width: 4.8em; text-align: right; font-size: 0.95rem; }
+  .clock button { padding: 4px 10px; font-size: 0.82rem; min-width: 4.8em; }
+
+  .bottom { display: grid; grid-template-columns: minmax(270px, 1fr) 2.2fr; gap: 12px; }
+  .controls, .data { padding: 12px 14px; }
+  .controls label { font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; }
+  #tiltOut { font-size: 1.7rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; margin: 6px 0 8px; accent-color: var(--accent); height: 28px; cursor: pointer; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presets button { padding: 5px 9px; font-size: 0.84rem; }
+  .presets button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .verdict { margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #f3f6f9; border: 1px solid var(--line); }
+  .vt { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+  .vrow { display: flex; justify-content: space-between; gap: 8px; font-size: 1rem; padding: 1px 0; }
+  .vnote { font-size: 0.84rem; color: var(--muted); margin-top: 6px; }
+
+  .data-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
+  .data-head .key { font-size: 0.8rem; color: var(--muted); }
+  .gk { display: inline-block; width: 0; height: 14px; border-left: 2px dashed var(--ink); opacity: 0.6; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mn { font-weight: 700; font-size: 0.92rem; }
+  .ms { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; min-height: 2.2em; }
+  .bar { display: grid; grid-template-columns: 2.6em 1fr 6.2em; gap: 6px; align-items: center; margin: 6px 0; transition: opacity 0.3s; }
+  .bar.dim { opacity: 0.3; }
+  .tag { font-size: 0.78rem; font-weight: 700; }
+  .bar.june .tag { color: var(--june); }
+  .bar.dec .tag { color: var(--dec); }
+  .track { position: relative; height: 20px; background: #e9edf2; border-radius: 4px; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+  .bar.june .fill { background: var(--june); }
+  .bar.dec .fill { background: var(--dec); }
+  .ghost { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink); opacity: 0.6; }
+  .vals { display: flex; flex-direction: column; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .num { font-size: 0.86rem; }
+  .delta { font-size: 0.72rem; color: var(--muted); min-height: 1em; }
+
+  .terms { margin-top: 12px; padding: 0 14px; }
+  .terms summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+  .terms dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 12px; font-size: 0.9rem; }
+  .terms dt { font-weight: 700; }
+  .terms dd { margin: 0; }
+  .foot { font-size: 0.8rem; color: var(--muted); margin: 10px 2px 0; }
+
+  .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+  .halo-day { paint-order: stroke; stroke: var(--day); stroke-width: 4px; stroke-linejoin: round; }
+  .halo-ground { paint-order: stroke; stroke: var(--ground); stroke-width: 4px; stroke-linejoin: round; }
+
+  @media (max-width: 960px) {
+    .grid, .bottom { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .guide { flex-wrap: wrap; }
+    #caption { flex-basis: 100%; order: 2; }
+    .nav { order: 3; flex-wrap: wrap; }
+    .metrics { grid-template-columns: 1fr; }
+    .terms dl { grid-template-columns: 1fr; }
+    .terms dd { margin-bottom: 6px; }
+    h1 { font-size: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Earth's Tilt and New York's Seasons</h1>
+    <p class="target"><b>Learning target:</b> We are learning how the tilt of Earth's axis causes seasons so that we can predict how New York's summers and winters would change if the tilt changed.</p>
+  </header>
+
+  <section class="card guide" aria-live="polite">
+    <div class="count" id="count">Step 1 of 7</div>
+    <p id="caption"></p>
+    <div class="nav">
+      <button id="back">Back</button>
+      <button id="next" class="primary">Next</button>
+      <button id="skip">Skip to explore</button>
+      <button id="restart" hidden>Restart walkthrough</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <figure class="card panel">
+      <h2>Earth in June and December</h2>
+      <p class="sub">Side view. The axis always points the same way in space (toward Polaris).</p>
+      <svg id="orbit" viewBox="0 0 600 268" role="img" aria-label="Earth shown on opposite sides of the Sun in June and December, with its tilted axis and New York's latitude line"></svg>
+      <figcaption>
+        <span class="key"><span class="sw" style="background:var(--sun);box-shadow:0 0 0 1px #7a5a00"></span>NY's latitude (43° N) in daylight</span>
+        <span class="key"><span class="sw" style="background:#98a3b3"></span>NY's latitude in darkness</span>
+      </figcaption>
+    </figure>
+
+    <figure class="card panel">
+      <div class="panel-head">
+        <div>
+          <h2>The Sun's path over Buffalo, NY</h2>
+          <p class="sub">Higher path = higher angle. Longer path = more hours of daylight.</p>
+        </div>
+        <div class="clock">Time <b id="clock">10:00 AM</b><button id="play">Pause</button></div>
+      </div>
+      <svg id="sky" viewBox="0 0 600 296" role="img" aria-label="The Sun's path across the sky in Buffalo on June 21 and December 21"></svg>
+      <figcaption>
+        <span class="key"><span class="sw" style="background:var(--june)"></span>June 21</span>
+        <span class="key"><span class="sw" style="background:var(--dec)"></span>Dec 21</span>
+        <span class="key"><span class="dash" style="border-color:var(--equi)"></span>Mar 21 / Sep 22</span>
+        <span class="key"><span class="dash" style="border-color:var(--ink)"></span>real Earth (23.5°)</span>
+        <span class="key"><span class="dot"></span>you, standing in Buffalo</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="bottom">
+    <section class="card controls">
+      <label for="tilt">Earth's tilt <span id="tiltOut">23.5°</span></label>
+      <input type="range" id="tilt" min="0" max="35" step="0.5" value="23.5">
+      <div class="presets">
+        <button data-t="0">0° (none)</button>
+        <button data-t="10">10°</button>
+        <button data-t="23.5">23.5° (real)</button>
+        <button data-t="35">35°</button>
+      </div>
+      <div class="verdict" id="verdict"></div>
+    </section>
+
+    <section class="card data">
+      <div class="data-head">
+        <h2>Buffalo on June 21 vs. December 21</h2>
+        <span class="key"><span class="gk"></span>dashed mark = real Earth (23.5°) &nbsp; ▲▼ = change from real Earth</span>
+      </div>
+      <div class="metrics" id="metrics"></div>
+    </section>
+  </div>
+
+  <details class="card terms">
+    <summary>Key terms</summary>
+    <dl>
+      <dt>Axis</dt><dd>The imaginary line Earth spins around, running through the North and South Poles.</dd>
+      <dt>Tilt</dt><dd>How far Earth's axis leans compared to a line straight up from its orbit. Right now it is 23.5°.</dd>
+      <dt>Insolation</dt><dd>Incoming solar radiation (the Sun's energy reaching Earth).</dd>
+      <dt>Angle of insolation</dt><dd>How high the Sun is above the horizon. Higher angle = more direct rays = more heating.</dd>
+      <dt>Duration of insolation</dt><dd>How many hours the Sun is up. More hours = more heating.</dd>
+      <dt>Solstice</dt><dd>June 21 and December 21. The Sun's path in New York's sky is highest in June and lowest in December.</dd>
+      <dt>Equinox</dt><dd>Around March 21 and September 22. About 12 hours of daylight everywhere.</dd>
+    </dl>
+  </details>
+  <p class="foot">Numbers are calculated for Buffalo, NY (43° N). Times are solar time (noon = Sun at its highest). Earth's tilt really does change: it slowly swings between about 22.1° and 24.5° over roughly 41,000 years.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LAT = 43, REAL = 23.5;
+  var OY = 160, ER = 60;
+  var SKY = { cx: 300, cy: 228, R: 200, el: 14 * Math.PI / 180, az: 20 * Math.PI / 180 };
+  var NS = "http://www.w3.org/2000/svg";
+  var rad = function (d) { return d * Math.PI / 180; };
+  var deg = function (r) { return r * 180 / Math.PI; };
+
+  var rootStyle = getComputedStyle(document.documentElement);
+  var C = {};
+  ["june", "dec", "equi", "sun", "sun-dark", "day", "night", "ink", "muted", "ground", "ground-line", "sky", "accent"].forEach(function (n) {
+    C[n] = rootStyle.getPropertyValue("--" + n).trim();
+  });
+
+  /* ---------- helpers ---------- */
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function text(parent, x, y, s, attrs) {
+    var t = el("text", Object.assign({ x: x, y: y }, attrs || {}), parent);
+    t.textContent = s;
+    return t;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function fmt(v) {
+    var r = Math.round(v * 10) / 10;
+    if (r === 0) r = 0;
+    return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  }
+  function fmtHM(h) {
+    var H = Math.floor(h), M = Math.round((h - H) * 60);
+    if (M === 60) { H += 1; M = 0; }
+    return H + " h " + (M < 10 ? "0" : "") + M + " m";
+  }
+  function fmtTime(h) {
+    var H = Math.floor(h), M = Math.floor((h - H) * 12) * 5;
+    var ap = H < 12 ? "AM" : "PM";
+    var h12 = H % 12; if (h12 === 0) h12 = 12;
+    return h12 + ":" + (M < 10 ? "0" : "") + M + " " + ap;
+  }
+
+  /* ---------- the science ---------- */
+  // On the solstices the Sun's declination equals +tilt (June) or -tilt (December).
+  function noonAlt(dec) { return 90 - LAT + dec; }
+  function halfDay(dec) {
+    var x = -Math.tan(rad(LAT)) * Math.tan(rad(dec));
+    if (x <= -1) return Math.PI;
+    if (x >= 1) return 0;
+    return Math.acos(x);
+  }
+  function dayHours(dec) { return 2 * deg(halfDay(dec)) / 15; }
+  function dailyEnergy(dec) {
+    var H = halfDay(dec), p = rad(LAT), d = rad(dec);
+    return H * Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.sin(H);
+  }
+  var E_REF = dailyEnergy(REAL);
+  function energyIdx(dec) { return 100 * dailyEnergy(dec) / E_REF; }
+  function sunVec(dec, h) { // h = hour angle in radians; e = east, n = north, u = up
+    var p = rad(LAT), d = rad(dec);
+    return {
+      e: -Math.cos(d) * Math.sin(h),
+      n: Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.sin(p) * Math.cos(h),
+      u: Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(h)
+    };
+  }
+  function proj(v) {
+    var ca = Math.cos(SKY.az), sa = Math.sin(SKY.az);
+    var x = v.e * ca - v.n * sa;
+    var depth = v.e * sa + v.n * ca;
+    var up = v.u * Math.cos(SKY.el) + depth * Math.sin(SKY.el);
+    return { x: SKY.cx + SKY.R * x, y: SKY.cy - SKY.R * up };
+  }
+
+  /* ---------- walkthrough ---------- */
+  var STEPS = [
+    { tilt: 23.5, hl: "both", text: "Earth's axis is tilted 23.5°, and it always points the same direction in space (toward Polaris). Because of that, New York leans toward the Sun in June and away from the Sun in December." },
+    { tilt: 23.5, hl: "june", text: "June 21: New York leans toward the Sun. The noon Sun is high (70.5°), so the rays are more direct. The Sun is also up for about 15 hours. More direct rays for more hours = summer." },
+    { tilt: 23.5, hl: "dec", text: "December 21: New York leans away from the Sun. The noon Sun is low (23.5°), so the rays are spread out. The Sun is only up for about 9 hours. Less direct rays for fewer hours = winter." },
+    { tilt: 10, hl: "june", text: "Now decrease the tilt to 10°. In June, New York doesn't lean toward the Sun as much. The noon Sun drops to 57° and the day gets shorter. Less energy each day = cooler summers. Dashed lines show real Earth." },
+    { tilt: 10, hl: "dec", text: "In December, New York doesn't lean away from the Sun as much. The noon Sun rises to 37° and the day gets longer. More energy each day = milder winters." },
+    { tilt: 0, hl: "both", text: "Take the tilt all the way to 0°. June and December become the same: noon Sun at 47° and 12 hours of daylight. New York would have no seasons." },
+    { tilt: 10, hl: "both", text: "Bottom line: less tilt = a smaller difference between summer and winter, so cooler summers and milder winters. More tilt does the opposite. Use the slider to test it yourself." }
+  ];
+  var EXPLORE = "Explore: drag the slider or pick a tilt. Compare June and December to real Earth (dashed lines). Try 0° and 35°.";
+
+  /* ---------- state ---------- */
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var S = { tilt: REAL, hl: "both", mode: "guide", step: 0, time: reduceMotion ? 12 : 10, playing: !reduceMotion };
+  var tween = null, lastTilt = null, lastHl = null, lastNow = null;
+  function opFor(k) { return (S.hl === "both" || S.hl === k) ? 1 : 0.22; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var slider = $("tilt"), tiltOut = $("tiltOut"), countEl = $("count"), capEl = $("caption");
+  var backBtn = $("back"), nextBtn = $("next"), skipBtn = $("skip"), restartBtn = $("restart");
+  var playBtn = $("play"), clockEl = $("clock"), verdictEl = $("verdict"), metricsEl = $("metrics");
+  var presetBtns = Array.prototype.slice.call(document.querySelectorAll(".presets button"));
+
+  /* ---------- panel 1: Earth in June and December ---------- */
+  var orbitSvg = $("orbit");
+  var defs = el("defs", null, orbitSvg);
+  function marker(id, color) {
+    var m = el("marker", { id: id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, markerUnits: "userSpaceOnUse", orient: "auto" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 z", fill: color }, m);
+  }
+  marker("m-ray", "#d9a514");
+  marker("m-june", C.june);
+  marker("m-dec", C.dec);
+  marker("m-axis", C.ink);
+  var orbitG = el("g", null, orbitSvg);
+
+  function drawEarth(cx, side, key) {
+    // side = +1 when the Sun is to the right of this Earth (June), -1 when it is to the left (December)
+    var t = S.tilt, cy = OY, r = ER, col = C[key];
+    var g = el("g", { opacity: opFor(key) }, orbitG);
+    var tr = rad(t), phi = rad(LAT);
+    var a = { x: Math.sin(tr), y: -Math.cos(tr) };   // toward the North Pole (screen coords)
+    var u = { x: Math.cos(tr), y: Math.sin(tr) };    // along the equator
+    var xStart = 300 - side * 40;
+
+    // parallel rays from the Sun
+    [-44, -22, 0, 22, 44].forEach(function (dy) {
+      var xEnd = cx + side * Math.sqrt(r * r - dy * dy);
+      el("line", { x1: xStart, y1: cy + dy, x2: xEnd + side * 2, y2: cy + dy, stroke: "#e2b62e", "stroke-width": 1.4, "marker-end": "url(#m-ray)" }, g);
+    });
+
+    // night side, then day side
+    el("circle", { cx: cx, cy: cy, r: r, fill: C.night }, g);
+    el("path", { d: "M" + cx + "," + (cy - r) + " A" + r + "," + r + " 0 0 " + (side > 0 ? 1 : 0) + " " + cx + "," + (cy + r) + " Z", fill: C.day }, g);
+
+    // equator
+    el("line", { x1: cx - u.x * r, y1: cy - u.y * r, x2: cx + u.x * r, y2: cy + u.y * r, stroke: "#8a96a6", "stroke-width": 1.2, "stroke-dasharray": "3 3" }, g);
+
+    // New York's latitude circle, seen edge-on as a line
+    var c = { x: cx + a.x * r * Math.sin(phi), y: cy + a.y * r * Math.sin(phi) };
+    var hw = r * Math.cos(phi);
+    var P1 = { x: c.x + u.x * hw, y: c.y + u.y * hw };
+    var P2 = { x: c.x - u.x * hw, y: c.y - u.y * hw };
+    var s0 = Math.max(0, Math.min(1, (cx - P2.x) / (P1.x - P2.x)));
+    var Mid = { x: P2.x + s0 * (P1.x - P2.x), y: P2.y + s0 * (P1.y - P2.y) };
+    var lit = side > 0 ? [Mid, P1] : [P2, Mid];
+    var dark = side > 0 ? [P2, Mid] : [Mid, P1];
+    el("line", { x1: dark[0].x, y1: dark[0].y, x2: dark[1].x, y2: dark[1].y, stroke: "#98a3b3", "stroke-width": 4, "stroke-linecap": "round" }, g);
+    el("line", { x1: lit[0].x, y1: lit[0].y, x2: lit[1].x, y2: lit[1].y, stroke: "#7a5a00", "stroke-width": 7, "stroke-linecap": "round" }, g);
+    el("line", { x1: lit[0].x, y1: lit[0].y, x2: lit[1].x, y2: lit[1].y, stroke: C.sun, "stroke-width": 4.5, "stroke-linecap": "round" }, g);
+
+    // outline
+    el("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: "#1f2a38", "stroke-width": 1.5 }, g);
+
+    // axis
+    var nx = cx + a.x * (r + 22), ny = cy + a.y * (r + 22);
+    var sx = cx - a.x * (r + 12), sy = cy - a.y * (r + 12);
+    el("line", { x1: sx, y1: sy, x2: nx, y2: ny, stroke: "#ffffff", "stroke-width": 4.5, "stroke-linecap": "round" }, g);
+    el("line", { x1: sx, y1: sy, x2: nx, y2: ny, stroke: C.ink, "stroke-width": 2, "marker-end": "url(#m-axis)" }, g);
+    text(g, cx + a.x * (r + 36), cy + a.y * (r + 36) + 5, "N", { "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: C.ink });
+
+    // New York at noon (the end of the latitude line facing the Sun)
+    var P = side > 0 ? P1 : P2;
+    var rr = { x: (P.x - cx) / r, y: (P.y - cy) / r };
+    var tg = { x: -rr.y, y: rr.x };
+    if (tg.x * side < 0) tg = { x: -tg.x, y: -tg.y };
+
+    el("line", { x1: xStart, y1: P.y, x2: P.x + side * 2, y2: P.y, stroke: col, "stroke-width": 2.6, "marker-end": "url(#m-" + key + ")" }, g);
+    el("line", { x1: P.x - tg.x * 20, y1: P.y - tg.y * 20, x2: P.x + tg.x * 20, y2: P.y + tg.y * 20, stroke: C.ink, "stroke-width": 1.6 }, g);
+
+    var a1 = Math.atan2(tg.y, tg.x), a2 = Math.atan2(0, side);
+    var d = a2 - a1;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    var pts = [];
+    for (var i = 0; i <= 16; i++) {
+      var ang = a1 + d * i / 16;
+      pts.push((P.x + Math.cos(ang) * 16).toFixed(1) + "," + (P.y + Math.sin(ang) * 16).toFixed(1));
+    }
+    el("polyline", { points: pts.join(" "), fill: "none", stroke: col, "stroke-width": 2 }, g);
+    var am = a1 + d / 2;
+    var dec = side > 0 ? t : -t;
+    text(g, P.x + Math.cos(am) * 36, P.y + Math.sin(am) * 36 + 5, fmt(noonAlt(dec)) + "°", { "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: col, "class": "halo" });
+
+    el("circle", { cx: P.x, cy: P.y, r: 4.5, fill: "#ffffff", stroke: C.ink, "stroke-width": 2 }, g);
+    text(g, P.x - rr.x * 20, P.y - rr.y * 20 + 9, "NY", { "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: C.ink, "class": "halo-day" });
+
+    // labels
+    text(g, cx, 26, key === "june" ? "June 21" : "December 21", { "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: col });
+    var lean = t < 0.25 ? "Not tilted toward or away from the Sun"
+      : (key === "june" ? "N. Hemisphere tilted toward the Sun" : "N. Hemisphere tilted away from the Sun");
+    text(g, cx, 44, lean, { "text-anchor": "middle", "font-size": 12, fill: C.muted });
+    text(g, cx, cy + r + 30, "NY daylight: " + fmtHM(dayHours(dec)), { "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: C.ink });
+  }
+
+  function drawOrbit() {
+    clear(orbitG);
+    el("ellipse", { cx: 300, cy: OY, rx: 180, ry: 28, fill: "none", stroke: "#b8c1cd", "stroke-width": 1.2, "stroke-dasharray": "5 5" }, orbitG);
+    drawEarth(120, 1, "june");
+    drawEarth(480, -1, "dec");
+    el("circle", { cx: 300, cy: OY, r: 44, fill: C.sun, opacity: 0.2 }, orbitG);
+    el("circle", { cx: 300, cy: OY, r: 31, fill: C.sun, stroke: C["sun-dark"], "stroke-width": 1.5 }, orbitG);
+    text(orbitG, 300, OY + 5, "Sun", { "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#4a3700" });
+  }
+
+  /* ---------- panel 2: the Sun's path over Buffalo ---------- */
+  var skySvg = $("sky");
+  var skyG = el("g", null, skySvg);
+  var sunLayer = el("g", null, skySvg);
+  function makeSun(key) {
+    var g = el("g", { visibility: "hidden" }, sunLayer);
+    el("circle", { r: 14, fill: C.sun, opacity: 0.3 }, g);
+    el("circle", { r: 8.5, fill: C.sun, stroke: C[key], "stroke-width": 2.5 }, g);
+    return g;
+  }
+  var suns = { june: makeSun("june"), dec: makeSun("dec") };
+
+  function polyPts(pts) { return pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" "); }
+  function sunPath(dec) {
+    var H = halfDay(dec), pts = [];
+    for (var i = 0; i <= 80; i++) pts.push(proj(sunVec(dec, -H + 2 * H * i / 80)));
+    return pts;
+  }
+
+  function drawSky() {
+    clear(skyG);
+    var t = S.tilt, cx = SKY.cx, cy = SKY.cy, R = SKY.R, ry = R * Math.sin(SKY.el);
+
+    el("path", { d: "M" + (cx - R) + "," + cy + " A" + R + "," + R + " 0 0 1 " + (cx + R) + "," + cy, fill: C.sky, stroke: "#c3ccd8", "stroke-width": 1.2 }, skyG);
+    el("ellipse", { cx: cx, cy: cy, rx: R, ry: ry, fill: C.ground, stroke: C["ground-line"], "stroke-width": 1.2 }, skyG);
+
+    var pN = proj({ e: 0, n: 1, u: 0 }), pS = proj({ e: 0, n: -1, u: 0 }), pE = proj({ e: 1, n: 0, u: 0 }), pW = proj({ e: -1, n: 0, u: 0 });
+    el("line", { x1: pN.x, y1: pN.y, x2: pS.x, y2: pS.y, stroke: C["ground-line"], "stroke-width": 1 }, skyG);
+    el("line", { x1: pE.x, y1: pE.y, x2: pW.x, y2: pW.y, stroke: C["ground-line"], "stroke-width": 1 }, skyG);
+    var lab = { "font-size": 15, "font-weight": 700, fill: C.muted, "text-anchor": "middle" };
+    [["N", 0, 1], ["S", 0, -1], ["E", 1, 0], ["W", -1, 0]].forEach(function (q) {
+      var p = proj({ e: q[1] * 1.1, n: q[2] * 1.1, u: 0 });
+      var dx = q[0] === "E" ? 8 : (q[0] === "W" ? -8 : 0);
+      var dy = q[0] === "S" ? 12 : (q[0] === "N" ? -2 : 5);
+      text(skyG, p.x + dx, p.y + dy, q[0], lab);
+    });
+
+    // labels go in their own layer so the paths never cover them
+    var L = el("g");
+
+    // equinox path (doesn't depend on tilt)
+    el("polyline", { points: polyPts(sunPath(0)), fill: "none", stroke: C.equi, "stroke-width": 2, "stroke-dasharray": "6 5" }, skyG);
+    if (t >= 8) {
+      var lq = proj(sunVec(0, 0.62 * Math.PI / 2));
+      text(L, lq.x - 8, lq.y + 4, "Mar / Sep", { "font-size": 12, "font-weight": 600, fill: C.equi, "text-anchor": "end", "class": "halo" });
+    }
+    if (t >= 12) {
+      var nq = proj(sunVec(0, 0));
+      text(L, nq.x + 10, nq.y + 4, "47°", { "font-size": 12, "font-weight": 600, fill: C.equi, "class": "halo" });
+    }
+
+    // real Earth paths for comparison
+    if (Math.abs(t - REAL) > 0.25) {
+      [["june", REAL], ["dec", -REAL]].forEach(function (q) {
+        el("polyline", { points: polyPts(sunPath(q[1])), fill: "none", stroke: C[q[0]], "stroke-width": 1.8, "stroke-dasharray": "4 5", opacity: opFor(q[0]) * 0.6 }, skyG);
+      });
+    }
+
+    // June and December paths at the current tilt
+    [["june", t], ["dec", -t]].forEach(function (q) {
+      var k = q[0], d = q[1], op = opFor(k);
+      el("polyline", { points: polyPts(sunPath(d)), fill: "none", stroke: C[k], "stroke-width": 3.5, "stroke-linejoin": "round", opacity: op }, skyG);
+      var noon = proj(sunVec(d, 0));
+      el("line", { x1: cx, y1: cy, x2: noon.x, y2: noon.y, stroke: C[k], "stroke-width": 1.4, "stroke-dasharray": "3 4", opacity: op }, skyG);
+      el("circle", { cx: noon.x, cy: noon.y, r: 3.5, fill: C[k], opacity: op }, skyG);
+      text(L, noon.x + 12, noon.y + (k === "june" ? 0 : 17), "Noon " + fmt(noonAlt(d)) + "°", { "font-size": 14, "font-weight": 700, fill: C[k], "class": "halo", opacity: op });
+      var lp = proj(sunVec(d, 0.62 * halfDay(d)));
+      text(L, lp.x - 8, lp.y + (k === "june" ? -8 : 18), k === "june" ? "June 21" : "Dec 21", { "font-size": 13, "font-weight": 700, fill: C[k], "text-anchor": "end", "class": "halo", opacity: op });
+    });
+
+    // observer (labeled in the key below the diagram)
+    el("circle", { cx: cx, cy: cy, r: 5, fill: C.ink, stroke: "#ffffff", "stroke-width": 1.5 }, skyG);
+    skyG.appendChild(L);
+  }
+
+  function sunUp(k) {
+    var d = k === "june" ? S.tilt : -S.tilt;
+    return sunVec(d, rad((S.time - 12) * 15)).u > 0;
+  }
+  function drawSuns() {
+    var h = rad((S.time - 12) * 15);
+    ["june", "dec"].forEach(function (k) {
+      var d = k === "june" ? S.tilt : -S.tilt;
+      var v = sunVec(d, h);
+      var show = v.u > 0 && (S.hl === "both" || S.hl === k);
+      if (!show) { suns[k].setAttribute("visibility", "hidden"); return; }
+      var p = proj(v);
+      suns[k].setAttribute("visibility", "visible");
+      suns[k].setAttribute("transform", "translate(" + p.x.toFixed(1) + "," + p.y.toFixed(1) + ")");
+    });
+    clockEl.textContent = fmtTime(S.time);
+  }
+
+  /* ---------- data bars ---------- */
+  var METRICS = [
+    { id: "alt", name: "Noon Sun angle", sub: "angle of insolation", max: 90, eps: 0.05,
+      f: noonAlt, show: function (v) { return fmt(v) + "°"; }, dfmt: function (d) { return fmt(Math.abs(d)) + "°"; } },
+    { id: "hrs", name: "Hours of daylight", sub: "duration of insolation", max: 24, eps: 0.01,
+      f: dayHours, show: fmtHM, dfmt: function (d) { return fmtHM(Math.abs(d)); } },
+    { id: "eng", name: "Solar energy per day", sub: "angle + hours together (real June = 100)", max: 120, eps: 0.5,
+      f: energyIdx, show: function (v) { return String(Math.round(v)); }, dfmt: function (d) { return String(Math.round(Math.abs(d))); } }
+  ];
+  METRICS.forEach(function (m) {
+    var box = document.createElement("div");
+    box.className = "metric";
+    box.setAttribute("data-m", m.id);
+    var html = '<div class="mn">' + m.name + '</div><div class="ms">' + m.sub + "</div>";
+    ["june", "dec"].forEach(function (k) {
+      html += '<div class="bar ' + k + '"><span class="tag">' + (k === "june" ? "June" : "Dec") + "</span>" +
+        '<div class="track"><div class="fill"></div><div class="ghost"></div></div>' +
+        '<div class="vals"><b class="num"></b><span class="delta"></span></div></div>';
+    });
+    box.innerHTML = html;
+    metricsEl.appendChild(box);
+  });
+
+  function drawData() {
+    METRICS.forEach(function (m) {
+      var box = metricsEl.querySelector('[data-m="' + m.id + '"]');
+      [["june", S.tilt, REAL], ["dec", -S.tilt, -REAL]].forEach(function (q) {
+        var k = q[0], v = m.f(q[1]), r = m.f(q[2]);
+        var row = box.querySelector(".bar." + k);
+        row.querySelector(".fill").style.width = Math.max(0, Math.min(100, 100 * v / m.max)) + "%";
+        row.querySelector(".ghost").style.left = (100 * r / m.max) + "%";
+        row.querySelector(".num").textContent = m.show(v);
+        var diff = v - r;
+        row.querySelector(".delta").textContent = Math.abs(diff) < m.eps ? "\u00a0" : (diff > 0 ? "▲ " : "▼ ") + m.dfmt(diff);
+        row.classList.toggle("dim", S.hl !== "both" && S.hl !== k);
+      });
+    });
+  }
+
+  function drawVerdict() {
+    var t = S.tilt, d = t - REAL, title, summer, winter, note;
+    if (Math.abs(d) < 0.25) {
+      title = "Real Earth (23.5°)"; summer = "warm"; winter = "cold";
+      note = "This is the tilt Earth has now. Move the slider to compare.";
+    } else if (d < 0) {
+      title = "Less tilt than real Earth"; summer = "cooler than now"; winter = "milder than now";
+      note = t < 0.25 ? "No tilt at all: every day is like an equinox, so no seasons." : "Smaller difference between summer and winter.";
+    } else {
+      title = "More tilt than real Earth"; summer = "warmer than now"; winter = "colder than now";
+      note = "Bigger difference between summer and winter.";
+    }
+    verdictEl.innerHTML =
+      '<div class="vt">' + title + "</div>" +
+      '<div class="vrow"><span>NY summers</span><b style="color:var(--june)">' + summer + "</b></div>" +
+      '<div class="vrow"><span>NY winters</span><b style="color:var(--dec)">' + winter + "</b></div>" +
+      '<div class="vnote">' + note + "</div>";
+  }
+
+  function redraw() {
+    drawOrbit();
+    drawSky();
+    drawData();
+    drawVerdict();
+    tiltOut.textContent = fmt(S.tilt) + "°";
+    presetBtns.forEach(function (b) { b.classList.toggle("on", Math.abs(parseFloat(b.getAttribute("data-t")) - S.tilt) < 0.01); });
+    lastTilt = S.tilt;
+    lastHl = S.hl;
+  }
+
+  /* ---------- walkthrough controls ---------- */
+  function tweenTo(target) {
+    if (reduceMotion || Math.abs(target - S.tilt) < 0.01) { S.tilt = target; slider.value = target; tween = null; return; }
+    tween = { from: S.tilt, to: target, t0: performance.now(), ms: 400 + 45 * Math.abs(target - S.tilt) };
+  }
+  function renderGuide() {
+    var g = S.mode === "guide";
+    backBtn.hidden = !g; nextBtn.hidden = !g; restartBtn.hidden = g;
+    if (g) {
+      countEl.textContent = "Step " + (S.step + 1) + " of " + STEPS.length;
+      capEl.textContent = STEPS[S.step].text;
+      backBtn.disabled = S.step === 0;
+      nextBtn.textContent = S.step === STEPS.length - 1 ? "Explore on my own" : "Next";
+      skipBtn.hidden = S.step === STEPS.length - 1;
+    } else {
+      skipBtn.hidden = true;
+      countEl.textContent = "Explore";
+      capEl.textContent = EXPLORE;
+    }
+  }
+  function goStep(i) {
+    S.mode = "guide";
+    S.step = Math.max(0, Math.min(STEPS.length - 1, i));
+    S.hl = STEPS[S.step].hl;
+    tweenTo(STEPS[S.step].tilt);
+    renderGuide();
+  }
+  function enterExplore() {
+    if (S.mode !== "explore") { S.mode = "explore"; S.hl = "both"; renderGuide(); }
+  }
+
+  nextBtn.addEventListener("click", function () { if (S.step < STEPS.length - 1) goStep(S.step + 1); else enterExplore(); });
+  backBtn.addEventListener("click", function () { goStep(S.step - 1); });
+  skipBtn.addEventListener("click", enterExplore);
+  restartBtn.addEventListener("click", function () { goStep(0); });
+  slider.addEventListener("input", function () { tween = null; enterExplore(); S.tilt = parseFloat(slider.value); });
+  presetBtns.forEach(function (b) {
+    b.addEventListener("click", function () { enterExplore(); tweenTo(parseFloat(b.getAttribute("data-t"))); });
+  });
+  playBtn.addEventListener("click", function () {
+    S.playing = !S.playing;
+    playBtn.textContent = S.playing ? "Pause" : "Play";
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (S.mode !== "guide") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); nextBtn.click(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); if (S.step > 0) goStep(S.step - 1); }
+  });
+
+  /* ---------- animation loop ---------- */
+  function frame(now) {
+    if (tween) {
+      var k = Math.min(1, (now - tween.t0) / tween.ms);
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      S.tilt = tween.from + (tween.to - tween.from) * e;
+      if (k >= 1) { S.tilt = tween.to; tween = null; }
+      slider.value = S.tilt;
+    }
+    if (S.tilt !== lastTilt || S.hl !== lastHl) redraw();
+    if (S.playing && lastNow !== null) {
+      var dt = Math.min(0.1, (now - lastNow) / 1000);
+      var visibleUp = (S.hl !== "dec" && sunUp("june")) || (S.hl !== "june" && sunUp("dec"));
+      S.time = (S.time + dt * (visibleUp ? 1.4 : 5)) % 24;
+    }
+    lastNow = now;
+    drawSuns();
+    requestAnimationFrame(frame);
+  }
+
+  playBtn.textContent = S.playing ? "Pause" : "Play";
+  goStep(0);
+  redraw();
+  requestAnimationFrame(frame);
+
+  // hooks for checking the page
+  window.__tilt = { goStep: goStep, S: S, setTime: function (h) { S.time = h; drawSuns(); }, redraw: redraw };
+})();
+</script>
+</body>
+</html>

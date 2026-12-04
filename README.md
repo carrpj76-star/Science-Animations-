@@ -9,6 +9,7 @@ Mr. Carr's science animations for Earth & Space Science and Environmental Scienc
 | A Walk Through the Solar System | Earth & Space Science | `solar-system-walk/` |
 | The Fastest Thing Ever Built (Unit 3, Kepler's laws) | Earth & Space Science | `fastest-thing-ever-built/` |
 | The Earth–Sun System (Unit 3, seasons and the Sun's path) | Earth & Space Science | `earth-sun-system/` |
+| Earth's Tilt and New York's Seasons (Unit 3, what happens to NY's seasons if the tilt changes) | Earth & Space Science | `earth-tilt-seasons/` |
 | Oil Spill Clean Up Simulation | Environmental Science | `oil-spill-cleanup/` |
 | How Fracking Works | Environmental Science | `how-fracking-works/` |
 
