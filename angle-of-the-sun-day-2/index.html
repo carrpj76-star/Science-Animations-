@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 12/13 Day 2: Angle of the Sun</title>
+<style>
+:root{
+  --bg:#eef1f4;--panel:#fff;--ink:#1b232c;--muted:#5b6774;--line:#d3dae1;
+  --navy:#1e2b3a;--navy2:#2a3a4d;--amber:#d9822b;--amber-soft:#fff5ea;--blue:#2f6db5;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--navy);color:#fff;padding:16px 20px 12px}
+.course{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9fb0c1;font-weight:600}
+h1{margin:4px 0 8px;font-size:23px;line-height:1.2}
+.target{margin:0;font-size:14.5px;color:#d5dee7;max-width:900px}
+.target b{color:#fff}
+nav.tabs{background:var(--navy)}
+nav.tabs .wrap{display:flex;gap:4px;padding:0 20px;overflow-x:auto}
+nav.tabs button{flex:none;background:transparent;border:0;color:#c0ccd8;padding:10px 14px;font:inherit;font-size:14px;font-weight:600;border-radius:7px 7px 0 0;cursor:pointer}
+nav.tabs button:hover{color:#fff}
+nav.tabs button.active{background:var(--bg);color:var(--ink)}
+nav.tabs .n{font-size:11px;font-weight:700;opacity:.7;margin-right:6px}
+main{padding:18px 20px 10px}
+.part{display:none}
+.part.active{display:block}
+.part-head{margin-bottom:12px}
+.part-head h2{margin:0 0 4px;font-size:20px}
+.part-head p{margin:0;color:var(--muted);max-width:880px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media (max-width:940px){.layout{grid-template-columns:1fr}}
+.stack > * + *{margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.cap{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+canvas{display:block;width:100%;border-radius:6px}
+.twocol{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media (max-width:700px){.twocol{grid-template-columns:1fr}}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin-right:2px}
+input[type=range]{flex:1;min-width:180px;accent-color:var(--amber)}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:7px 16px;border-radius:7px;border:1px solid var(--navy2);background:var(--navy2);color:#fff;cursor:pointer;min-width:78px}
+.btn:hover{background:var(--navy)}
+.chip{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#f7f9fb;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:#9aa8b6}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.check{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;cursor:pointer;margin-right:8px}
+.check input{accent-color:var(--amber);width:16px;height:16px;margin:0}
+.big{font-size:26px;font-weight:700;line-height:1.1;margin-bottom:6px}
+.stat{padding:9px 0;border-top:1px solid #edf0f3}
+.big + .stat,.stat.first{border-top:0}
+.stat span{display:block;font-size:12.5px;color:var(--muted)}
+.stat b{font-size:18px}
+.meter{height:10px;background:#e6eaee;border-radius:5px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--amber);width:0}
+.meter-labels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:3px}
+.same div{font-size:13.5px;padding:3px 0}
+.tag{display:inline-block;min-width:68px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:4px;margin-right:6px;text-align:center}
+.tag.s{background:#e3f1e6;color:#25673a}
+.tag.c{background:#fdebd8;color:#9a4f0c}
+.lab{background:var(--amber-soft);border:1px solid #f1d4b3;border-left:4px solid var(--amber);border-radius:8px;padding:12px 14px}
+.lab h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#8a4a0f}
+.lab ol{margin:0;padding-left:20px}
+.lab li{margin:4px 0;font-size:14px}
+.lab p{margin:8px 0 0;font-size:13.5px}
+details{border:1px solid var(--line);border-radius:8px;background:#fff}
+details summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:14px}
+details .body{padding:0 12px 10px;font-size:14px}
+dl.vocab{margin:0}
+dl.vocab dt{font-weight:700;margin-top:6px}
+dl.vocab dd{margin:0}
+table.mini{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+table.mini th,table.mini td{padding:7px 4px;border-bottom:1px solid #edf0f3;text-align:left}
+table.mini th{font-size:12px;color:var(--muted);font-weight:700}
+table.mini td:first-child{color:var(--muted);font-size:13px}
+table.mini td b{font-size:15px}
+.daybar{margin-top:12px}
+.daybar .row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
+.daybar .name{width:50px;color:var(--muted);font-weight:600}
+.daybar .track{flex:1;height:14px;background:#2b3846;border-radius:4px;position:relative;overflow:hidden}
+.daybar .track i{position:absolute;top:0;bottom:0;background:#f6c445}
+.daybar .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-left:58px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 11px;border:0;background:#f7f9fb;cursor:pointer;color:var(--ink)}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.cer{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px}
+.bank{display:flex;flex-wrap:wrap;gap:6px}
+.bank span{background:#eef2f6;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:13.5px}
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:4px 0;cursor:pointer}
+.checklist input{margin-top:3px;accent-color:var(--amber)}
+.frame{font-size:14.5px;line-height:2.1;margin:0}
+.blank{display:inline-block;min-width:90px;border-bottom:1px solid #8794a1}
+footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="course">Earth and Space Science &middot; Lab 12/13 Angle of the Sun</div>
+    <h1>Day 2: Why Is It So Cold?</h1>
+    <p class="target"><b>Learning target:</b> We are learning how the angle of sunlight and Earth's tilt change how much energy reaches Kenmore so that we can explain why it is dark early and cold in December, even though Earth is closest to the Sun in January.</p>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap">
+  <button class="active" data-tab="p5"><span class="n">PART 5</span>The Distance Problem</button>
+  <button data-tab="p6"><span class="n">PART 6</span>Test the Sun's Angle</button>
+  <button data-tab="p7"><span class="n">PART 7</span>What If the Tilt Changed?</button>
+  <button data-tab="p8"><span class="n">PART 8</span>CER Helper</button>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- ================= PART 5 ================= -->
+<section class="part active" id="p5">
+  <div class="part-head">
+    <h2>Part 5: The Distance Problem</h2>
+    <p>Earth is closest to the Sun in early January and farthest in early July. Move through the year and compare Earth's distance from the Sun to the noon Sun and the temperature in Kenmore.</p>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <canvas id="p5canvas" style="aspect-ratio:640/380" aria-label="Earth orbiting the Sun"></canvas>
+      <div class="controls">
+        <button class="btn" id="p5play">Play</button>
+        <input type="range" id="p5slider" min="0" max="364" step="1" aria-label="Day of the year">
+      </div>
+      <div class="controls">
+        <span class="lbl">Jump to:</span>
+        <button class="chip" data-day="2">Jan 3 (closest)</button>
+        <button class="chip" data-day="171">Jun 21</button>
+        <button class="chip" data-day="184">Jul 4 (farthest)</button>
+        <button class="chip" data-day="354">Dec 21</button>
+        <button class="chip" data-day="today">Today</button>
+      </div>
+      <div class="controls">
+        <label class="check"><input type="checkbox" id="p5stretch"> Stretch the orbit like a textbook picture</label>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="big" id="p5date">&nbsp;</div>
+        <div class="stat"><span>Distance from the Sun</span><b id="p5dist">&nbsp;</b>
+          <div class="meter"><i id="p5bar"></i></div>
+          <div class="meter-labels"><span>147 million km</span><span>152 million km</span></div>
+        </div>
+        <div class="stat"><span>Noon Sun altitude in Kenmore</span><b id="p5alt">&nbsp;</b></div>
+        <div class="stat"><span>Hours of daylight in Kenmore</span><b id="p5day">&nbsp;</b></div>
+        <div class="stat"><span>Normal high temperature in Buffalo</span><b id="p5temp">&nbsp;</b></div>
+        <div class="stat"><span>Northern Hemisphere</span><b id="p5lean">&nbsp;</b></div>
+      </div>
+      <div class="lab">
+        <h3>Use this for Question 10</h3>
+        <ol>
+          <li>Click <b>Jan 3</b>, then <b>Jul 4</b>. When is Earth closer to the Sun? When is it warmer in Buffalo?</li>
+          <li>Click <b>Dec 21</b>, then <b>Jun 21</b>. Compare the noon Sun altitude and the hours of daylight.</li>
+          <li>Press <b>Play</b>. Does the temperature go up and down with the distance, or with the noon Sun?</li>
+        </ol>
+      </div>
+      <details><summary>Key words</summary><div class="body"><dl class="vocab">
+        <dt>Altitude</dt><dd>How high something is above the horizon. The horizon is 0&deg; and straight up is 90&deg;.</dd>
+        <dt>Solar noon</dt><dd>The time each day when the Sun reaches its highest altitude.</dd>
+        <dt>Solstice</dt><dd>The day with the most (summer, June 21) or least (winter, December 21) hours of daylight.</dd>
+      </dl></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PART 6 ================= -->
+<section class="part" id="p6">
+  <div class="part-head">
+    <h2>Part 6: Test the Sun's Angle</h2>
+    <p>The flashlight is the Sun and the graph paper is the ground in Kenmore. The light shines from the south toward the north. The flashlight stays the same distance from the dot every time. Only the angle changes.</p>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <div class="twocol">
+        <div><p class="cap">Side view</p><canvas id="p6side" style="aspect-ratio:460/300" aria-label="Side view of the flashlight on the dome"></canvas></div>
+        <div><p class="cap">Looking down at the graph paper</p><canvas id="p6top" style="aspect-ratio:360/372" aria-label="Bright spot on the graph paper"></canvas></div>
+      </div>
+      <div class="controls">
+        <span class="lbl">Flashlight at:</span>
+        <button class="chip on" data-alt="70">Path A, dot 3 (June noon, 70&deg;)</button>
+        <button class="chip" data-alt="47">Path B, dot 3 (equinox noon, 47&deg;)</button>
+        <button class="chip" data-alt="24">Path C, dot 3 (December noon, 24&deg;)</button>
+      </div>
+      <div class="controls">
+        <span class="lbl">Angle:</span>
+        <input type="range" id="p6slider" min="15" max="90" step="1" value="70" aria-label="Flashlight angle">
+      </div>
+      <div class="controls">
+        <label class="check"><input type="checkbox" id="p6dots" checked> Show light energy as dots</label>
+        <label class="check"><input type="checkbox" id="p6june"> Show the June spot outline</label>
+        <label class="check"><input type="checkbox" id="p6ruler"> Show a ruler</label>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="stat first"><span>Angle of the light (Sun's altitude)</span><b id="p6alt">&nbsp;</b></div>
+        <div class="stat"><span>This models</span><b id="p6season" style="font-size:15px">&nbsp;</b></div>
+        <div class="stat same">
+          <div><span class="tag s">Same</span>flashlight</div>
+          <div><span class="tag s">Same</span>distance from flashlight to dot</div>
+          <div><span class="tag c">Changes</span>angle of the light</div>
+        </div>
+        <div class="stat"><span>Energy reaching each square of ground</span>
+          <div class="meter"><i id="p6energy"></i></div>
+          <div class="meter-labels"><span>less</span><span>more</span></div>
+        </div>
+      </div>
+      <div class="lab">
+        <h3>Use this for Questions 11 and 12</h3>
+        <ol>
+          <li>Click <b>Path A</b>. Count how many squares long the bright spot is, the long way (south to north). Estimate parts of squares.</li>
+          <li>Click <b>Path C</b> and count again.</li>
+          <li>Record both lengths and how bright each spot looks in the Sunlight Spot Results table.</li>
+          <li>Question 12: divide the December length by the June length.</li>
+        </ol>
+        <p>Watch the dots. The same amount of light lands every second at both angles. Where is it packed tight, and where is it spread out?</p>
+      </div>
+      <details><summary>Key words</summary><div class="body"><dl class="vocab">
+        <dt>Insolation</dt><dd>Incoming solar radiation, the Sun's energy that reaches Earth.</dd>
+        <dt>Angle of insolation</dt><dd>The angle at which sunlight hits Earth's surface. A higher Sun means a higher angle.</dd>
+      </dl></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PART 7 ================= -->
+<section class="part" id="p7">
+  <div class="part-head">
+    <h2>Part 7: What If Earth's Tilt Changed?</h2>
+    <p>Earth's axis is tilted 23.44&deg; (ESSRT page 2). Change the tilt and watch where Kenmore's noon Sun ends up on June 21 (J) and December 21 (D).</p>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <canvas id="p7canvas" style="aspect-ratio:640/372" aria-label="Side view of the dome with the noon Sun"></canvas>
+      <div class="controls">
+        <span class="lbl">Tilt:</span>
+        <button class="chip on" data-tilt="23.44">Real Earth (23.44&deg;)</button>
+        <button class="chip" data-tilt="0">No tilt (0&deg;)</button>
+        <button class="chip" data-tilt="40">40&deg; tilt</button>
+      </div>
+      <div class="controls">
+        <input type="range" id="p7slider" min="0" max="45" step="any" value="23.44" aria-label="Earth's tilt in degrees">
+      </div>
+      <div class="controls">
+        <span class="lbl">Show the Sun at:</span>
+        <div class="seg">
+          <button data-season="jun">June 21 noon</button>
+          <button data-season="dec" class="on">December 21 noon</button>
+        </div>
+        <label class="check" style="margin-left:8px"><input type="checkbox" id="p7real" checked> Show real Earth paths (A, B, C)</label>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="stat first"><span>Earth's tilt</span><b id="p7tilt">&nbsp;</b></div>
+        <table class="mini">
+          <thead><tr><th></th><th>June 21</th><th>December 21</th></tr></thead>
+          <tbody>
+            <tr><td>Noon altitude</td><td><b id="p7jalt"></b></td><td><b id="p7dalt"></b></td></tr>
+            <tr><td>Daylight</td><td><b id="p7jday"></b></td><td><b id="p7dday"></b></td></tr>
+            <tr><td>Noon shadow</td><td><b id="p7jsh"></b></td><td><b id="p7dsh"></b></td></tr>
+          </tbody>
+        </table>
+        <div class="daybar">
+          <div class="row"><span class="name">Jun 21</span><span class="track"><i id="p7jbar"></i></span></div>
+          <div class="row"><span class="name">Dec 21</span><span class="track"><i id="p7dbar"></i></span></div>
+          <div class="ticks"><span>midnight</span><span>solar noon</span><span>midnight</span></div>
+        </div>
+      </div>
+      <div class="lab">
+        <h3>Use this for Questions 13 and 14</h3>
+        <ol>
+          <li>Click <b>40&deg; tilt</b>. Check that J40 and D40 match the dots you marked on your dome (87&deg; and 7&deg;).</li>
+          <li>Show the Sun at <b>December 21 noon</b>. Compare the D40 shadow to the real Path C shadow (click <b>Real Earth</b>).</li>
+          <li>Question 13: click <b>No tilt</b>. Where do the June and December noon Suns end up?</li>
+        </ol>
+      </div>
+      <details><summary>Key words</summary><div class="body"><dl class="vocab">
+        <dt>Tilt</dt><dd>The angle Earth's axis leans. Earth's is 23.44&deg;, and the axis keeps pointing the same direction all year.</dd>
+        <dt>Zenith</dt><dd>The point directly overhead (the top of the dome).</dd>
+        <dt>Equinox</dt><dd>A day with about 12 hours of daylight and 12 hours of night.</dd>
+      </dl></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PART 8 ================= -->
+<section class="part" id="p8">
+  <div class="part-head">
+    <h2>Part 8: Build Your CER</h2>
+    <p><b>Question:</b> Why is Kenmore dark by 4:45 and so cold in December, even though Earth is closest to the Sun in January? Use these checklists while you write in your lab packet.</p>
+  </div>
+  <div class="cer">
+    <div class="card checklist">
+      <p class="cap">Claim</p>
+      <label><input type="checkbox"><span>It is one sentence. Start with "I claim that..."</span></label>
+      <label><input type="checkbox"><span>It answers both parts: dark early <i>and</i> cold.</span></label>
+      <label><input type="checkbox"><span>It names the real cause (Earth's tilt), not distance.</span></label>
+    </div>
+    <div class="card checklist">
+      <p class="cap">Evidence</p>
+      <label><input type="checkbox"><span>One number from Day 1 (noon altitude of Path A and Path C, or hours of daylight).</span></label>
+      <label><input type="checkbox"><span>One number from Day 2 (June and December spot lengths, or how many times longer).</span></label>
+      <label><input type="checkbox"><span>Numbers have units (&deg;, hours, squares).</span></label>
+    </div>
+    <div class="card checklist">
+      <p class="cap">Reasoning</p>
+      <label><input type="checkbox"><span>Explains how the tilt makes the December Sun low and its path short.</span></label>
+      <label><input type="checkbox"><span>Connects a low Sun to light spreading out (less energy per square).</span></label>
+      <label><input type="checkbox"><span>Connects a short path to fewer hours of daylight.</span></label>
+      <label><input type="checkbox"><span>Explains why distance can't be the cause.</span></label>
+    </div>
+    <div class="card">
+      <p class="cap">Word bank</p>
+      <div class="bank">
+        <span>tilted axis</span><span>23.44&deg;</span><span>Northern Hemisphere</span><span>leans away from the Sun</span>
+        <span>angle of insolation</span><span>low in the sky</span><span>spread out</span><span>less energy per square</span>
+        <span>shorter path</span><span>fewer hours of daylight</span><span>closest to the Sun</span>
+      </div>
+    </div>
+  </div>
+  <details><summary>Stuck on reasoning? Open a sentence frame</summary><div class="body">
+    <p class="frame">Because Earth's axis is tilted <span class="blank"></span>, in December the Northern Hemisphere leans <span class="blank"></span> the Sun. This makes the noon Sun <span class="blank"></span> in the sky (about <span class="blank"></span>&deg;). A low Sun spreads the same light over <span class="blank"></span> ground, so each square gets <span class="blank"></span> energy. The Sun's path is also <span class="blank"></span>, so Kenmore only gets about <span class="blank"></span> hours of daylight. Distance is not the cause because <span class="blank" style="min-width:220px"></span>.</p>
+  </div></details>
+</section>
+
+</div></main>
+<footer><div class="wrap">Values are calculated for Kenmore, NY (43&deg;N). Normal highs: NOAA 1991 to 2020 monthly normals, Buffalo Niagara International Airport.</div></footer>
+
+<script>
+(function(){
+'use strict';
+var D2R = Math.PI/180, LAT = 43, TILT = 23.44;
+var FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+function $(id){ return document.getElementById(id); }
+function setText(el, v){ if (el.textContent !== v) el.textContent = v; }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function all(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+/* ---------- tabs ---------- */
+var active = 'p5';
+all('nav.tabs button').forEach(function(b){
+  b.addEventListener('click', function(){
+    active = b.getAttribute('data-tab');
+    all('nav.tabs button').forEach(function(t){ t.classList.toggle('active', t === b); });
+    all('.part').forEach(function(s){ s.classList.toggle('active', s.id === active); });
+  });
+});
+
+/* ---------- canvas helpers ---------- */
+function makeScene(id, W, H){
+  var c = $(id), ctx = c.getContext('2d');
+  var s = { c:c, ctx:ctx, W:W, H:H, cw:0, dpr:0, k:1 };
+  s.begin = function(){
+    var cw = c.clientWidth;
+    if (!cw) return false;
+    var dpr = window.devicePixelRatio || 1;
+    if (cw !== s.cw || dpr !== s.dpr){
+      s.cw = cw; s.dpr = dpr;
+      c.width = Math.round(cw*dpr); c.height = Math.round(cw*H/W*dpr);
+      s.k = cw/W*dpr;
+    }
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.setTransform(s.k,0,0,s.k,0,0);
+    return true;
+  };
+  return s;
+}
+function circle(ctx,x,y,r){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); }
+function line(ctx,x1,y1,x2,y2){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function label(ctx,str,x,y,o){
+  o = o || {};
+  ctx.font = (o.weight||'600')+' '+(o.size||12)+'px '+FONT;
+  ctx.textAlign = o.align || 'left';
+  ctx.textBaseline = 'alphabetic';
+  if (o.halo){ ctx.lineWidth = 3.5; ctx.strokeStyle = o.halo; ctx.lineJoin = 'round'; ctx.strokeText(str,x,y); }
+  ctx.fillStyle = o.color || '#1b232c';
+  ctx.fillText(str,x,y);
+}
+function drawSun(ctx,x,y,r){
+  var g = ctx.createRadialGradient(x,y,r*0.5,x,y,r*2.7);
+  g.addColorStop(0,'rgba(255,214,90,0.85)');
+  g.addColorStop(0.45,'rgba(255,180,40,0.22)');
+  g.addColorStop(1,'rgba(255,160,0,0)');
+  ctx.fillStyle = g; circle(ctx,x,y,r*2.7); ctx.fill();
+  ctx.fillStyle = '#ffd24a'; circle(ctx,x,y,r); ctx.fill();
+}
+function drawEarth(ctx,x,y,R,sunX,sunY,tiltDeg,dark){
+  var g = ctx.createRadialGradient(x-R*0.3,y-R*0.3,R*0.2,x,y,R);
+  g.addColorStop(0,'#64a8ee'); g.addColorStop(1,'#1f5ea8');
+  ctx.fillStyle = g; circle(ctx,x,y,R); ctx.fill();
+  var ang = Math.atan2(sunY-y, sunX-x);
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.arc(0,0,R,Math.PI/2,Math.PI*1.5); ctx.closePath();
+  ctx.fillStyle = 'rgba(4,8,16,0.62)'; ctx.fill();
+  ctx.restore();
+  var t = tiltDeg*D2R, ux = Math.sin(t), uy = -Math.cos(t);
+  var col = dark ? '#ffffff' : '#1b232c';
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+  line(ctx, x-Math.cos(t)*R, y-Math.sin(t)*R, x+Math.cos(t)*R, y+Math.sin(t)*R);
+  ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+  line(ctx, x-ux*R*1.55, y-uy*R*1.55, x+ux*R*1.55, y+uy*R*1.55);
+  label(ctx,'N', x+ux*R*1.95, y+uy*R*1.95+4, {align:'center', size:11, weight:'700', color:col});
+}
+
+/* ---------- science ---------- */
+function dayLength(dec){ // hours of daylight at LAT, includes refraction like published sunrise/sunset times
+  var phi = LAT*D2R, d = dec*D2R, h0 = -0.833*D2R;
+  var c = (Math.sin(h0) - Math.sin(phi)*Math.sin(d)) / (Math.cos(phi)*Math.cos(d));
+  if (c <= -1) return 24;
+  if (c >= 1) return 0;
+  return 2*Math.acos(c)/D2R/15;
+}
+function fmtHM(h){
+  var m = Math.round(h*6)*10, hr = Math.floor(m/60); m = m % 60;
+  return m ? hr+' hr '+m+' min' : hr+' hr';
+}
+function shadowWord(alt){ return alt >= 60 ? 'short' : alt >= 35 ? 'medium' : alt >= 15 ? 'long' : 'very long'; }
+
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var ML = [31,28,31,30,31,30,31,31,30,31,30,31];
+function dayLabel(d){
+  d = ((Math.floor(d) % 365) + 365) % 365;
+  var m = 0; while (d >= ML[m]){ d -= ML[m]; m++; }
+  return MON[m]+' '+(d+1);
+}
+function todayIdx(){
+  var n = new Date(), d = 0;
+  for (var m = 0; m < n.getMonth(); m++) d += ML[m];
+  return Math.min(d + Math.min(n.getDate(), ML[n.getMonth()]) - 1, 364);
+}
+/* NOAA 1991-2020 monthly normal daily max, Buffalo (USW00014733), deg F */
+var HIGHS = [32.1,33.3,41.8,54.7,67.4,75.6,80.2,79.0,72.3,59.6,47.8,37.2];
+var MID = [15,45,74,105,135,166,196,227,258,288,319,349];
+function normalHigh(d){
+  var x = d < MID[0] ? d + 365 : d;
+  for (var i = 0; i < 12; i++){
+    var a = MID[i], b = i < 11 ? MID[i+1] : MID[0] + 365;
+    if (x >= a && x < b){ var t = (x-a)/(b-a); return HIGHS[i] + (HIGHS[(i+1)%12]-HIGHS[i])*t; }
+  }
+  return HIGHS[0];
+}
+var E_REAL = 0.0167, A_KM = 149.6, PHI_PERI = 13.5*D2R;
+function orbitAt(day){
+  var M = 2*Math.PI*(day-2)/365.25, E = M;
+  for (var i = 0; i < 6; i++) E = M + E_REAL*Math.sin(E);
+  var nu = 2*Math.atan2(Math.sqrt(1+E_REAL)*Math.sin(E/2), Math.sqrt(1-E_REAL)*Math.cos(E/2));
+  var r = A_KM*(1 - E_REAL*Math.cos(E));
+  var phi = nu + PHI_PERI; // 0 = December solstice side of the orbit
+  var dec = Math.asin(Math.sin(TILT*D2R) * -Math.cos(phi)) / D2R;
+  return { nu:nu, r:r, dec:dec };
+}
+
+/* =================== PART 5 =================== */
+var p5 = { day: todayIdx(), playing: false, stretch: false };
+var s5 = makeScene('p5canvas', 640, 380);
+var p5slider = $('p5slider'); p5slider.value = p5.day;
+var p5play = $('p5play');
+function p5stop(){ p5.playing = false; p5play.textContent = 'Play'; }
+p5slider.addEventListener('input', function(){ p5.day = +p5slider.value; p5stop(); });
+p5play.addEventListener('click', function(){ p5.playing = !p5.playing; p5play.textContent = p5.playing ? 'Pause' : 'Play'; });
+all('#p5 [data-day]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var v = b.getAttribute('data-day');
+    p5.day = v === 'today' ? todayIdx() : +v;
+    p5slider.value = p5.day; p5stop();
+  });
+});
+$('p5stretch').addEventListener('change', function(e){ p5.stretch = e.target.checked; });
+
+var stars = [], seed = 11;
+function rnd(){ seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; }
+for (var si = 0; si < 90; si++) stars.push([rnd()*640, rnd()*380, rnd()*1.1+0.3, rnd()*0.45+0.15]);
+
+function noonInset(ctx, alt){
+  var x0 = 16, y0 = 280, w = 176, h = 92;
+  rrect(ctx,x0,y0,w,h,8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+  label(ctx,'Kenmore noon Sun', x0+10, y0+17, {color:'#e3eaf1', size:12, weight:'700'});
+  var cx = x0+88, cy = y0+82, R = 50;
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx,cy,R,Math.PI,2*Math.PI); ctx.stroke();
+  line(ctx, x0+22, cy, x0+w-22, cy);
+  var a = alt*D2R, sx = cx - R*Math.cos(a), sy = cy - R*Math.sin(a);
+  ctx.setLineDash([3,3]); ctx.strokeStyle = 'rgba(255,210,90,0.8)'; line(ctx,cx,cy,sx,sy); ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(255,210,90,0.95)'; ctx.beginPath(); ctx.arc(cx,cy,15,Math.PI,Math.PI+a); ctx.stroke();
+  ctx.fillStyle = '#ffd24a'; circle(ctx,sx,sy,6); ctx.fill();
+  label(ctx, Math.round(alt)+'\u00b0', sx+10, sy+4, {color:'#ffd970', size:12, weight:'700'});
+  label(ctx,'S', x0+12, cy+4, {color:'#aab8c6', size:11, weight:'700'});
+  label(ctx,'N', x0+w-12, cy+4, {color:'#aab8c6', size:11, weight:'700', align:'right'});
+}
+
+function drawP5(dt){
+  if (p5.playing){ p5.day = (p5.day + dt*20) % 365; p5slider.value = Math.floor(p5.day); }
+  var o = orbitAt(p5.day);
+  var alt = 90 - LAT + o.dec;
+  setText($('p5date'), dayLabel(p5.day));
+  setText($('p5dist'), o.r.toFixed(1)+' million km');
+  $('p5bar').style.width = (clamp((o.r-147.1)/5.0,0,1)*100).toFixed(1)+'%';
+  setText($('p5alt'), Math.round(alt)+'\u00b0');
+  setText($('p5day'), fmtHM(dayLength(o.dec)));
+  setText($('p5temp'), Math.round(normalHigh(p5.day))+'\u00b0F');
+  setText($('p5lean'), o.dec > 6 ? 'leans toward the Sun' : o.dec < -6 ? 'leans away from the Sun' : 'leans neither toward nor away');
+
+  if (!s5.begin()) return;
+  var ctx = s5.ctx;
+  ctx.fillStyle = '#0e1621'; ctx.fillRect(0,0,640,380);
+  stars.forEach(function(s){ ctx.fillStyle = 'rgba(255,255,255,'+s[3]+')'; circle(ctx,s[0],s[1],s[2]); ctx.fill(); });
+
+  var SX = 320, SY = 172, A = 200, K = 0.36, e = p5.stretch ? 0.2 : E_REAL;
+  function pos(nu){
+    var r = A*(1-e*e)/(1+e*Math.cos(nu)), ph = nu + PHI_PERI;
+    return { x: SX + r*Math.cos(ph), y: SY - r*Math.sin(ph)*K, back: Math.sin(ph) > 0 };
+  }
+  ctx.beginPath();
+  for (var i = 0; i <= 200; i++){ var p = pos(i/200*Math.PI*2); if (i) ctx.lineTo(p.x,p.y); else ctx.moveTo(p.x,p.y); }
+  ctx.strokeStyle = 'rgba(190,210,230,0.45)'; ctx.lineWidth = 1.3; ctx.stroke();
+
+  label(ctx, p5.stretch ? 'Stretched view. The real orbit is almost a perfect circle.' : "Drawn to scale. Earth's orbit is almost a perfect circle.", 16, 26, {color:'#c9d6e3', size:12.5, weight:'500'});
+
+  function season(phi, txt, dx, dy, align){
+    var q = pos(phi - PHI_PERI);
+    ctx.fillStyle = '#8d9db0'; circle(ctx,q.x,q.y,2); ctx.fill();
+    label(ctx, txt, q.x+dx, q.y+dy, {align:align, color:'#8d9db0', size:11.5});
+  }
+  season(0, 'Dec 21', 24, 26, 'left');
+  season(Math.PI, 'Jun 21', -24, -12, 'right');
+  season(Math.PI/2, 'Mar 20', 0, -24, 'center');
+  season(Math.PI*1.5, 'Sep 22', 0, 32, 'center');
+  function mark(nu, l1, l2, side, dy){
+    var q = pos(nu);
+    ctx.fillStyle = '#e8eef5'; circle(ctx,q.x,q.y,3.2); ctx.fill();
+    var x = q.x + (side > 0 ? 24 : -24), al = side > 0 ? 'left' : 'right';
+    label(ctx, l1, x, q.y+dy, {align:al, color:'#eef3f8', size:12, weight:'700'});
+    label(ctx, l2, x, q.y+dy+14, {align:al, color:'#aab8c6', size:12, weight:'500'});
+  }
+  mark(0, 'Closest', 'Jan 3', 1, -6);
+  mark(Math.PI, 'Farthest', 'Jul 4', -1, 8);
+
+  var ep = pos(o.nu);
+  if (ep.back){ drawEarth(ctx,ep.x,ep.y,16,SX,SY,TILT,true); drawSun(ctx,SX,SY,26); }
+  else { drawSun(ctx,SX,SY,26); drawEarth(ctx,ep.x,ep.y,16,SX,SY,TILT,true); }
+  label(ctx,'Sun', SX, SY+4, {align:'center', color:'#7a4a00', size:11, weight:'700'});
+
+  noonInset(ctx, alt);
+}
+
+/* =================== PART 6 =================== */
+var p6 = { alt:70, target:70, last:-1, parts:[], hits:[], acc:0, dots:true, june:false, ruler:false };
+var s6a = makeScene('p6side', 460, 300), s6b = makeScene('p6top', 360, 372);
+var SV = { base:262, cx:230, R:180, sq:15, hw:22.5 };          // side view: 1 square = 15 px, beam = 3 squares wide
+var TV = { gx:26, gy:30, n:14, sq:22, cx:180, cy:184, hw:1.5 }; // top view: 1 square = 22 px
+var p6slider = $('p6slider');
+function p6chips(){ all('#p6 [data-alt]').forEach(function(b){ b.classList.toggle('on', +b.getAttribute('data-alt') === Math.round(p6.target)); }); }
+p6slider.addEventListener('input', function(){ p6.target = p6.alt = +p6slider.value; p6chips(); });
+all('#p6 [data-alt]').forEach(function(b){ b.addEventListener('click', function(){ p6.target = +b.getAttribute('data-alt'); p6chips(); }); });
+$('p6dots').addEventListener('change', function(e){ p6.dots = e.target.checked; p6.parts = []; p6.hits = []; });
+$('p6june').addEventListener('change', function(e){ p6.june = e.target.checked; });
+$('p6ruler').addEventListener('change', function(e){ p6.ruler = e.target.checked; });
+
+function sideGeom(alt){
+  var a = alt*D2R, c = Math.cos(a), s = Math.sin(a);
+  return { a:a, c:c, s:s, P:{ x: SV.cx - SV.R*c, y: SV.base - SV.R*s }, n:{ x:-s, y:c } };
+}
+function drawFlashlight(ctx, g){
+  ctx.save(); ctx.translate(g.P.x, g.P.y); ctx.rotate(Math.atan2(g.s, g.c));
+  ctx.fillStyle = '#39424c'; rrect(ctx,-50,-9,34,18,4); ctx.fill();
+  ctx.fillStyle = '#4b5662'; rrect(ctx,-18,-SV.hw-3,20,SV.hw*2+6,4); ctx.fill();
+  ctx.fillStyle = '#ffe28a'; ctx.fillRect(1,-SV.hw,3,SV.hw*2);
+  ctx.restore();
+}
+function p6Season(alt){
+  var r = Math.round(alt);
+  if (r === 70) return 'June 21 noon (Path A)';
+  if (r === 47) return 'Equinox noon, Mar 20 and Sept 22 (Path B)';
+  if (r === 24) return 'December 21 noon (Path C)';
+  if (r >= 89) return 'Sun straight overhead. Never happens in Kenmore.';
+  if (alt > 70.5) return "Higher than Kenmore's noon Sun ever gets";
+  if (alt < 23.5) return "Lower than Kenmore's noon Sun ever gets";
+  return 'Somewhere between the lab paths';
+}
+
+function drawP6(dt){
+  var d = p6.target - p6.alt;
+  p6.alt = Math.abs(d) < 0.05 ? p6.target : p6.alt + d*Math.min(1, dt*8);
+  if (Math.abs(p6.alt - p6.last) > 0.001){ p6.parts = []; p6.hits = []; p6.last = p6.alt; p6slider.value = Math.round(p6.alt); }
+  var g = sideGeom(p6.alt);
+
+  setText($('p6alt'), Math.round(p6.alt)+'\u00b0');
+  setText($('p6season'), p6Season(p6.alt));
+  $('p6energy').style.width = (g.s*100).toFixed(1)+'%';
+
+  // particles: same number per second at every angle
+  if (p6.dots && p6.alt === p6.target){
+    p6.acc += dt*55;
+    while (p6.acc >= 1){
+      p6.acc -= 1;
+      var rr = SV.hw*Math.sqrt(Math.random()), th = Math.random()*Math.PI*2;
+      p6.parts.push({ sv: rr*Math.cos(th), cv: rr*Math.sin(th), t: 0 });
+    }
+  }
+  var keep = [];
+  p6.parts.forEach(function(q){
+    q.t += dt*240;
+    var sx0 = g.P.x + g.n.x*q.sv, sy0 = g.P.y + g.n.y*q.sv;
+    var tHit = (SV.base - sy0)/g.s;
+    if (q.t >= tHit){
+      var fx = sx0 + g.c*tHit, off = (fx - SV.cx)/SV.sq; // squares north of the dot
+      p6.hits.push({ x: TV.cx + q.cv/SV.sq*TV.sq, y: TV.cy - off*TV.sq, life: 1.4 });
+    } else keep.push(q);
+  });
+  p6.parts = keep;
+  p6.hits = p6.hits.filter(function(h){ h.life -= dt; return h.life > 0; });
+
+  /* ---- side view ---- */
+  if (s6a.begin()){
+    var ctx = s6a.ctx;
+    ctx.fillStyle = '#fbfcfd'; ctx.fillRect(0,0,460,300);
+    ctx.fillStyle = '#e4e8ec'; ctx.fillRect(0,272,460,28);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(20,262,420,10);
+    ctx.strokeStyle = '#cbd6e0'; ctx.lineWidth = 1;
+    for (var k = -14; k <= 14; k++){ var x = SV.cx + k*SV.sq; line(ctx, x+0.5, 262, x+0.5, 272); }
+    ctx.strokeStyle = '#9fb0c0'; ctx.strokeRect(20.5,262.5,419,9);
+
+    var L1 = { x: g.P.x + g.n.x*SV.hw, y: g.P.y + g.n.y*SV.hw }, L2 = { x: g.P.x - g.n.x*SV.hw, y: g.P.y - g.n.y*SV.hw };
+    var t1 = (SV.base - L1.y)/g.s, t2 = (SV.base - L2.y)/g.s;
+    var F1 = L1.x + g.c*t1, F2 = L2.x + g.c*t2;
+    ctx.beginPath(); ctx.moveTo(L1.x,L1.y); ctx.lineTo(F1,SV.base); ctx.lineTo(F2,SV.base); ctx.lineTo(L2.x,L2.y); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,200,50,'+(0.16+0.24*g.s).toFixed(3)+')'; ctx.fill();
+    ctx.fillStyle = 'rgba(240,160,10,'+(0.25+0.7*g.s).toFixed(3)+')';
+    ctx.fillRect(Math.min(F1,F2), SV.base-3, Math.abs(F2-F1), 4);
+
+    ctx.beginPath(); ctx.arc(SV.cx,SV.base,SV.R,Math.PI,2*Math.PI);
+    ctx.fillStyle = 'rgba(150,190,230,0.10)'; ctx.fill();
+    ctx.strokeStyle = '#5d7286'; ctx.lineWidth = 2; ctx.stroke();
+
+    if (p6.dots){
+      ctx.fillStyle = 'rgba(190,105,0,0.9)';
+      p6.parts.forEach(function(q){
+        circle(ctx, g.P.x + g.n.x*q.sv + g.c*q.t, g.P.y + g.n.y*q.sv + g.s*q.t, 1.8); ctx.fill();
+      });
+    }
+    ctx.strokeStyle = '#d9822b'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(SV.cx,SV.base,40,Math.PI,Math.PI+g.a); ctx.stroke();
+    var la = g.a/2;
+    label(ctx, Math.round(p6.alt)+'\u00b0', SV.cx - 58*Math.cos(la) - 4, SV.base - 58*Math.sin(la) + 4, {align:'center', size:13, weight:'700', color:'#9a4f0c', halo:'#ffffff'});
+    ctx.fillStyle = '#1b232c'; circle(ctx,SV.cx,SV.base,2.6); ctx.fill();
+    drawFlashlight(ctx, g);
+    label(ctx,'S', 14, 292, {size:13, weight:'700', color:'#5b6774'});
+    label(ctx,'N', 446, 292, {size:13, weight:'700', color:'#5b6774', align:'right'});
+    label(ctx,'graph paper with a dot in the center', SV.cx, 292, {size:11, weight:'500', color:'#5b6774', align:'center'});
+  }
+
+  /* ---- top view ---- */
+  if (s6b.begin()){
+    var c2 = s6b.ctx, gw = TV.n*TV.sq;
+    c2.fillStyle = '#fbfcfd'; c2.fillRect(0,0,360,372);
+    c2.fillStyle = '#ffffff'; c2.fillRect(TV.gx,TV.gy,gw,gw);
+    var rx = TV.hw*TV.sq, ry = TV.hw/g.s*TV.sq;
+    c2.beginPath(); c2.ellipse(TV.cx,TV.cy,rx,ry,0,0,Math.PI*2);
+    c2.fillStyle = 'rgba(255,186,30,'+(0.15+0.75*g.s).toFixed(3)+')'; c2.fill();
+    c2.strokeStyle = 'rgba(110,140,170,0.5)'; c2.lineWidth = 1;
+    for (var i2 = 0; i2 <= TV.n; i2++){
+      var v = TV.gx + i2*TV.sq + 0.5;
+      line(c2, v, TV.gy, v, TV.gy+gw);
+      line(c2, TV.gx, TV.gy + i2*TV.sq + 0.5, TV.gx+gw, TV.gy + i2*TV.sq + 0.5);
+    }
+    c2.strokeStyle = '#8a9aab'; c2.strokeRect(TV.gx+0.5, TV.gy+0.5, gw, gw);
+    c2.beginPath(); c2.ellipse(TV.cx,TV.cy,rx,ry,0,0,Math.PI*2);
+    c2.strokeStyle = 'rgba(185,105,0,0.95)'; c2.lineWidth = 1.6; c2.stroke();
+
+    if (p6.june){
+      var ryJ = TV.hw/Math.sin(70*D2R)*TV.sq;
+      c2.setLineDash([5,4]); c2.strokeStyle = '#2f6db5'; c2.lineWidth = 2;
+      c2.beginPath(); c2.ellipse(TV.cx,TV.cy,rx,ryJ,0,0,Math.PI*2); c2.stroke(); c2.setLineDash([]);
+      label(c2,'June spot', TV.cx - rx - 6, TV.cy - ryJ + 10, {align:'right', size:12, weight:'700', color:'#2f6db5', halo:'#ffffff'});
+    }
+    if (p6.dots){
+      p6.hits.forEach(function(h){
+        c2.fillStyle = 'rgba(150,80,0,'+Math.min(1,h.life).toFixed(3)+')';
+        circle(c2,h.x,h.y,1.9); c2.fill();
+      });
+    }
+    c2.fillStyle = '#1b232c'; circle(c2,TV.cx,TV.cy,2.6); c2.fill();
+
+    if (p6.ruler){
+      var rxp = TV.cx + rx + 16;
+      c2.fillStyle = 'rgba(255,255,255,0.95)'; c2.fillRect(rxp, TV.gy, 22, gw);
+      c2.strokeStyle = '#5b6774'; c2.lineWidth = 1; c2.strokeRect(rxp+0.5, TV.gy+0.5, 22, gw);
+      for (var r2 = 0; r2 <= TV.n; r2++){
+        var yy = TV.gy + gw - r2*TV.sq + 0.5;
+        line(c2, rxp, yy, rxp+7, yy);
+        if (r2 > 0 && r2 < TV.n) label(c2, String(r2), rxp+15, yy+4, {align:'center', size:10, weight:'600', color:'#1b232c'});
+        if (r2 < TV.n){ var yh = yy - TV.sq/2; line(c2, rxp, yh, rxp+4, yh); }
+      }
+    }
+    label(c2,'N', TV.cx, 21, {align:'center', size:13, weight:'700', color:'#5b6774'});
+    label(c2,'S', TV.cx, 360, {align:'center', size:13, weight:'700', color:'#5b6774'});
+    label(c2,'W', 13, TV.cy+4, {align:'center', size:13, weight:'700', color:'#5b6774'});
+    label(c2,'E', 347, TV.cy+4, {align:'center', size:13, weight:'700', color:'#5b6774'});
+  }
+}
+
+/* =================== PART 7 =================== */
+var p7 = { tilt: TILT, season: 'dec', th: null, real: true };
+var s7 = makeScene('p7canvas', 640, 372);
+var C7 = { cx:320, base:310, R:225 };
+var p7slider = $('p7slider');
+function p7chips(){ all('#p7 [data-tilt]').forEach(function(b){ b.classList.toggle('on', Math.abs(+b.getAttribute('data-tilt') - p7.tilt) < 0.01); }); }
+p7slider.addEventListener('input', function(){ p7.tilt = +p7slider.value; p7chips(); });
+all('#p7 [data-tilt]').forEach(function(b){ b.addEventListener('click', function(){ p7.tilt = +b.getAttribute('data-tilt'); p7slider.value = p7.tilt; p7chips(); }); });
+all('#p7 [data-season]').forEach(function(b){ b.addEventListener('click', function(){
+  p7.season = b.getAttribute('data-season');
+  all('#p7 [data-season]').forEach(function(x){ x.classList.toggle('on', x === b); });
+}); });
+$('p7real').addEventListener('change', function(e){ p7.real = e.target.checked; });
+
+function tiltText(t){ return Math.abs(t - TILT) < 0.01 ? '23.44\u00b0' : Math.round(t)+'\u00b0'; }
+function tiltTag(t){ return Math.abs(t - TILT) < 0.01 ? '' : String(Math.round(t)); }
+
+function earthInset(ctx, t, season){
+  var x0 = 474, y0 = 6, w = 160, h = 122;
+  rrect(ctx,x0,y0,w,h,8); ctx.fillStyle = '#f5f7f9'; ctx.fill(); ctx.strokeStyle = '#d3dae1'; ctx.lineWidth = 1; ctx.stroke();
+  label(ctx, "Earth's tilt: "+tiltText(t), x0+w/2, y0+18, {align:'center', size:12, weight:'700'});
+  var ex = x0+110, ey = y0+66, R = 22;
+  ctx.strokeStyle = '#c98a00'; ctx.lineWidth = 2; line(ctx, ex-R-10, ey, x0+16, ey);
+  ctx.fillStyle = '#c98a00'; ctx.beginPath(); ctx.moveTo(x0+12, ey); ctx.lineTo(x0+21, ey-5); ctx.lineTo(x0+21, ey+5); ctx.closePath(); ctx.fill();
+  label(ctx,'to Sun', x0+16, ey-8, {size:11, weight:'700', color:'#9a6a00'});
+  ctx.setLineDash([3,3]); ctx.strokeStyle = '#9aa6b2'; ctx.lineWidth = 1; line(ctx, ex, ey-R-14, ex, ey+R+14); ctx.setLineDash([]);
+  var sgn = season === 'jun' ? -1 : 1;
+  drawEarth(ctx, ex, ey, R, x0-200, ey, t*sgn, false);
+  var lean = t < 0.5 ? 'No tilt, no lean' : (season === 'jun' ? 'North leans toward the Sun' : 'North leans away from the Sun');
+  label(ctx, lean, x0+w/2, y0+h-8, {align:'center', size:11, weight:'600', color:'#5b6774'});
+}
+
+function drawP7(dt){
+  var t = p7.tilt, thJ = 90 - LAT + t, thD = 90 - LAT - t;
+  var target = p7.season === 'jun' ? thJ : thD;
+  p7.th = p7.th === null ? target : p7.th + (target - p7.th)*Math.min(1, dt*7);
+
+  var altJ = thJ <= 90 ? thJ : 180 - thJ, altD = thD;
+  var hJ = dayLength(t), hD = dayLength(-t);
+  setText($('p7tilt'), tiltText(t));
+  setText($('p7jalt'), Math.round(altJ)+'\u00b0'+(thJ > 90 ? ' (north)' : ''));
+  setText($('p7dalt'), Math.round(altD)+'\u00b0');
+  setText($('p7jday'), 'about '+Math.round(hJ)+' hr');
+  setText($('p7dday'), 'about '+Math.round(hD)+' hr');
+  setText($('p7jsh'), shadowWord(altJ));
+  setText($('p7dsh'), shadowWord(altD));
+  var jb = $('p7jbar'), db = $('p7dbar');
+  jb.style.left = ((12 - hJ/2)/24*100).toFixed(2)+'%'; jb.style.width = (hJ/24*100).toFixed(2)+'%';
+  db.style.left = ((12 - hD/2)/24*100).toFixed(2)+'%'; db.style.width = (hD/24*100).toFixed(2)+'%';
+
+  if (!s7.begin()) return;
+  var ctx = s7.ctx, cx = C7.cx, base = C7.base, R = C7.R;
+  function P(th, rad){ var r = rad || R; return { x: cx - r*Math.cos(th*D2R), y: base - r*Math.sin(th*D2R) }; }
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,640,372);
+
+  ctx.beginPath(); ctx.arc(cx,base,R,Math.PI,2*Math.PI); ctx.closePath();
+  ctx.fillStyle = 'rgba(130,175,220,0.08)'; ctx.fill();
+
+  // curved altitude ruler on the south side
+  ctx.beginPath(); ctx.arc(cx,base,R+24,Math.PI,1.5*Math.PI); ctx.arc(cx,base,R+6,1.5*Math.PI,Math.PI,true); ctx.closePath();
+  ctx.fillStyle = '#f1f4f7'; ctx.fill(); ctx.strokeStyle = '#a3b0bd'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = '#6b7885';
+  for (var dg = 0; dg <= 90; dg += 5){
+    var p1 = P(dg, R+6), p2 = P(dg, R+6+(dg % 10 === 0 ? 12 : 6)); line(ctx,p1.x,p1.y,p2.x,p2.y);
+  }
+  [0,30,60,90].forEach(function(dg){ var q = P(dg, R+38); label(ctx, dg+'\u00b0', q.x, q.y+4, {align:'center', size:11, weight:'600', color:'#5b6774'}); });
+
+  ctx.beginPath(); ctx.arc(cx,base,R,Math.PI,2*Math.PI); ctx.strokeStyle = '#33414f'; ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.fillStyle = '#dfe4e9'; ctx.fillRect(60,base,520,12);
+  ctx.strokeStyle = '#9aa6b2'; ctx.lineWidth = 1; ctx.strokeRect(60.5,base+0.5,519,11);
+
+  // Sun, light ray, shadow. Light comes from the Sun's spot on the dome, like the flashlight in the lab.
+  var sp = P(p7.th), alt = p7.th <= 90 ? p7.th : 180 - p7.th;
+  var BH = 26, btY = base - BH, sunH = base - sp.y, dx = cx - sp.x;
+  var above = sunH - BH > 0.5;            // Sun higher than the bolt top
+  var tipX = above ? cx + dx*BH/(sunH - BH) : (dx >= 0 ? 9999 : -9999);
+  var tipC = clamp(tipX, 62, 578), offBoard = tipC !== tipX;
+  var rayEnd = (Math.abs(dx) < 0.5 || !above) ? { x: cx, y: btY } : { x: tipC, y: sp.y + (btY - sp.y)*(tipC - sp.x)/dx };
+  ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(201,138,0,0.9)'; ctx.lineWidth = 1.3;
+  line(ctx, sp.x, sp.y, rayEnd.x, rayEnd.y); ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(30,38,46,0.88)'; ctx.lineWidth = 5; ctx.lineCap = 'butt';
+  line(ctx, cx, base-2.5, tipC, base-2.5);
+
+  // real Earth noon dots
+  if (p7.real){
+    [[90-LAT+TILT,'A'],[90-LAT,'B'],[90-LAT-TILT,'C']].forEach(function(r){
+      var q = P(r[0]); ctx.fillStyle = '#1b232c'; circle(ctx,q.x,q.y,5); ctx.fill();
+      var lq = P(r[0], R-18); label(ctx, r[1], lq.x, lq.y+4, {align:'center', size:12, weight:'700', color:'#1b232c'});
+    });
+  }
+  // this tilt's June and December noon positions
+  var close = Math.abs(thJ - thD) < 8;
+  [[thJ,'J',0],[thD,'D',close ? 16 : 0]].forEach(function(r){
+    var q = P(r[0]);
+    ctx.strokeStyle = '#d9822b'; ctx.lineWidth = 2.5; circle(ctx,q.x,q.y,8); ctx.stroke();
+    ctx.fillStyle = '#d9822b'; circle(ctx,q.x,q.y,2.2); ctx.fill();
+    var a2 = r[0] <= 90 ? r[0] : 180 - r[0];
+    var lq = P(r[0], R-50);
+    label(ctx, r[1]+tiltTag(t)+' '+Math.round(a2)+'\u00b0'+(r[0] > 90 ? ' (north)' : ''), lq.x, lq.y+4+r[2], {size:12.5, weight:'700', color:'#b5650f', halo:'#ffffff'});
+  });
+
+  // bolt
+  ctx.fillStyle = '#3a4652'; ctx.fillRect(cx-3, btY, 6, BH); circle(ctx,cx,btY,3.5); ctx.fill();
+  drawSun(ctx, sp.x, sp.y, 11);
+
+  label(ctx,'S', 66, base+30, {size:13, weight:'700', color:'#5b6774'});
+  label(ctx,'N', 574, base+30, {size:13, weight:'700', color:'#5b6774', align:'right'});
+  label(ctx,'bolt (you)', cx, base+26, {align:'center', size:11, weight:'500', color:'#5b6774'});
+  var mid = clamp((cx + tipC)/2, 150, 490);
+  label(ctx, 'Noon shadow: '+shadowWord(alt)+(offBoard ? ' (runs off the board)' : ''), mid, base+50, {align:'center', size:13, weight:'700'});
+
+  earthInset(ctx, t, p7.season);
+}
+
+/* ---------- main loop ---------- */
+var last = performance.now();
+function frame(now){
+  var dt = Math.min(0.05, Math.max(0, (now - last)/1000)); last = now;
+  if (active === 'p5') drawP5(dt);
+  else if (active === 'p6') drawP6(dt);
+  else if (active === 'p7') drawP7(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
