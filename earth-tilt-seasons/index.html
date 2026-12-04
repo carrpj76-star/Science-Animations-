@@ -15,7 +15,9 @@
   html, body { margin: 0; }
   body { background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.4; }
   .wrap { max-width: 1280px; margin: 0 auto; padding: 14px 16px 22px; }
-  header { margin-bottom: 10px; }
+  header { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .fs-btn { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; white-space: nowrap; font-weight: 600; }
+  .fs-btn svg { width: 16px; height: 16px; }
   h1 { font-size: 1.45rem; margin: 0 0 2px; letter-spacing: -0.01em; }
   .target { margin: 0; color: var(--muted); font-size: 0.95rem; }
   .target b { color: var(--ink); }
@@ -100,6 +102,8 @@
     #caption { flex-basis: 100%; order: 2; }
     .nav { order: 3; flex-wrap: wrap; }
     .metrics { grid-template-columns: 1fr; }
+    .fs-btn { padding: 7px 9px; }
+    .fs-btn span { display: none; }
     .terms dl { grid-template-columns: 1fr; }
     .terms dd { margin-bottom: 6px; }
     h1 { font-size: 1.25rem; }
@@ -109,8 +113,14 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Earth's Tilt and New York's Seasons</h1>
-    <p class="target"><b>Learning target:</b> We are learning how the tilt of Earth's axis causes seasons so that we can predict how New York's summers and winters would change if the tilt changed.</p>
+    <div>
+      <h1>Earth's Tilt and New York's Seasons</h1>
+      <p class="target"><b>Learning target:</b> We are learning how the tilt of Earth's axis causes seasons so that we can predict how New York's summers and winters would change if the tilt changed.</p>
+    </div>
+    <button id="fs" class="fs-btn" hidden title="Full screen (F)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span id="fsLabel">Full screen</span>
+    </button>
   </header>
 
   <section class="card guide" aria-live="polite">
@@ -601,8 +611,40 @@
     S.playing = !S.playing;
     playBtn.textContent = S.playing ? "Pause" : "Play";
   });
+  /* ---------- full screen ---------- */
+  var fsBtn = $("fs"), fsLabel = $("fsLabel"), fsIcon = $("fsIcon"), root = document.documentElement;
+  var fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function toggleFullscreen() {
+    try {
+      if (fsElement()) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        var req = root.requestFullscreen || root.webkitRequestFullscreen;
+        var p = req.call(root);
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (err) { /* full screen not allowed here */ }
+  }
+  function syncFullscreen() {
+    var on = !!fsElement();
+    fsLabel.textContent = on ? "Exit full screen" : "Full screen";
+    fsIcon.setAttribute("d", on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");
+    fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fsBtn.title = on ? "Exit full screen (F or Esc)" : "Full screen (F)";
+    fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+  }
+  fsBtn.setAttribute("aria-label", "Full screen");
+  if (fsEnabled) {
+    fsBtn.hidden = false;
+    fsBtn.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("webkitfullscreenchange", syncFullscreen);
+  }
+
   document.addEventListener("keydown", function (e) {
     if (e.target && e.target.tagName === "INPUT") return;
+    if (fsEnabled && (e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleFullscreen(); return; }
     if (S.mode !== "guide") return;
     if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); nextBtn.click(); }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); if (S.step > 0) goStep(S.step - 1); }
