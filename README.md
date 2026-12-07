@@ -10,7 +10,7 @@ Mr. Carr's science animations for Earth & Space Science and Environmental Scienc
 | The Fastest Thing Ever Built (Unit 3, Kepler's laws) | Earth & Space Science | `fastest-thing-ever-built/` |
 | The Earth–Sun System (Unit 3, seasons and the Sun's path) | Earth & Space Science | `earth-sun-system/` |
 | Earth's Tilt and New York's Seasons (Unit 3, what happens to NY's seasons if the tilt changes) | Earth & Space Science | `earth-tilt-seasons/` |
-| Lab 12/13 Day 2: Angle of the Sun (Unit 3, distance problem, flashlight angle test, 40° tilt what-if, CER helper) | Earth & Space Science | `angle-of-the-sun-day-2/` |
+| Lab 12/13 Day 2: Angle of the Sun (Unit 3, distance problem, flashlight angle test, 40° tilt what-if, CER helper, Post Lab Earth vs. Mars orbits) | Earth & Space Science | `angle-of-the-sun-day-2/` |
 | Oil Spill Clean Up Simulation | Environmental Science | `oil-spill-cleanup/` |
 | How Fracking Works | Environmental Science | `how-fracking-works/` |
 
