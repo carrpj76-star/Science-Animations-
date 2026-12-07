@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moon Phase Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&display=swap">
+<style>
+/* Moon Phase Model. Three tabs (Phases, Eclipses, Tides).
+   Each tab: .colA = diagram + controls (stays in view on laptops), .colB = what you see + steps.
+   Phones: one column in reading order (diagram, what you see, controls, strip or graph, steps).
+   Full screen: fills the screen, type scales up, diagram takes all the height it can, right column scrolls. */
+:root {
+  --bg: #eef2f7;
+  --panel: #ffffff;
+  --ink: #16202c;
+  --muted: #5a6676;
+  --line: #d5dce6;
+  --lit: #ffffff;
+  --shade: #9ba3ae;
+  --shadow: #3c434d;
+  --penumbra: #b9c0c9;
+  --moon-edge: #16202c;
+  --sun: #d98a00;
+  --sun-fill: #ffe7a3;
+  --see: #1f5fe0;
+  --see-soft: #e3ecff;
+  --orbit: #6b7685;
+  --ocean: #9cc7ef;
+  --copper: #b4532a;
+  --sand: #ecd9a6;
+  --sand-edge: #c9a85f;
+  --sky-day: #d6ebfb;
+  --sky-night: #1d2a44;
+  --sea: #4f93d1;
+  --on-night: #f2f5fa;
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141d; --panel: #161f2b; --ink: #e8edf4; --muted: #9aa6b6; --line: #2a3646;
+    --lit: #f3f2ec; --shade: #4d5664; --shadow: #05080c; --penumbra: #2b3440; --moon-edge: #c9d1dc;
+    --sun: #f2b23a; --sun-fill: #6b5216; --see: #6f9cff; --see-soft: #1c2b47; --orbit: #8793a3;
+    --ocean: #2f5f8f; --copper: #d0663a; --sand: #8a7647; --sand-edge: #b39b62; --sky-day: #2b4560; --sky-night: #0a1222; --sea: #2e6aa3; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141d; --panel: #161f2b; --ink: #e8edf4; --muted: #9aa6b6; --line: #2a3646;
+  --lit: #f3f2ec; --shade: #4d5664; --shadow: #05080c; --penumbra: #2b3440; --moon-edge: #c9d1dc;
+  --sun: #f2b23a; --sun-fill: #6b5216; --see: #6f9cff; --see-soft: #1c2b47; --orbit: #8793a3;
+  --ocean: #2f5f8f; --copper: #d0663a; --sand: #8a7647; --sand-edge: #b39b62; --sky-day: #2b4560; --sky-night: #0a1222; --sea: #2e6aa3; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.45; overflow-x: clip; }
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-block: 20px 32px;
+  padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+  padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 16px;
+}
+header { display: grid; gap: 2px; }
+.eyebrow { font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.125rem); margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 80ch; }
+
+.tabbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tools { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
+.tab {
+  font: inherit; font-weight: 700; font-family: var(--font-display); font-size: 1rem;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  padding: .5625rem 1.125rem; border-radius: 999px; cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--see); border-color: var(--see); color: #fff; }
+.tab .pg { font-family: var(--font-body); font-weight: 400; font-size: .8125rem; opacity: .8; margin-left: 4px; }
+
+/* two-column layout */
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.colA { position: sticky; top: 12px; display: grid; gap: 12px; min-width: 0; }
+.colA.nostick { position: static; }
+.colB { display: grid; gap: 16px; min-width: 0; align-content: start; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.card h2 { font-family: var(--font-display); font-size: .9375rem; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 8px; color: var(--muted); }
+.diag { container-type: inline-size; }
+
+svg.diagram { width: 100%; height: auto; display: block; }
+svg text { fill: var(--ink); font-family: var(--font-body); font-size: 17px; }
+.lbl { font-weight: 700; font-size: 22px; }
+.lbl.active { fill: var(--see) !important; }
+.small { font-size: 14px; fill: var(--muted) !important; }
+.sunlbl { font-size: 17px; font-weight: 700; fill: var(--sun) !important; }
+.sunbig { font-size: 22px; font-weight: 700; }
+.beachlbl { font-size: 15px; font-weight: 700; fill: var(--see) !important; }
+.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 6px; stroke-linejoin: round; }
+/* On a phone the diagrams shrink to half size, so their labels grow to stay readable */
+@container (max-width: 540px) {
+  .diag .small { font-size: 22px; }
+  .diag .lbl { font-size: 30px; }
+  .diag .sunlbl { font-size: 23px; }
+  .diag .sunbig { font-size: 28px; }
+  .diag .beachlbl { font-size: 21px; }
+  #ecl .small { font-size: 25px; }
+}
+
+.view { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.bigpic { width: clamp(108px, 28vw, 200px); height: auto; aspect-ratio: 1; display: block; }
+.phase-name { font-family: var(--font-display); font-size: clamp(1.3rem, 1.6vw + .6rem, 1.625rem); font-weight: 700; line-height: 1.15; margin: 0; }
+.facts { color: var(--muted); font-size: .9375rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.where { font-size: .875rem; color: var(--muted); }
+.hiddenbox { display: grid; place-items: center; width: clamp(108px, 28vw, 200px); aspect-ratio: 1; border: 2px dashed var(--line); border-radius: 50%; font-family: var(--font-display); font-size: 3rem; color: var(--muted); }
+
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 1.875rem minmax(0, 1fr); gap: 10px; }
+ol.steps li::before {
+  content: counter(s); width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: .9375rem;
+  background: var(--see-soft); color: var(--see);
+}
+.step-title { font-weight: 700; }
+.answer { display: block; margin-top: 2px; font-weight: 700; color: var(--see); }
+.key-sun { color: var(--sun); font-weight: 700; }
+.key-see { color: var(--see); font-weight: 700; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.controls + .controls { margin-top: 10px; }
+.transport { display: flex; gap: 8px; flex-wrap: wrap; }
+button, select { font: inherit; }
+.btn {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: .5rem .875rem; cursor: pointer; font-weight: 700;
+}
+.btn:hover { border-color: var(--see); }
+.btn.primary { background: var(--see); border-color: var(--see); color: #fff; min-width: 6rem; }
+.btn.on { border-color: var(--see); box-shadow: 0 0 0 2px var(--see) inset; color: var(--see); }
+.btn:focus-visible, .chip:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--see); outline-offset: 2px; }
+label.tog { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font-size: .9375rem; }
+label.tog input { width: 1.05em; height: 1.05em; margin: 0; }
+select { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: .375rem .5rem; }
+.seg { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.seg .seglbl { font-size: .9375rem; color: var(--muted); }
+
+.fsbtn { display: inline-flex; align-items: center; gap: 8px; }
+.fsbtn svg { width: 1.05em; height: 1.05em; flex: none; }
+.fsbtn .ico-out { display: none; }
+html.is-fs .fsbtn .ico-in { display: none; }
+html.is-fs .fsbtn .ico-out { display: inline; }
+
+.strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.chip {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 10px; padding: 8px 2px 8px; cursor: pointer;
+  display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0;
+}
+.chip.active { border-color: var(--see); box-shadow: 0 0 0 2px var(--see) inset; }
+.chip svg { width: 2.25rem; height: 2.25rem; }
+.chip .l { font-weight: 700; font-size: 1.0625rem; line-height: 1; }
+.chip .n { font-size: .75rem; color: var(--muted); line-height: 1.2; min-height: 2.4em; text-align: center; }
+.foot { font-size: .8125rem; color: var(--muted); margin-top: 6px; }
+
+.meter { height: 12px; border-radius: 6px; background: var(--see-soft); overflow: hidden; margin-top: 6px; }
+.meter > div { height: 100%; background: var(--see); border-radius: 6px; }
+.meter-scale { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; color: var(--muted); }
+.graph-head { display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.graph-head h2 { margin: 0; }
+.graph-card { container-type: inline-size; }
+.graph-box { position: relative; height: clamp(170px, 45cqi, 270px); }
+#tideGraph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gt { font-size: .75rem; }
+.gt.b { font-weight: 700; }
+.gm { font-size: .8125rem; fill: var(--muted) !important; }
+.gs { font-size: .8125rem; font-weight: 700; fill: var(--see) !important; }
+.gnow { font-size: .75rem; font-weight: 700; fill: var(--sun) !important; }
+.hilist { font-size: .9375rem; font-variant-numeric: tabular-nums; margin-top: 6px; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 20;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-size: .9375rem; box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+
+/* touch screens: bigger targets */
+@media (pointer: coarse) {
+  .btn, .tab, select { min-height: 44px; }
+  label.tog { min-height: 44px; }
+}
+
+/* ---------- tablets and phones: one column, in reading order ---------- */
+@media (max-width: 899px) {
+  .cols { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .colA, .colB { display: contents; }
+  .diag { order: 1; }
+  .seen { order: 2; }
+  .ctl { order: 3; }
+  .strip-wrap, .graph-card { order: 4; }
+  .steps-card { order: 5; }
+}
+@media (max-width: 600px) {
+  body { font-size: 1rem; }
+  .wrap { padding-block: 14px 24px; gap: 12px; }
+  .tabbar { gap: 10px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .tab { padding: .45rem .4rem; font-size: .9375rem; border-radius: 12px; }
+  .tab .pg { display: block; margin: 0; }
+  .tools { width: 100%; justify-content: space-between; }
+  .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .transport { display: grid; grid-template-columns: 1.3fr 1fr 1fr; width: 100%; }
+  .transport .btn { padding-inline: .4rem; min-width: 0; }
+  .card { padding: 12px; }
+  .view { gap: 12px; }
+}
+
+/* ---------- full screen ---------- */
+html.is-fs { font-size: clamp(16px, .5vw + 9.5px, 22px); }
+html.is-fs header, html.is-fs .tip { display: none; }
+html.is-fs .wrap { max-width: none; padding-block: 12px; gap: 12px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+html.is-fs .bigpic, html.is-fs .hiddenbox { width: clamp(130px, 12vw, 240px); }
+@media (min-width: 900px) and (min-height: 520px) {
+  html.is-fs, html.is-fs body { height: 100%; overflow: hidden; }
+  html.is-fs .wrap { height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+  html.is-fs .tabpanel { min-height: 0; height: 100%; }
+  html.is-fs .cols { height: 100%; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; }
+  html.is-fs .colA { position: static; height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  html.is-fs .diag { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  html.is-fs .diag svg.diagram { flex: 1 1 0; min-height: 0; height: auto; max-height: none !important; }
+  html.is-fs .colB { height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  html.is-fs .graph-box { height: clamp(150px, 45cqi, 30vh); }
+  html.is-fs #beach { max-height: 32vh; }
+}
+@media (min-width: 900px) and (min-height: 520px) and (max-height: 900px) {
+  html.is-fs .chip .n { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Earth and Space Science · Unit 3 · LG3 The Earth-Moon System</div>
+    <h1>Phases, eclipses, and tides in motion</h1>
+    <p class="sub">The diagrams from your Learning Guide, set in motion. Watch the Sun, Earth, and Moon move, then use the steps to explain what you see.</p>
+  </header>
+
+  <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="Choose a model">
+      <button class="tab" role="tab" id="tab-phases" data-tab="phases" aria-selected="true">Moon Phases <span class="pg">p. 2</span></button>
+      <button class="tab" role="tab" id="tab-eclipses" data-tab="eclipses" aria-selected="false">Eclipses <span class="pg">p. 3</span></button>
+      <button class="tab" role="tab" id="tab-tides" data-tab="tides" aria-selected="false">Tides <span class="pg">p. 4</span></button>
+    </div>
+    <div class="tools">
+      <label class="tog"><input type="checkbox" id="quiz"> Quiz mode (hide answers)</label>
+      <button class="btn fsbtn" id="fsBtn" type="button" aria-pressed="false" title="Full screen (F)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="ico-in" d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.4"/><path class="ico-out" d="M7 2v5H2M18 7h-5V2M13 18v-5h5M2 13h5v5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+        <span class="t">Full screen</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= PHASES ================= -->
+  <section class="tabpanel" id="panel-phases" role="tabpanel" aria-labelledby="tab-phases">
+    <div class="cols">
+      <div class="colA">
+        <section class="card diag" aria-label="Orbit diagram">
+          <svg id="orbit" class="diagram" viewBox="0 0 620 540" role="img" aria-label="Moon orbiting Earth, viewed from above the North Pole, with sunlight from the right">
+            <g id="sunArrows"></g>
+            <text x="600" y="34" text-anchor="end" class="small">(Not drawn to scale)</text>
+            <text x="600" y="62" text-anchor="end" class="sunlbl">Sunlight</text>
+            <circle cx="270" cy="275" r="180" fill="none" stroke="var(--orbit)" stroke-width="2" stroke-dasharray="7 7"/>
+            <text x="180" y="78" class="small" text-anchor="middle">Moon's orbit</text>
+            <path id="dirArrow" fill="var(--orbit)"/>
+            <line id="sight" stroke="var(--see)" stroke-width="2.5" stroke-dasharray="4 5"/>
+            <g id="ghosts"></g>
+            <g transform="translate(270 275)">
+              <circle r="38" fill="var(--lit)"/>
+              <path d="M0,-38 A38 38 0 0 0 0,38 Z" fill="var(--shade)"/>
+              <line x1="0" y1="-38" x2="0" y2="38" stroke="var(--moon-edge)" stroke-width="1.5"/>
+              <circle r="38" fill="none" stroke="var(--moon-edge)" stroke-width="2"/>
+              <circle r="3.5" fill="var(--moon-edge)"/>
+            </g>
+            <g id="moon">
+              <circle r="22" fill="var(--lit)"/>
+              <path d="M0,-22 A22 22 0 0 0 0,22 Z" fill="var(--shade)"/>
+              <circle r="22" fill="none" stroke="var(--moon-edge)" stroke-width="2"/>
+              <g id="nearHalf">
+                <path id="nearArc" fill="none" stroke="var(--see)" stroke-width="5" stroke-linecap="round"/>
+                <line id="divider" stroke="var(--see)" stroke-width="2" stroke-dasharray="3 3"/>
+              </g>
+            </g>
+            <g id="person"><g stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none"><line x1="-5" y1="0" x2="0" y2="-10"/><line x1="5" y1="0" x2="0" y2="-10"/><line x1="0" y1="-10" x2="0" y2="-20"/><line x1="-6" y1="-16" x2="6" y2="-16"/><circle cx="0" cy="-25" r="5" fill="var(--panel)"/></g></g>
+            <text id="earthLbl" x="270" y="338" text-anchor="middle" class="small halo">Earth</text>
+          </svg>
+          <div class="foot">View from above the North Pole. The shaded half of each object is in darkness. The stick figure is a person on Earth looking up at the Moon. <span class="key-see">Blue outline</span> = the half of the Moon that faces Earth.</div>
+        </section>
+
+        <section class="card ctl" aria-label="Phase controls">
+          <div class="controls">
+            <div class="transport">
+              <button class="btn primary" id="playBtn" type="button">Pause</button>
+              <button class="btn" id="prevBtn" type="button" aria-label="Previous position">← Back</button>
+              <button class="btn" id="nextBtn" type="button" aria-label="Next position">Next →</button>
+            </div>
+            <label class="tog">Speed
+              <select id="speed">
+                <option value="0.5">Slow</option>
+                <option value="1" selected>Normal</option>
+                <option value="2">Fast</option>
+              </select>
+            </label>
+            <label class="tog"><input type="checkbox" id="stopLetters" checked> Pause at each letter</label>
+            <label class="tog"><input type="checkbox" id="showNear" checked> Show Earth-facing half</label>
+          </div>
+        </section>
+
+        <div class="strip-wrap">
+          <div class="strip" id="strip" role="group" aria-label="Jump to a position"></div>
+        </div>
+      </div>
+
+      <div class="colB">
+        <section class="card seen" aria-label="What we see from Earth">
+          <h2>What the stick figure sees</h2>
+          <div class="view">
+            <div>
+              <svg id="bigMoon" class="bigpic" viewBox="-150 -100 250 250" aria-hidden="true">
+                <circle r="80" fill="var(--shade)"/>
+                <path id="bigLit" fill="var(--lit)"/>
+                <circle r="80" fill="none" stroke="var(--moon-edge)" stroke-width="3"/>
+                <line x1="-104" y1="80" x2="-64" y2="50" stroke="var(--see)" stroke-width="3" stroke-dasharray="5 6"/>
+                <line x1="-150" y1="141" x2="-80" y2="141" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+                <g transform="translate(-118 140) scale(2)" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" fill="none">
+                  <line x1="-5" y1="0" x2="0" y2="-10"/><line x1="5" y1="0" x2="0" y2="-10"/><line x1="0" y1="-10" x2="0" y2="-20"/>
+                  <line x1="0" y1="-16" x2="-6" y2="-12"/><line x1="0" y1="-16" x2="9" y2="-23"/>
+                  <circle cx="0" cy="-25" r="5" fill="var(--panel)"/>
+                </g>
+              </svg>
+              <div id="bigHidden" class="hiddenbox" hidden>?</div>
+            </div>
+            <div style="min-width:0">
+              <div class="where" id="whereTxt">Position A</div>
+              <p class="phase-name" id="phaseName" aria-live="polite">New Moon</p>
+              <div class="facts" id="facts"></div>
+              <button class="btn reveal" id="revealBtn" type="button" hidden style="margin-top:8px">Reveal answer</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card steps-card" aria-label="How to read the diagram">
+          <h2>How we can tell</h2>
+          <ol class="steps">
+            <li><div><div class="step-title">Find the Sun.</div>
+              <div>Sunlight comes from the <span class="key-sun">right</span>. The half of the Moon facing the Sun is always lit, at every position. That is why every Moon in the diagram has its right half white.</div></div></li>
+            <li><div><div class="step-title">Find the half that faces Earth.</div>
+              <div>Stand where the stick figure is and look at the Moon. We can only see the half of the Moon <span class="key-see">closest to Earth</span>. The far half is hidden from us.</div></div></li>
+            <li><div><div class="step-title">How much of that half is lit?</div>
+              <div id="s3"></div>
+              <span class="answer" id="a3"></span></div></li>
+            <li><div><div class="step-title">Growing or shrinking?</div>
+              <div id="s4"></div>
+              <span class="answer" id="a4"></span></div></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ECLIPSES ================= -->
+  <section class="tabpanel" id="panel-eclipses" role="tabpanel" aria-labelledby="tab-eclipses" hidden>
+    <div class="cols">
+      <div class="colA">
+        <section class="card diag" aria-label="Eclipse diagram">
+          <svg id="ecl" class="diagram" viewBox="0 0 700 470" role="img" aria-label="The Sun on the left, Earth on the right, and the Moon orbiting Earth with shadows drawn in dark gray">
+            <defs>
+              <clipPath id="eclClip"><rect x="0" y="0" width="700" height="470"/></clipPath>
+            </defs>
+            <g clip-path="url(#eclClip)">
+              <circle cx="-60" cy="235" r="165" fill="var(--sun-fill)" stroke="var(--sun)" stroke-width="3"/>
+              <text x="40" y="242" text-anchor="middle" class="sunbig">Sun</text>
+              <text x="690" y="28" text-anchor="end" class="small">(Not drawn to scale)</text>
+              <polygon id="eEarthPen" fill="var(--penumbra)" opacity="0.7"/>
+              <polygon id="eEarthUmb" fill="var(--shadow)" opacity="0.85"/>
+              <ellipse id="eOrbit" fill="none" stroke="var(--orbit)" stroke-width="2" stroke-dasharray="7 7"/>
+              <g id="eMoonBackSlot"></g>
+              <g id="eEarth">
+                <circle cx="450" cy="235" r="44" fill="var(--lit)" stroke="var(--moon-edge)" stroke-width="2.5"/>
+              </g>
+              <polygon id="eMoonPen" fill="var(--penumbra)" opacity="0.75"/>
+              <polygon id="eMoonUmb" fill="var(--shadow)" opacity="0.9"/>
+              <g id="eMoonFrontSlot"></g>
+              <g id="eMoon">
+                <circle id="eMoonDisk" r="14" fill="var(--lit)" stroke="var(--moon-edge)" stroke-width="2"/>
+              </g>
+              <text x="450" y="306" text-anchor="middle" class="small halo">Earth</text>
+              <text id="eMoonLbl" text-anchor="middle" class="small halo">Moon</text>
+              <text id="eTiltNote" x="690" y="458" text-anchor="end" class="small" hidden>Tilt exaggerated so you can see it (really about 5°)</text>
+            </g>
+          </svg>
+          <div class="foot">Side view. Sunlight comes from the left. Dark gray = the darkest part of a shadow. Light gray = partial shadow.</div>
+        </section>
+
+        <section class="card ctl" aria-label="Eclipse controls">
+          <div class="controls">
+            <div class="transport">
+              <button class="btn primary" id="ePlay" type="button">Pause</button>
+              <button class="btn" id="eNew" type="button">Go to new moon</button>
+              <button class="btn" id="eFull" type="button">Go to full moon</button>
+            </div>
+            <label class="tog">Speed
+              <select id="eSpeed">
+                <option value="0.5">Slow</option>
+                <option value="1" selected>Normal</option>
+                <option value="2">Fast</option>
+              </select>
+            </label>
+            <label class="tog"><input type="checkbox" id="eStop" checked> Pause at new and full moon</label>
+          </div>
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Moon's orbit">
+              <span class="seglbl">Moon's orbit:</span>
+              <button class="btn on" id="eLined" type="button" aria-pressed="true">Lined up (eclipse season)</button>
+              <button class="btn" id="eTilted" type="button" aria-pressed="false">Tilted (most months)</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="colB">
+        <section class="card seen" aria-label="What people see">
+          <h2>What people see</h2>
+          <div class="view">
+            <div>
+              <svg id="eSee" class="bigpic" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+            </div>
+            <div style="min-width:0">
+              <div class="where" id="ePhase">New Moon</div>
+              <p class="phase-name" id="eEvent" aria-live="polite">Solar eclipse</p>
+              <div class="facts" id="eFacts"></div>
+              <button class="btn reveal" id="eReveal" type="button" hidden style="margin-top:8px">Reveal answer</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card steps-card" aria-label="How we can tell">
+          <h2>How we can tell</h2>
+          <ol class="steps">
+            <li><div><div class="step-title">Which object is in the middle?</div>
+              <div>Moon in the middle (new moon): the <b>Moon's</b> shadow falls on Earth. Earth in the middle (full moon): <b>Earth's</b> shadow falls on the Moon.</div></div></li>
+            <li><div><div class="step-title">Whose shadow is on whom?</div>
+              <div id="es2"></div>
+              <span class="answer" id="ea2"></span></div></li>
+            <li><div><div class="step-title">Why not every month?</div>
+              <div id="es3"></div>
+              <span class="answer" id="ea3"></span></div></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TIDES ================= -->
+  <section class="tabpanel" id="panel-tides" role="tabpanel" aria-labelledby="tab-tides" hidden>
+    <div class="cols">
+      <div class="colA">
+        <section class="card diag" aria-label="Tides diagram">
+          <svg id="tide" class="diagram" viewBox="0 0 660 560" role="img" aria-label="Earth with ocean bulges, the Moon orbiting, and sunlight from the left">
+            <g id="tSunArrows"></g>
+            <text x="14" y="34" class="small">(Not drawn to scale)</text>
+            <text x="14" y="62" class="sunlbl">Sunlight (Sun far to the left)</text>
+            <circle cx="330" cy="290" r="225" fill="none" stroke="var(--orbit)" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.7"/>
+            <path id="tOcean" fill="var(--ocean)" fill-opacity="0.75" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5"/>
+            <g transform="translate(330 290)">
+              <circle r="70" fill="var(--lit)"/>
+              <path d="M0,-70 A70 70 0 0 1 0,70 Z" fill="var(--shade)"/>
+              <circle r="70" fill="none" stroke="var(--moon-edge)" stroke-width="2"/>
+              <circle r="3.5" fill="var(--moon-edge)"/>
+            </g>
+            <text x="330" y="314" text-anchor="middle" class="small halo">Earth</text>
+            <line id="tGauge" stroke="var(--see)" stroke-width="6" stroke-linecap="round"/>
+            <g id="tBeach"><circle r="7" fill="var(--see)" stroke="var(--panel)" stroke-width="2"/></g>
+            <text id="tBeachLbl" text-anchor="middle" class="halo beachlbl">Beach</text>
+            <g id="tMoonPull"><line stroke="var(--ink)" stroke-width="3"/><path fill="var(--ink)"/></g>
+            <g id="tSunPull"><line stroke="var(--sun)" stroke-width="3"/><path fill="var(--sun)"/></g>
+            <g id="tMoon">
+              <circle r="18" fill="var(--lit)"/>
+              <path d="M0,-18 A18 18 0 0 1 0,18 Z" fill="var(--shade)"/>
+              <circle r="18" fill="none" stroke="var(--moon-edge)" stroke-width="2"/>
+            </g>
+            <text id="tMoonLbl" text-anchor="middle" class="small halo">Moon</text>
+            <text x="646" y="540" text-anchor="end" class="small">Ocean bulges exaggerated</text>
+          </svg>
+          <div class="foot">View from above the North Pole. Black arrow = Moon's pull on the ocean. <span class="key-sun">Gold arrow</span> = Sun's pull (less than half as strong). <span class="key-see">Blue dot</span> = a beach turning with Earth.</div>
+        </section>
+
+        <section class="card ctl" aria-label="Tide controls">
+          <div class="controls">
+            <button class="btn primary" id="tPlay" type="button">Pause</button>
+            <label class="tog">Speed
+              <select id="tSpeed">
+                <option value="48">Very slow (1 day = 48 s)</option>
+                <option value="24" selected>Slow (1 day = 24 s)</option>
+                <option value="10">Medium (1 day = 10 s)</option>
+                <option value="2">Watch a month (1 day = 2 s)</option>
+              </select>
+            </label>
+          </div>
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Jump to a Moon phase">
+              <span class="seglbl">Jump to:</span>
+              <button class="btn" type="button" data-e="0">New moon</button>
+              <button class="btn" type="button" data-e="90">First quarter</button>
+              <button class="btn" type="button" data-e="180">Full moon</button>
+              <button class="btn" type="button" data-e="270">Third quarter</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="colB">
+        <section class="card seen" aria-label="The beach">
+          <h2>At the beach</h2>
+          <svg id="beach" class="diagram" viewBox="0 0 420 250" role="img" aria-label="Side view of the beach. The water moves up and down the sand with the tides.">
+            <rect id="bSky" x="0" y="0" width="420" height="250" fill="var(--sky-day)"/>
+            <path id="bWater" fill="var(--sea)"/>
+            <polygon points="0,78 300,250 0,250" fill="var(--sand)" stroke="var(--sand-edge)" stroke-width="2"/>
+            <g transform="translate(22 90)">
+              <line x1="0" y1="0" x2="0" y2="-40" stroke="var(--ink)" stroke-width="2.5"/>
+              <path d="M-20,-38 Q0,-62 20,-38 Z" fill="var(--copper)" stroke="var(--ink)" stroke-width="1.5"/>
+            </g>
+            <g id="bLevels"></g>
+            <text id="bStatus" x="410" y="34" text-anchor="end" style="font-family:var(--font-display);font-weight:700;font-size:24px">HIGH TIDE</text>
+            <text id="bSub" x="410" y="54" text-anchor="end" style="font-size:14px"></text>
+          </svg>
+          <p class="phase-name" id="tClock" style="font-variant-numeric:tabular-nums;margin-top:10px">Monday 12:00 AM</p>
+          <div class="facts" id="tWater"></div>
+          <div style="margin-top:12px">
+            <div class="where" id="tPhase">New Moon</div>
+            <div style="font-weight:700;font-size:1.25rem" id="tType" aria-live="polite">Spring tide</div>
+            <div class="meter" aria-hidden="true"><div id="tMeter"></div></div>
+            <div class="meter-scale"><span>Smallest tidal range</span><span>Greatest tidal range</span></div>
+            <button class="btn reveal" id="tReveal" type="button" hidden style="margin-top:8px">Reveal answer</button>
+          </div>
+        </section>
+
+        <section class="card graph-card" aria-label="Water level graph">
+          <div class="graph-head">
+            <h2>High tide and low tide graph</h2>
+            <div class="seg" role="group" aria-label="Graph length">
+              <button class="btn on" id="gDays" type="button" aria-pressed="true">Last 3 days</button>
+              <button class="btn" id="gMonth" type="button" aria-pressed="false">Whole Moon cycle (29.5 days)</button>
+            </div>
+          </div>
+          <div class="graph-box" id="tideGraphBox">
+            <svg id="tideGraph" aria-label="Graph of water level at the beach"></svg>
+          </div>
+          <div class="hilist" id="tHighs"></div>
+        </section>
+
+        <section class="card steps-card" aria-label="How we can tell">
+          <h2>How we can tell</h2>
+          <ol class="steps">
+            <li><div><div class="step-title">Near-side bulge.</div>
+              <div>The Moon pulls hardest on the water closest to it, so that water bulges toward the Moon.</div></div></li>
+            <li><div><div class="step-title">Far-side bulge.</div>
+              <div>On the opposite side, the Moon pulls the solid Earth more than the farthest water, so that water is left behind as a second bulge.</div></div></li>
+            <li><div><div class="step-title">Earth turns through both bulges.</div>
+              <div>Watch the blue dot. Each day it passes through two high tides and two low tides. The Moon moves ahead in its orbit, so the beach needs about 50 extra minutes to catch up to the bulge.</div>
+              <span class="answer" id="ta3"></span></div></li>
+            <li><div><div class="step-title">Where is the Sun?</div>
+              <div id="ts4"></div>
+              <span class="answer" id="ta4"></span></div></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot tip">Tip: Space plays or pauses. F turns full screen on or off. On the Moon Phases tab, the arrow keys step from letter to letter.</div>
+</div>
+
+<div class="toast" id="fsHint" role="status" hidden>Press F11 (or the full screen key on a Chromebook) to hide the browser bar too.</div>
+
+<script>
+(function () {
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+  const rad = d => d * Math.PI / 180;
+  const mod = (x, m) => ((x % m) + m) % m;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = document.documentElement;
+
+  // ---------- shared helpers ----------
+  // Lit part of the Moon as seen from the Northern Hemisphere, for elongation deg (0 = new, 180 = full)
+  function litPath(r, deg) {
+    const t = mod(deg, 360);
+    const k = Math.cos(rad(t));
+    const frac = (1 - k) / 2;
+    if (frac < 0.002) return "";
+    if (frac > 0.998) return `M0,${-r} A${r},${r} 0 1 1 0,${r} A${r},${r} 0 1 1 0,${-r} Z`;
+    const rx = (r * Math.abs(k)).toFixed(2);
+    if (t < 180) return `M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx},${r} 0 0 ${k > 0 ? 0 : 1} 0,${-r} Z`;
+    return `M0,${-r} A${r},${r} 0 0 0 0,${r} A${rx},${r} 0 0 ${k > 0 ? 1 : 0} 0,${-r} Z`;
+  }
+  function phaseName(deg) {
+    const t = mod(deg, 360);
+    const near = a => Math.abs(mod(t - a + 180, 360) - 180) < 5;
+    if (near(0)) return "New Moon";
+    if (near(90)) return "First Quarter";
+    if (near(180)) return "Full Moon";
+    if (near(270)) return "Third Quarter";
+    if (t < 90) return "Waxing Crescent";
+    if (t < 180) return "Waxing Gibbous";
+    if (t < 270) return "Waning Gibbous";
+    return "Waning Crescent";
+  }
+  function arrowHead(tipX, tipY, dirX, dirY, size) {
+    const px = -dirY, py = dirX;
+    return `M${tipX},${tipY} L${tipX - dirX * size + px * size * 0.6},${tipY - dirY * size + py * size * 0.6} L${tipX - dirX * size - px * size * 0.6},${tipY - dirY * size - py * size * 0.6} Z`;
+  }
+  const quizOn = () => $("quiz").checked;
+
+  // ======================================================
+  // PHASES
+  // ======================================================
+  const P = (function () {
+    const CX = 270, CY = 275, R = 180, MR = 22;
+    const LETTERS = ["A","B","C","D","E","F","G","H"];
+    const NAMES = ["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Third Quarter","Waning Crescent"];
+    const pos = (deg, r) => [CX + r * Math.cos(rad(deg)), CY - r * Math.sin(rad(deg))];
+
+    const arrows = $("sunArrows");
+    for (let i = 0; i < 6; i++) {
+      const y = 95 + i * 64;
+      const g = document.createElementNS(SVGNS, "g");
+      g.innerHTML = `<line x1="608" y1="${y}" x2="562" y2="${y}" stroke="var(--sun)" stroke-width="3"/>
+        <path d="M556,${y} L568,${y-7} L568,${y+7} Z" fill="var(--sun)"/>`;
+      arrows.appendChild(g);
+    }
+    (function () {
+      const [x, y] = pos(118, R);
+      const t = rad(118);
+      const dx = -Math.sin(t), dy = -Math.cos(t);
+      const px = -dy, py = dx;
+      $("dirArrow").setAttribute("d", `M${x + dx * 10},${y + dy * 10} L${x - dx * 6 + px * 8},${y - dy * 6 + py * 8} L${x - dx * 6 - px * 8},${y - dy * 6 - py * 8} Z`);
+    })();
+
+    const ghosts = $("ghosts"), labelEls = [];
+    LETTERS.forEach((L, i) => {
+      const [x, y] = pos(i * 45, R);
+      const g = document.createElementNS(SVGNS, "g");
+      g.setAttribute("transform", `translate(${x} ${y})`);
+      g.setAttribute("opacity", "0.33");
+      g.innerHTML = `<circle r="18" fill="var(--lit)"/><path d="M0,-18 A18 18 0 0 0 0,18 Z" fill="var(--shade)"/>
+        <circle r="18" fill="none" stroke="var(--moon-edge)" stroke-width="1.5"/>`;
+      ghosts.appendChild(g);
+      const [lx, ly] = pos(i * 45, R + 44);
+      const tx = document.createElementNS(SVGNS, "text");
+      tx.setAttribute("x", lx); tx.setAttribute("y", ly + 8);
+      tx.setAttribute("text-anchor", "middle"); tx.setAttribute("class", "lbl");
+      tx.textContent = L;
+      ghosts.appendChild(tx); labelEls.push(tx);
+    });
+
+    const chips = [];
+    LETTERS.forEach((L, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip";
+      b.setAttribute("aria-label", `Go to position ${L}`);
+      b.innerHTML = `<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="var(--shade)"/>
+        <path d="${litPath(17, i * 45)}" fill="var(--lit)"/><circle r="17" fill="none" stroke="var(--moon-edge)" stroke-width="1.5"/></svg>
+        <span class="l">${L}</span><span class="n">${NAMES[i]}</span>`;
+      b.addEventListener("click", () => jumpTo(i));
+      $("strip").appendChild(b); chips.push(b);
+    });
+
+    let theta = 0, playing = !reduced, speed = 1, holdUntil = performance.now() + 1500, revealed = false;
+    const BASE = 15;
+
+    function render() {
+      const t = mod(theta, 360);
+      const [mx, my] = pos(t, R);
+      $("moon").setAttribute("transform", `translate(${mx.toFixed(2)} ${my.toFixed(2)})`);
+      const toEarth = rad(t + 180);
+      const a1 = toEarth - Math.PI / 2, a2 = toEarth + Math.PI / 2, rr = MR + 5;
+      $("nearArc").setAttribute("d", `M${(rr * Math.cos(a1)).toFixed(2)},${(-rr * Math.sin(a1)).toFixed(2)} A${rr},${rr} 0 0 0 ${(rr * Math.cos(a2)).toFixed(2)},${(-rr * Math.sin(a2)).toFixed(2)}`);
+      const dv = $("divider");
+      dv.setAttribute("x1", MR * Math.cos(a1)); dv.setAttribute("y1", -MR * Math.sin(a1));
+      dv.setAttribute("x2", MR * Math.cos(a2)); dv.setAttribute("y2", -MR * Math.sin(a2));
+      const [fx, fy] = pos(t, 38);
+      $("person").setAttribute("transform", `translate(${fx.toFixed(2)} ${fy.toFixed(2)}) rotate(${(90 - t).toFixed(2)}) scale(1.5)`);
+      const [lx, ly] = pos(t + 180, 56);
+      $("earthLbl").setAttribute("x", lx.toFixed(1)); $("earthLbl").setAttribute("y", (ly + 5).toFixed(1));
+      const [ex, ey] = pos(t, 86), [sx, sy] = pos(t, R - MR - 6);
+      const sl = $("sight");
+      sl.setAttribute("x1", ex); sl.setAttribute("y1", ey); sl.setAttribute("x2", sx); sl.setAttribute("y2", sy);
+
+      const idx = Math.round(t / 45) % 8;
+      const onLetter = Math.abs(t - Math.round(t / 45) * 45) < 0.6;
+      labelEls.forEach((el, i) => el.classList.toggle("active", onLetter && i === idx));
+      chips.forEach((el, i) => el.classList.toggle("active", onLetter && i === idx));
+      $("whereTxt").textContent = onLetter ? `Position ${LETTERS[idx]}` : `Between ${LETTERS[Math.floor(t / 45) % 8]} and ${LETTERS[(Math.floor(t / 45) + 1) % 8]}`;
+      $("bigLit").setAttribute("d", litPath(80, t));
+      const frac = (1 - Math.cos(rad(t))) / 2;
+      $("facts").textContent = `${Math.round(frac * 100)}% of the Earth-facing half lit · Day ${(t / 360 * 29.5).toFixed(1)} of 29.5`;
+      const name = phaseName(t);
+
+      let s3, a3;
+      if (frac < 0.03) { s3 = "None of the Earth-facing half is lit. The lit half faces away from us."; a3 = "→ New Moon"; }
+      else if (frac < 0.47) { s3 = "Less than half of the Earth-facing half is lit."; a3 = "→ Crescent"; }
+      else if (frac <= 0.53) { s3 = "Exactly half of the Earth-facing half is lit."; a3 = "→ Quarter"; }
+      else if (frac < 0.97) { s3 = "More than half of the Earth-facing half is lit."; a3 = "→ Gibbous"; }
+      else { s3 = "All of the Earth-facing half is lit. We see the whole lit side."; a3 = "→ Full Moon"; }
+      $("s3").textContent = s3; $("a3").textContent = a3;
+
+      let s4, a4;
+      if (name === "New Moon") { s4 = "At A the Moon is between Earth and the Sun. The cycle starts over here."; a4 = "→ Start of the cycle"; }
+      else if (name === "Full Moon") { s4 = "At E, Earth is between the Sun and the Moon. The Moon is as lit as it gets."; a4 = "→ Halfway through the cycle"; }
+      else if (t < 180) { s4 = "The Moon is on its way from A (new) to E (full), so we see more lit Moon each night. From New York, the lit part is on the right."; a4 = "→ Waxing (growing)"; }
+      else { s4 = "The Moon is on its way from E (full) back to A (new), so we see less lit Moon each night. From New York, the lit part is on the left."; a4 = "→ Waning (shrinking)"; }
+      $("s4").textContent = s4; $("a4").textContent = a4;
+
+      const hide = quizOn() && !revealed;
+      $("bigMoon").hidden = hide; $("bigHidden").hidden = !hide;
+      $("phaseName").textContent = hide ? "Which phase?" : name;
+      $("facts").hidden = hide; $("a3").hidden = hide; $("a4").hidden = hide;
+      $("revealBtn").hidden = !hide;
+      chips.forEach(c => {
+        c.querySelector("svg").style.visibility = quizOn() ? "hidden" : "visible";
+        c.querySelector(".n").style.visibility = quizOn() ? "hidden" : "visible";
+      });
+      const show = $("showNear").checked;
+      $("nearHalf").style.display = show ? "" : "none";
+      $("playBtn").textContent = playing ? "Pause" : "Play";
+    }
+    function tick(now, dt) {
+      if (!playing || now < holdUntil) return;
+      const prev = theta;
+      theta += BASE * speed * dt;
+      if ($("stopLetters").checked) {
+        const nextMark = Math.floor(prev / 45 + 1e-6) * 45 + 45;
+        if (theta >= nextMark) { theta = nextMark; holdUntil = now + 2200 / Math.sqrt(speed); }
+      }
+      if (theta >= 360) theta -= 360;
+      if (Math.floor(prev / 45) !== Math.floor(theta / 45) || theta < prev) revealed = false;
+      render();
+    }
+    function jumpTo(i) { theta = mod(i, 8) * 45; playing = false; revealed = false; render(); }
+    function step(dir) {
+      const cur = theta / 45;
+      jumpTo(dir > 0 ? Math.floor(cur + 1e-6) + 1 : Math.ceil(cur - 1e-6) - 1);
+    }
+    function togglePlay() { playing = !playing; holdUntil = 0; render(); }
+    $("playBtn").addEventListener("click", togglePlay);
+    $("prevBtn").addEventListener("click", () => step(-1));
+    $("nextBtn").addEventListener("click", () => step(1));
+    $("speed").addEventListener("change", e => { speed = parseFloat(e.target.value); });
+    ["showNear", "stopLetters"].forEach(id => $(id).addEventListener("change", render));
+    $("revealBtn").addEventListener("click", () => { revealed = true; render(); });
+    return { render, tick, togglePlay, step, resetReveal() { revealed = false; } };
+  })();
+
+  // ======================================================
+  // ECLIPSES (side view, Sun on the left like the p.3 diagrams)
+  // ======================================================
+  const E = (function () {
+    const EX = 450, EY = 235, ER = 44, A = 200, B = 50, MR = 14;
+    const LU = 560;      // length of Earth's dark shadow
+    const LM = 158;      // length of Moon's dark shadow (just reaches Earth when lined up)
+    const TILT = 22;     // exaggerated orbit tilt for "most months"
+    let elong = 0, playing = !reduced, speed = 1, holdUntil = performance.now() + 1800, revealed = false;
+    let tilted = false, tilt = 0;
+    const BASE = 15;
+
+    function moonPos() {
+      // elongation 0 = new (left point, toward Sun); Moon moves counterclockwise seen from above:
+      // left -> front (bottom of ellipse) -> right -> back
+      const phi = rad(180 - elong);
+      const x = A * Math.cos(phi), y = B * Math.sin(phi);
+      const c = Math.cos(rad(tilt)), s = Math.sin(rad(tilt));
+      return { x: EX + x * c - y * s, y: EY + x * s + y * c, front: Math.sin(phi) >= 0 };
+    }
+
+    function render() {
+      const e = mod(elong, 360);
+      const m = moonPos();
+      $("eOrbit").setAttribute("cx", EX); $("eOrbit").setAttribute("cy", EY);
+      $("eOrbit").setAttribute("rx", A); $("eOrbit").setAttribute("ry", B);
+      $("eOrbit").setAttribute("transform", `rotate(${tilt.toFixed(2)} ${EX} ${EY})`);
+
+      // Earth's shadow (always there, pointing away from the Sun)
+      $("eEarthUmb").setAttribute("points", `${EX},${EY - ER} ${EX + LU},${EY} ${EX},${EY + ER}`);
+      $("eEarthPen").setAttribute("points", `${EX},${EY - ER} ${EX + 420},${EY - ER - 52} ${EX + 420},${EY + ER + 52} ${EX},${EY + ER}`);
+
+      // Moon in front of or behind Earth
+      const moon = $("eMoon");
+      (m.front ? $("eMoonFrontSlot") : $("eMoonBackSlot")).appendChild(moon);
+      moon.setAttribute("transform", `translate(${m.x.toFixed(2)} ${m.y.toFixed(2)})`);
+      $("eMoonLbl").setAttribute("x", m.x.toFixed(1));
+      $("eMoonLbl").setAttribute("y", (m.y - MR - 8).toFixed(1));
+
+      // Moon's shadow near new moon
+      const de = mod(e + 180, 360) - 180; // -180..180, 0 = new
+      const nearNew = Math.abs(de) < 30;
+      if (nearNew) {
+        $("eMoonUmb").setAttribute("points", `${m.x},${m.y - MR} ${m.x + LM},${m.y} ${m.x},${m.y + MR}`);
+        $("eMoonPen").setAttribute("points", `${m.x},${m.y - MR} ${m.x + LM - 4},${m.y - MR - 9} ${m.x + LM - 4},${m.y + MR + 9} ${m.x},${m.y + MR}`);
+      }
+      $("eMoonUmb").style.display = nearNew ? "" : "none";
+      $("eMoonPen").style.display = nearNew ? "" : "none";
+
+      // Is the Moon in Earth's shadow?
+      const d = m.x - EX;
+      let inUmb = false, inPen = false;
+      if (d > 0) {
+        const half = ER * (1 - d / LU);
+        inUmb = Math.abs(m.y - EY) + MR * 0.4 < half;
+        inPen = Math.abs(m.y - EY) - MR < ER + d * 52 / 420;
+      }
+      $("eMoonDisk").setAttribute("fill", inUmb ? "var(--copper)" : (inPen && !m.front ? "var(--penumbra)" : "var(--lit)"));
+
+      // Does the Moon's dark shadow reach Earth?
+      const solar = nearNew && Math.abs(m.y - EY) < ER - 2 && Math.abs(de) < 6;
+      const lunar = inUmb;
+      const nearFull = Math.abs(mod(e, 360) - 180) < 30;
+
+      // "What people see" picture
+      const see = $("eSee");
+      let pic, event, facts, s2, a2, s3, a3;
+      const name = phaseName(e);
+      if (solar) {
+        const off = de * 14;
+        pic = `<circle r="84" fill="var(--sun-fill)" opacity="0.6"/><circle r="70" fill="var(--sun-fill)" stroke="var(--sun)" stroke-width="4"/>
+               <circle cx="${off}" r="70" fill="var(--shadow)"/>`;
+        event = "Solar eclipse";
+        facts = "Seen only along the narrow path where the Moon's darkest shadow touches Earth.";
+        s2 = "The Moon is between the Sun and Earth, and the Moon's shadow falls on Earth.";
+        a2 = "→ Earth is in the Moon's shadow. This matches Diagram 1.";
+      } else if (lunar) {
+        pic = `<circle r="70" fill="var(--copper)" stroke="var(--moon-edge)" stroke-width="3"/>`;
+        event = "Lunar eclipse";
+        facts = "Anyone on the night side of Earth can see it. The Moon turns a coppery red.";
+        s2 = "Earth is between the Sun and the Moon, and Earth's shadow falls on the Moon.";
+        a2 = "→ The Moon is in Earth's shadow. This matches Diagram 2.";
+      } else if (nearNew && Math.abs(de) < 6) {
+        pic = `<circle cy="32" r="42" fill="var(--sun-fill)" stroke="var(--sun)" stroke-width="4"/>
+               <circle cy="-56" r="42" fill="var(--shadow)" opacity="0.55"/>`;
+        event = "No eclipse";
+        facts = "It is a new moon, but the Moon passes above the Sun from our view.";
+        s2 = "The Moon is on the Sun's side of Earth, but its shadow passes above Earth.";
+        a2 = "→ Nobody is in a shadow.";
+      } else if (nearFull && Math.abs(mod(e, 360) - 180) < 6) {
+        pic = `<circle r="70" fill="var(--lit)" stroke="var(--moon-edge)" stroke-width="3"/>`;
+        event = "No eclipse";
+        facts = "It is a full moon, but the Moon passes just below Earth's shadow.";
+        s2 = "Earth is between the Sun and the Moon, but the Moon misses Earth's dark shadow.";
+        a2 = "→ Nobody is in a shadow.";
+      } else {
+        pic = `<circle r="70" fill="var(--shade)"/><g transform="scale(${70 / 88})"><path d="${litPath(88, e)}" fill="var(--lit)"/></g>
+               <circle r="70" fill="none" stroke="var(--moon-edge)" stroke-width="3"/>`;
+        event = "No eclipse";
+        facts = "The Sun, Earth, and Moon are not in a straight line.";
+        s2 = "Neither shadow is falling on the other object right now.";
+        a2 = "→ Eclipses only happen at new moon or full moon.";
+      }
+      see.innerHTML = pic;
+
+      if (!tilted) {
+        s3 = "Right now the Moon's orbit lines up with the Sun and Earth (an eclipse season). New and full moons happen right on the line, so the shadows hit.";
+        a3 = "→ Eclipses can happen this month.";
+      } else {
+        s3 = "The Moon's orbit is tilted about 5°. In most months the new moon passes a little above the Sun and the full moon passes a little below Earth's shadow.";
+        a3 = "→ The shadows miss, so there is no eclipse.";
+      }
+
+      $("ePhase").textContent = name;
+      $("es2").textContent = s2; $("ea2").textContent = a2;
+      $("es3").textContent = s3; $("ea3").textContent = a3;
+      $("eTiltNote").hidden = !tilted && tilt < 1;
+
+      const isEvent = solar || lunar;
+      const hide = quizOn() && !revealed && isEvent;
+      $("eEvent").textContent = hide ? "Which eclipse?" : event;
+      $("eFacts").textContent = facts;
+      $("eFacts").hidden = hide;
+      $("ea2").hidden = hide;
+      $("eReveal").hidden = !hide;
+      $("ePlay").textContent = playing ? "Pause" : "Play";
+    }
+
+    function tick(now, dt) {
+      const target = tilted ? TILT : 0;
+      let changed = false;
+      if (Math.abs(tilt - target) > 0.01) { tilt += (target - tilt) * Math.min(1, dt * 4); changed = true; }
+      if (playing && now >= holdUntil) {
+        const prev = elong;
+        elong += BASE * speed * dt;
+        if ($("eStop").checked) {
+          const nextMark = Math.floor(prev / 180 + 1e-6) * 180 + 180;
+          if (elong >= nextMark) { elong = nextMark; holdUntil = now + 3200 / Math.sqrt(speed); }
+        }
+        if (elong >= 360) elong -= 360;
+        if (Math.floor(prev / 180) !== Math.floor(elong / 180) || elong < prev) revealed = false;
+        changed = true;
+      }
+      if (changed) render();
+    }
+    function setTilt(v) {
+      tilted = v;
+      $("eLined").classList.toggle("on", !v); $("eLined").setAttribute("aria-pressed", String(!v));
+      $("eTilted").classList.toggle("on", v); $("eTilted").setAttribute("aria-pressed", String(v));
+      render();
+    }
+    function togglePlay() { playing = !playing; holdUntil = 0; render(); }
+    $("ePlay").addEventListener("click", togglePlay);
+    $("eNew").addEventListener("click", () => { elong = 0; playing = false; revealed = false; render(); });
+    $("eFull").addEventListener("click", () => { elong = 180; playing = false; revealed = false; render(); });
+    $("eSpeed").addEventListener("change", e => { speed = parseFloat(e.target.value); });
+    $("eLined").addEventListener("click", () => setTilt(false));
+    $("eTilted").addEventListener("click", () => setTilt(true));
+    $("eReveal").addEventListener("click", () => { revealed = true; render(); });
+    return { render, tick, togglePlay, resetReveal() { revealed = false; } };
+  })();
+
+  // ======================================================
+  // TIDES (top view, Sun far to the left)
+  // ======================================================
+  const T = (function () {
+    const CX = 330, CY = 290, ER = 70, OB = 92, OA = 14, MOR = 225;
+    const SUN = 0.46;                    // Sun's tidal effect compared with the Moon's
+    const SYN = 29.5 * 24;               // hours per lunar cycle
+    const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+    const DSH = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    let t = 72, playing = !reduced, hoursPerSec = 24 / 24, revealed = false;
+    // start: Moon at new moon at t = 0 hours (Monday 12:00 AM). Start 3 days in so the graph has history.
+
+    const ar = $("tSunArrows");
+    for (let i = 0; i < 6; i++) {
+      const y = 110 + i * 70;
+      const g = document.createElementNS(SVGNS, "g");
+      g.innerHTML = `<line x1="14" y1="${y}" x2="58" y2="${y}" stroke="var(--sun)" stroke-width="3"/>
+        <path d="M64,${y} L52,${y-7} L52,${y+7} Z" fill="var(--sun)"/>`;
+      ar.appendChild(g);
+    }
+
+    const moonAngle = h => 180 + 360 * h / SYN;          // degrees, counterclockwise; 180 = toward Sun (new)
+    const beachAngle = h => 360 * mod(h, 24) / 24;        // 0 = midnight (away from Sun), 180 = noon
+    const elongOf = h => mod(moonAngle(h) - 180, 360);
+    const amp = h => { const e = rad(elongOf(h)); return Math.sqrt(1 + SUN * SUN + 2 * SUN * Math.cos(2 * e)); };
+    const level = h => amp(h) * Math.cos(2 * rad(beachAngle(h) - moonAngle(h)));
+    const pt = (deg, r) => [CX + r * Math.cos(rad(deg)), CY - r * Math.sin(rad(deg))];
+
+    function fmtTime(h) {
+      const dayIdx = Math.floor(h / 24);
+      let mins = Math.round(mod(h, 24) * 60);
+      let d = dayIdx;
+      if (mins >= 1440) { mins -= 1440; d += 1; }
+      const hh = Math.floor(mins / 60), mm = mins % 60;
+      const ap = hh < 12 ? "AM" : "PM";
+      const h12 = hh % 12 === 0 ? 12 : hh % 12;
+      return { day: DAYS[mod(d, 7)], short: DSH[mod(d, 7)], time: `${h12}:${String(mm).padStart(2, "0")} ${ap}` };
+    }
+    // High tides happen when the beach lines up with a bulge: beach angle - moon angle = 0 or 180
+    const RATE = 15 - 360 / SYN;   // degrees per hour the beach gains on the Moon
+    function highTimes(from, to, off) {
+      off = off || 0;   // 0 = high tides, 90 = low tides
+      const out = [];
+      const kStart = Math.ceil((RATE * from + 180 - off) / 180 - 1e-9), kEnd = Math.floor((RATE * to + 180 - off) / 180);
+      for (let k = kStart; k <= kEnd; k++) out.push((180 * k - 180 + off) / RATE);
+      return out.filter(x => x >= from && x <= to);
+    }
+    let graphMonth = false;
+    const SPRING_Y = v => 165 - v * 50;           // beach picture: water level -> y
+    const slopeX = y => (y - 78) / (172 / 300);    // where the water meets the sand
+    const gBox = $("tideGraphBox"), gSvg = $("tideGraph");
+    let monthCache = { key: "", d: "" };
+
+    function arrow(gid, x1, y1, dirDeg, len, head) {
+      const g = $(gid);
+      const dx = Math.cos(rad(dirDeg)), dy = -Math.sin(rad(dirDeg));
+      const x2 = x1 + dx * len, y2 = y1 + dy * len;
+      const ln = g.querySelector("line");
+      ln.setAttribute("x1", x1); ln.setAttribute("y1", y1);
+      ln.setAttribute("x2", x2 - dx * head * 0.8); ln.setAttribute("y2", y2 - dy * head * 0.8);
+      g.querySelector("path").setAttribute("d", arrowHead(x2, y2, dx, dy, head));
+    }
+
+    // Graph is drawn at the real pixel size of its box, so labels stay readable at any width
+    function drawGraph(showAns) {
+      const W = Math.round(gBox.clientWidth), H = Math.round(gBox.clientHeight);
+      if (W < 50 || H < 50) return;                   // tab hidden
+      gSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const fpx = parseFloat(getComputedStyle(root).fontSize) * 0.75;   // size of .gt text in px
+      const cw = fpx * 0.56;                                              // rough width of one character
+      const L = Math.max(54, Math.round(cw * 6.6 + 12)), Rr = graphMonth ? 34 : 14;
+      const top = graphMonth ? 56 : 18 + fpx * 2.2;
+      const bot = H - (graphMonth ? 20 + fpx * 2.6 : 12 + fpx * 3.6);
+      const gFrom = graphMonth ? Math.floor(t / SYN) * SYN : t - 72;
+      const gTo = graphMonth ? gFrom + SYN : t;
+      const span = gTo - gFrom;
+      const yOf = v => (top + bot) / 2 - v / (1 + SUN) * (bot - top) / 2;
+      const xOf = h => L + (h - gFrom) / span * (W - L - Rr);
+      let g = `<line x1="${L}" y1="${yOf(0)}" x2="${W - Rr}" y2="${yOf(0)}" stroke="var(--line)" stroke-width="1.5"/>`;
+      g += `<text x="${L - 8}" y="${top + 4}" text-anchor="end" class="gm">Higher</text><text x="${L - 8}" y="${bot + 4}" text-anchor="end" class="gm">Lower</text>`;
+      if (bot - top > 110) g += `<text transform="translate(14 ${(top + bot) / 2}) rotate(-90)" text-anchor="middle" class="gm">Water level</text>`;
+      if (!graphMonth) {
+        const daySpace = (W - L - Rr) / 3;
+        for (let m = Math.ceil(gFrom / 24) * 24; m <= gTo; m += 24) {
+          const x = xOf(m);
+          g += `<line x1="${x}" y1="${top - fpx * 1.6}" x2="${x}" y2="${bot + 10}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+          const f = fmtTime(m), lbl = daySpace > cw * 12 ? f.day : f.short;
+          if (x + 4 + lbl.length * cw <= W) g += `<text x="${x + 4}" y="${H - 6}" class="gm">${lbl}</text>`;
+        }
+        let path = "";
+        for (let i = 0; i <= 360; i++) {
+          const h = gFrom + span * i / 360;
+          path += (i ? "L" : "M") + xOf(h).toFixed(1) + "," + yOf(level(h)).toFixed(1);
+        }
+        g += `<path d="${path}" fill="none" stroke="var(--see)" stroke-width="3"/>`;
+        const gap = (W - L - Rr) * (12.42 / 72);          // pixels between one high tide and the next
+        const words = gap > cw * 6, times = showAns && gap > cw * 10;
+        highTimes(gFrom, gTo, 0).forEach(h => {
+          const x = xOf(h), y = yOf(level(h));
+          g += `<circle cx="${x}" cy="${y}" r="5" fill="var(--see)"/>`;
+          if (words) g += `<text x="${x}" y="${y - (times ? fpx * 2 + 4 : 9)}" text-anchor="middle" class="gt b">High</text>`;
+          if (times) g += `<text x="${x}" y="${y - 9}" text-anchor="middle" class="gt">${fmtTime(h).time}</text>`;
+        });
+        highTimes(gFrom, gTo, 90).forEach(h => {
+          const x = xOf(h), y = yOf(level(h));
+          g += `<circle cx="${x}" cy="${y}" r="5" fill="var(--panel)" stroke="var(--see)" stroke-width="2.5"/>`;
+          if (words) g += `<text x="${x}" y="${y + fpx + 8}" text-anchor="middle" class="gt b">Low</text>`;
+          if (times) g += `<text x="${x}" y="${y + fpx * 2 + 10}" text-anchor="middle" class="gt">${fmtTime(h).time}</text>`;
+        });
+        g += `<circle cx="${xOf(t)}" cy="${yOf(level(t))}" r="7" fill="var(--sun)" stroke="var(--panel)" stroke-width="2"/>`;
+      } else {
+        const key = `${gFrom}|${W}|${H}|${fpx}`;
+        if (monthCache.key !== key) {
+          let path = "";
+          const N = Math.min(2400, Math.max(600, W * 3));
+          for (let i = 0; i <= N; i++) {
+            const h = gFrom + span * i / N;
+            path += (i ? "L" : "M") + xOf(h).toFixed(1) + "," + yOf(level(h)).toFixed(1);
+          }
+          monthCache = { key, d: path };
+        }
+        g += `<path d="${monthCache.d}" fill="none" stroke="var(--see)" stroke-width="1.4"/>`;
+        const markSpace = (W - L - Rr) / 4;
+        const longNames = markSpace > cw * 15;
+        const SHORT = { "New Moon": "New", "First Quarter": "1st qtr", "Full Moon": "Full", "Third Quarter": "3rd qtr" };
+        [0, 90, 180, 270, 360].forEach(eDeg => {
+          const x = xOf(gFrom + eDeg / 360 * SYN);
+          const spring = eDeg % 180 === 0;
+          g += `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${bot + 6}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+          g += `<g transform="translate(${x} 20)"><circle r="12" fill="var(--shade)"/><path d="${litPath(12, eDeg)}" fill="var(--lit)"/><circle r="12" fill="none" stroke="var(--moon-edge)" stroke-width="1.5"/></g>`;
+          const nm = phaseName(eDeg);
+          g += `<text x="${x}" y="${H - fpx * 1.6 - 6}" text-anchor="middle" class="gm">${longNames ? nm : SHORT[nm]}</text>`;
+          if (showAns) g += `<text x="${x}" y="${H - 4}" text-anchor="middle" class="gs">${spring ? (longNames ? "Spring tide" : "Spring") : (longNames ? "Neap tide" : "Neap")}</text>`;
+        });
+        g += `<line x1="${xOf(t)}" y1="${top - 6}" x2="${xOf(t)}" y2="${bot + 6}" stroke="var(--sun)" stroke-width="2.5"/>`;
+        g += `<text x="${xOf(t) + 5}" y="${top - 10}" class="gnow">Now</text>`;
+      }
+      gSvg.innerHTML = g;
+    }
+
+    function render() {
+      const ma = moonAngle(t), ba = beachAngle(t), A = amp(t), e = elongOf(t);
+
+      // ocean bulges point at the Moon; the Sun makes them bigger or smaller
+      let d = "";
+      for (let i = 0; i <= 180; i++) {
+        const a = i * 2;
+        const r = OB + OA * A * Math.cos(2 * rad(a - ma));
+        const [x, y] = pt(a, r);
+        d += (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1);
+      }
+      $("tOcean").setAttribute("d", d + "Z");
+
+      const [mx, my] = pt(ma, MOR);
+      $("tMoon").setAttribute("transform", `translate(${mx.toFixed(1)} ${my.toFixed(1)})`);
+      $("tMoonLbl").setAttribute("x", mx.toFixed(1)); $("tMoonLbl").setAttribute("y", (my + 38).toFixed(1));
+
+      // pull arrows start just outside the near-side bulge
+      const [px, py] = pt(ma, OB + OA * A + 10);
+      arrow("tMoonPull", px, py, ma, 52, 10);
+      const [sx, sy] = pt(180, OB + OA * A * Math.cos(2 * rad(180 - ma)) + 10);
+      arrow("tSunPull", sx, sy, 180, 24, 9);
+
+      // beach and its water depth
+      const rWater = OB + OA * A * Math.cos(2 * rad(ba - ma));
+      const [bx, by] = pt(ba, ER), [wx, wy] = pt(ba, rWater);
+      $("tGauge").setAttribute("x1", bx); $("tGauge").setAttribute("y1", by);
+      $("tGauge").setAttribute("x2", wx); $("tGauge").setAttribute("y2", wy);
+      $("tBeach").setAttribute("transform", `translate(${bx.toFixed(1)} ${by.toFixed(1)})`);
+      const [lx, ly] = pt(ba, ER - 22);
+      $("tBeachLbl").setAttribute("x", lx.toFixed(1)); $("tBeachLbl").setAttribute("y", (ly + 5).toFixed(1));
+
+      // readouts
+      const now = fmtTime(t);
+      $("tClock").textContent = `${now.day} ${now.time}`;
+      const lv = Math.cos(2 * rad(ba - ma));
+      const rising = Math.sin(2 * rad(ba - ma)) < 0;
+      let water;
+      if (lv > 0.93) water = "High tide at the beach";
+      else if (lv < -0.93) water = "Low tide at the beach";
+      else water = rising ? "Water is rising (heading toward high tide)" : "Water is falling (heading toward low tide)";
+      $("tWater").textContent = water;
+      $("tPhase").textContent = phaseName(e);
+
+      let type, s4, a4;
+      if (A > 1.36) {
+        type = "Spring tide";
+        s4 = "The Sun, Earth, and Moon are in a line (new or full moon). The Sun's pull adds to the Moon's.";
+        a4 = "→ Spring tide: highest highs, lowest lows, greatest tidal range.";
+      } else if (A < 0.64) {
+        type = "Neap tide";
+        s4 = "The Sun and Moon pull at right angles (first or third quarter). The Sun's pull works against the Moon's.";
+        a4 = "→ Neap tide: lower highs, higher lows, smallest tidal range.";
+      } else {
+        type = "Between spring and neap";
+        s4 = "The Sun and Moon are not lined up and not at right angles.";
+        a4 = A > 1 ? "→ Tidal range is shrinking or growing toward a spring tide." : "→ Tidal range is near the small end, close to a neap tide.";
+      }
+      $("ts4").textContent = s4;
+      $("tMeter").style.width = `${Math.round((A - (1 - SUN)) / (2 * SUN) * 92 + 8)}%`;
+
+      // ---- beach picture ----
+      const lvl = level(t);
+      const bwy = SPRING_Y(lvl);
+      const xs = slopeX(bwy);
+      const phaseW = performance.now() / 600;
+      let wpath = `M${xs.toFixed(1)},${bwy.toFixed(1)}`;
+      for (let x = Math.ceil(xs / 10) * 10; x <= 420; x += 10) wpath += `L${x},${(bwy + 2.2 * Math.sin(x / 18 + phaseW)).toFixed(1)}`;
+      wpath += "L420,250L300,250Z";
+      $("bWater").setAttribute("d", wpath);
+      const hr = mod(t, 24), day = hr >= 6 && hr < 18;
+      $("bSky").setAttribute("fill", day ? "var(--sky-day)" : "var(--sky-night)");
+      const skyInk = day ? "var(--ink)" : "var(--on-night)";
+      const showAns = !(quizOn() && !revealed);
+      const levelsDef = [[1 + SUN, "Spring high tide"], [1 - SUN, "Neap high tide"], [-(1 - SUN), "Neap low tide"], [-(1 + SUN), "Spring low tide"]];
+      let lv2 = "";
+      levelsDef.forEach(([v, name]) => {
+        const y = SPRING_Y(v), x0 = Math.max(0, slopeX(y) - 6);
+        lv2 += `<line x1="${x0}" y1="${y}" x2="420" y2="${y}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.7"/>`;
+        lv2 += `<text x="414" y="${y - 4}" text-anchor="end" class="halo" style="font-size:12.5px">${showAns ? name : (v > 0 ? "high" : "low")}</text>`;
+      });
+      $("bLevels").innerHTML = lv2;
+      const nearHigh = Math.cos(2 * rad(ba - ma)) > 0.93, nearLow = Math.cos(2 * rad(ba - ma)) < -0.93;
+      $("bStatus").textContent = nearHigh ? "HIGH TIDE" : nearLow ? "LOW TIDE" : (rising ? "Rising ↑" : "Falling ↓");
+      $("bStatus").style.fill = skyInk;
+      $("bSub").textContent = day ? "Daytime" : "Night";
+      $("bSub").style.fill = skyInk;
+
+      // ---- high tide / low tide graph ----
+      drawGraph(showAns);
+      const showTimes = showAns;
+
+      // list of recent high tides
+      const recent = highTimes(t - 60, t).slice(-4);
+      let list = "";
+      if (recent.length) {
+        list = "<b>Recent high tides:</b> " + recent.map(h => { const f = fmtTime(h); return `${f.short} ${f.time}`; }).join(" · ");
+        if (recent.length >= 3) {
+          const gap = (recent[recent.length - 1] - recent[recent.length - 3]) * 60;
+          const hh = Math.floor(gap / 60), mm = Math.floor(gap - hh * 60);
+          list += `<br>Same high tide, one day later: <b>${hh} h ${mm} min</b> (about 50 minutes later each day)`;
+        }
+      }
+      $("tHighs").innerHTML = list;
+      $("tHighs").hidden = !showTimes;
+      $("ta3").textContent = "";
+
+      const hide = quizOn() && !revealed;
+      $("tType").textContent = hide ? "Spring tide or neap tide?" : type;
+      $("ta4").textContent = a4;
+      $("ta4").hidden = hide;
+      $("tReveal").hidden = !hide;
+      $("tPlay").textContent = playing ? "Pause" : "Play";
+    }
+    function tick(now, dt) {
+      if (!playing) return;
+      const prevType = amp(t) > 1.36 ? 2 : amp(t) < 0.64 ? 0 : 1;
+      t += hoursPerSec * dt;
+      const newType = amp(t) > 1.36 ? 2 : amp(t) < 0.64 ? 0 : 1;
+      if (newType !== prevType) revealed = false;
+      render();
+    }
+    function togglePlay() { playing = !playing; render(); }
+    $("tPlay").addEventListener("click", togglePlay);
+    $("tSpeed").addEventListener("change", e => { hoursPerSec = 24 / parseFloat(e.target.value); });
+    document.querySelectorAll("#panel-tides [data-e]").forEach(b => b.addEventListener("click", () => {
+      const target = parseFloat(b.dataset.e);
+      // keep the same time of day, move to the nearest day with this phase
+      const cycles = Math.floor(t / SYN);
+      let nt = (cycles + target / 360) * SYN;
+      nt = Math.round((nt - t) / 24) * 24 + t;
+      if (nt < 72) nt += Math.ceil((72 - nt) / SYN) * SYN;
+      t = nt; playing = false; revealed = false; render();
+    }));
+    $("tReveal").addEventListener("click", () => { revealed = true; render(); });
+    function setGraph(m) {
+      graphMonth = m;
+      $("gDays").classList.toggle("on", !m); $("gDays").setAttribute("aria-pressed", String(!m));
+      $("gMonth").classList.toggle("on", m); $("gMonth").setAttribute("aria-pressed", String(m));
+      render();
+    }
+    $("gDays").addEventListener("click", () => setGraph(false));
+    $("gMonth").addEventListener("click", () => setGraph(true));
+    return { render, tick, togglePlay, resetReveal() { revealed = false; } };
+  })();
+
+  // ======================================================
+  // Tabs, layout fitting, full screen, keyboard, loop
+  // ======================================================
+  const MODELS = { phases: P, eclipses: E, tides: T };
+  let active = "phases";
+  const wideMQ = window.matchMedia("(min-width: 900px)");
+  const fsMQ = window.matchMedia("(min-width: 900px) and (min-height: 520px)");
+  const isFs = () => root.classList.contains("is-fs");
+
+  // On laptops, size the diagram so it and its controls fit on one screen.
+  function fitDiagram() {
+    const panel = $("panel-" + active);
+    const colA = panel.querySelector(".colA");
+    const svg = panel.querySelector(".diag svg.diagram");
+    if (isFs() && fsMQ.matches) { svg.style.maxHeight = ""; colA.classList.remove("nostick"); return; }
+    if (!wideMQ.matches) { svg.style.maxHeight = Math.max(240, window.innerHeight - 24) + "px"; return; }
+    svg.style.maxHeight = "none";
+    const other = colA.getBoundingClientRect().height - svg.getBoundingClientRect().height;
+    const top = panel.querySelector(".cols").getBoundingClientRect().top + window.scrollY;
+    const avail = window.innerHeight - top - other - 16;
+    svg.style.maxHeight = Math.max(340, Math.round(avail)) + "px";
+    colA.classList.toggle("nostick", colA.getBoundingClientRect().height > window.innerHeight - 24);
+  }
+  function relayout() { fitDiagram(); MODELS[active].render(); }
+  let rq = 0;
+  function queueRelayout() { cancelAnimationFrame(rq); rq = requestAnimationFrame(relayout); }
+  window.addEventListener("resize", queueRelayout);
+  if (window.ResizeObserver) { const graphRO = new ResizeObserver(() => { if (active === "tides") T.render(); }); graphRO.observe($("tideGraphBox")); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueRelayout);
+
+  function show(name, push) {
+    if (!MODELS[name]) name = "phases";
+    active = name;
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    Object.keys(MODELS).forEach(k => { $("panel-" + k).hidden = k !== name; });
+    fitDiagram();
+    MODELS[name].render();
+    if (push && location.hash !== "#" + name) {
+      try { history.replaceState(null, "", "#" + name); } catch (e) { location.hash = name; }
+    }
+  }
+  document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => show(b.dataset.tab, true)));
+  window.addEventListener("hashchange", () => show(location.hash.slice(1), false));
+  $("quiz").addEventListener("change", () => { Object.values(MODELS).forEach(m => m.resetReveal()); MODELS[active].render(); });
+
+  // ---------- full screen ----------
+  // Uses the browser's real full screen when it is allowed. When it is not (iPhone, or a page
+  // embedded without permission), the page fills the browser window instead.
+  const FS = (function () {
+    let pseudo = false, hintTimer = 0;
+    const btn = $("fsBtn");
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    const canNative = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    function sync() {
+      const on = !!nativeEl() || pseudo;
+      root.classList.toggle("is-fs", on);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.querySelector(".t").textContent = on ? "Exit full screen" : "Full screen";
+      btn.title = on ? "Exit full screen (F or Esc)" : "Full screen (F)";
+      if (!on) $("fsHint").hidden = true;
+      queueRelayout();
+    }
+    function showHint() {
+      if (window.matchMedia("(pointer: coarse)").matches) return;
+      $("fsHint").hidden = false;
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => { $("fsHint").hidden = true; }, 6000);
+    }
+    function usePseudo() { pseudo = true; sync(); showHint(); }
+    function enter() {
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!req || !canNative()) { usePseudo(); return; }
+      try {
+        const p = req.call(root);
+        if (p && p.catch) p.catch(usePseudo);
+      } catch (e) { usePseudo(); }
+    }
+    function exit() {
+      if (nativeEl()) {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      }
+      pseudo = false; sync();
+    }
+    function toggle() { if (isFs()) exit(); else enter(); }
+    btn.addEventListener("click", toggle);
+    document.addEventListener("pointerdown", e => { if (e.target !== btn && !btn.contains(e.target)) $("fsHint").hidden = true; });
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+    return { toggle, exit, isPseudo: () => pseudo };
+  })();
+
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); MODELS[active].togglePlay(); }
+    else if (e.key === "f" || e.key === "F") { e.preventDefault(); FS.toggle(); }
+    else if (e.key === "Escape" && FS.isPseudo()) { FS.exit(); }
+    else if (active === "phases" && e.key === "ArrowRight") { e.preventDefault(); P.step(1); }
+    else if (active === "phases" && e.key === "ArrowLeft") { e.preventDefault(); P.step(-1); }
+  });
+
+  Object.values(MODELS).forEach(m => m.render());
+  show(location.hash.slice(1) || "phases", false);
+
+  // Google Apps Script web app: open a tab from the link, like .../exec?tab=tides
+  try {
+    if (window.google && google.script && google.script.url) {
+      google.script.url.getLocation(loc => {
+        const want = (loc && ((loc.parameter && loc.parameter.tab) || loc.hash)) || "";
+        if (MODELS[want]) show(want, false);
+      });
+    }
+  } catch (e) {}
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    MODELS[active].tick(now, dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
