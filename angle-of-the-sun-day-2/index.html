@@ -28,7 +28,7 @@ nav.tabs .n{font-size:11px;font-weight:700;opacity:.7;margin-right:6px}
 main{padding:18px 20px 10px}
 .part{display:none}
 .part.active{display:block}
-.part-head{margin-bottom:12px}
+.part-head{margin-bottom:12px;display:flow-root}
 .part-head h2{margin:0 0 4px;font-size:20px}
 .part-head p{margin:0;color:var(--muted);max-width:880px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
@@ -94,6 +94,19 @@ table.mini td b{font-size:15px}
 .checklist input{margin-top:3px;accent-color:var(--amber)}
 .frame{font-size:14.5px;line-height:2.1;margin:0}
 .blank{display:inline-block;min-width:90px;border-bottom:1px solid #8794a1}
+.gauge{position:relative;height:12px;background:#e6eaee;border-radius:6px;margin-top:6px}
+.gauge .band{position:absolute;top:0;bottom:0;border-radius:6px}
+.gauge .mark{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;border-radius:2px}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.fsbtn{float:right;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px 14px;font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.fsbtn:hover{border-color:#9aa8b6}
+.fsbtn svg{width:16px;height:16px;flex:none}
+.part.is-fs{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:14px 18px;margin:0}
+.part.is-fs .part-head p,.part.is-fs .fs-hide{display:none}
+.part.is-fs canvas{max-width:calc((100vh - var(--fsc,220px)) * var(--ar,1.6));margin-inline:auto}
+body.fs-open{overflow:hidden}
+@media (max-height:520px){.part.is-fs .part-head h2{display:none}.part.is-fs canvas{max-width:calc((100vh - 110px) * var(--ar,1.6))}}
+@media (max-width:600px){header{padding:12px 14px 10px}nav.tabs .wrap{padding:0 10px}main{padding:14px 12px 8px}.card{padding:10px}.fsbtn{padding:5px 10px}}
 footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 </style>
 </head>
@@ -110,19 +123,21 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
   <button data-tab="p6"><span class="n">PART 6</span>Test the Sun's Angle</button>
   <button data-tab="p7"><span class="n">PART 7</span>What If the Tilt Changed?</button>
   <button data-tab="p8"><span class="n">PART 8</span>CER Helper</button>
+  <button data-tab="pl"><span class="n">POST LAB</span>Earth vs. Mars</button>
 </div></nav>
 
 <main><div class="wrap">
 
 <!-- ================= PART 5 ================= -->
-<section class="part active" id="p5">
+<section class="part active" id="p5" style="--fsc:236px">
   <div class="part-head">
+    <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
     <h2>Part 5: The Distance Problem</h2>
     <p>Earth is closest to the Sun in early January and farthest in early July. Move through the year and compare Earth's distance from the Sun to the noon Sun and the temperature in Kenmore.</p>
   </div>
   <div class="layout">
     <div class="card">
-      <canvas id="p5canvas" style="aspect-ratio:640/380" aria-label="Earth orbiting the Sun"></canvas>
+      <canvas id="p5canvas" style="aspect-ratio:640/380;--ar:1.6842" aria-label="Earth orbiting the Sun"></canvas>
       <div class="controls">
         <button class="btn" id="p5play">Play</button>
         <input type="range" id="p5slider" min="0" max="364" step="1" aria-label="Day of the year">
@@ -169,16 +184,17 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 </section>
 
 <!-- ================= PART 6 ================= -->
-<section class="part" id="p6">
+<section class="part" id="p6" style="--fsc:262px">
   <div class="part-head">
+    <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
     <h2>Part 6: Test the Sun's Angle</h2>
     <p>The flashlight is the Sun and the graph paper is the ground in Kenmore. The light shines from the south toward the north. The flashlight stays the same distance from the dot every time. Only the angle changes.</p>
   </div>
   <div class="layout">
     <div class="card">
       <div class="twocol">
-        <div><p class="cap">Side view</p><canvas id="p6side" style="aspect-ratio:460/300" aria-label="Side view of the flashlight on the dome"></canvas></div>
-        <div><p class="cap">Looking down at the graph paper</p><canvas id="p6top" style="aspect-ratio:360/372" aria-label="Bright spot on the graph paper"></canvas></div>
+        <div><p class="cap">Side view</p><canvas id="p6side" style="aspect-ratio:460/300;--ar:1.5333" aria-label="Side view of the flashlight on the dome"></canvas></div>
+        <div><p class="cap">Looking down at the graph paper</p><canvas id="p6top" style="aspect-ratio:360/372;--ar:0.9677" aria-label="Bright spot on the graph paper"></canvas></div>
       </div>
       <div class="controls">
         <span class="lbl">Flashlight at:</span>
@@ -229,14 +245,15 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 </section>
 
 <!-- ================= PART 7 ================= -->
-<section class="part" id="p7">
+<section class="part" id="p7" style="--fsc:236px">
   <div class="part-head">
+    <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
     <h2>Part 7: What If Earth's Tilt Changed?</h2>
     <p>Earth's axis is tilted 23.44&deg; (ESSRT page 2). Change the tilt and watch where Kenmore's noon Sun ends up on June 21 (J) and December 21 (D).</p>
   </div>
   <div class="layout">
     <div class="card">
-      <canvas id="p7canvas" style="aspect-ratio:640/372" aria-label="Side view of the dome with the noon Sun"></canvas>
+      <canvas id="p7canvas" style="aspect-ratio:640/372;--ar:1.7204" aria-label="Side view of the dome with the noon Sun"></canvas>
       <div class="controls">
         <span class="lbl">Tilt:</span>
         <button class="chip on" data-tilt="23.44">Real Earth (23.44&deg;)</button>
@@ -329,8 +346,71 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
   </div></details>
 </section>
 
+<!-- ================= POST LAB ================= -->
+<section class="part" id="pl" style="--fsc:160px">
+  <div class="part-head">
+    <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+    <h2>Post Lab Question 2: Does Distance Ever Matter?</h2>
+    <p>A student says, "Distance from the Sun never matters for seasons, on any planet." Earth's orbit has an eccentricity of 0.017 and Mars's has 0.094. Watch both planets go around the Sun and decide if you agree for Mars. Both orbits are drawn to scale and seen from above, with the closest points lined up on the right so they are easy to compare.</p>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <canvas id="plcanvas" style="aspect-ratio:640/420;--ar:1.5238" aria-label="Earth and Mars orbiting the Sun, seen from above, with each planet's closest and farthest distance marked"></canvas>
+      <div class="controls">
+        <button class="btn" id="plplay">Pause</button>
+        <span class="lbl">Jump Mars to:</span>
+        <button class="chip" data-mars="near">Closest point</button>
+        <button class="chip" data-mars="far">Farthest point</button>
+      </div>
+      <table class="mini fs-hide" style="margin-top:14px">
+        <tr><th></th><th>Earth</th><th>Mars</th></tr>
+        <tr><td>Eccentricity</td><td><b>0.017</b></td><td><b>0.094</b></td></tr>
+        <tr><td>Closest to the Sun</td><td><b>147</b></td><td><b>206</b></td></tr>
+        <tr><td>Farthest from the Sun</td><td><b>152</b></td><td><b>249</b></td></tr>
+        <tr><td>Farthest minus closest</td><td><b>5</b></td><td><b>43</b></td></tr>
+        <tr><td>Axis tilt</td><td><b>23.44&deg;</b></td><td><b>25.19&deg;</b></td></tr>
+      </table>
+      <p class="note fs-hide">Distances are in million km.</p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="stat first"><span>Earth's distance from the Sun</span><b id="pled">&nbsp;</b>
+          <div class="gauge"><i class="band" id="pleband" style="background:rgba(47,109,181,0.28)"></i><i class="mark" id="plem" style="background:#2f6db5"></i></div>
+        </div>
+        <div class="stat"><span>Mars's distance from the Sun</span><b id="plmd">&nbsp;</b>
+          <div class="gauge"><i class="band" id="plmband" style="background:rgba(194,65,12,0.28)"></i><i class="mark" id="plmm" style="background:#c2410c"></i></div>
+          <div class="meter-labels"><span>0</span><span>260 million km</span></div>
+        </div>
+        <div class="stat"><span>Sunlight on Earth right now</span><b id="ples">&nbsp;</b>
+          <div class="meter"><i id="plesb" style="background:#2f6db5"></i></div>
+        </div>
+        <div class="stat"><span>Sunlight on Mars right now</span><b id="plms">&nbsp;</b>
+          <div class="meter"><i id="plmsb" style="background:#c2410c"></i></div>
+          <div class="meter-labels"><span>0%</span><span>150%</span></div>
+        </div>
+        <p class="note">Shaded part of a distance bar = how far that planet's distance swings in one trip around the Sun. 100% sunlight = what each planet gets at its own farthest point.</p>
+      </div>
+      <div class="lab">
+        <h3>Use this for Post Lab Question 2</h3>
+        <ol>
+          <li>Watch both distance bars. Whose distance from the Sun barely changes? Whose changes a lot?</li>
+          <li>Click <b>Closest point</b>, then <b>Farthest point</b>. How much does the sunlight on Mars change?</li>
+          <li>Mars is tilted about 25&deg;, close to Earth's 23.44&deg;, so tilt still gives Mars seasons. Does distance add to them?</li>
+        </ol>
+      </div>
+      <details><summary>Stuck? Open a sentence frame</summary><div class="body">
+        <p class="frame">I <span class="blank"></span> (agree / disagree) with the student for Mars. Mars's distance from the Sun changes by about <span class="blank"></span> million km, but Earth's changes by only about <span class="blank"></span> million km. At its closest point, Mars gets about <span class="blank"></span>% more sunlight than at its farthest point, so distance <span class="blank"></span> make part of Mars's year warmer.</p>
+      </div></details>
+      <details><summary>Key words</summary><div class="body"><dl class="vocab">
+        <dt>Eccentricity</dt><dd>How stretched out an orbit is. A circle is 0, and the bigger the number, the more stretched. e = distance between foci &divide; length of major axis.</dd>
+        <dt>Focus (plural: foci)</dt><dd>One of the two fixed points inside an ellipse. The Sun sits at one focus of each planet's orbit.</dd>
+      </dl></div></details>
+    </div>
+  </div>
+</section>
+
 </div></main>
-<footer><div class="wrap">Values are calculated for Kenmore, NY (43&deg;N). Normal highs: NOAA 1991 to 2020 monthly normals, Buffalo Niagara International Airport.</div></footer>
+<footer><div class="wrap">Values are calculated for Kenmore, NY (43&deg;N). Normal highs: NOAA 1991 to 2020 monthly normals, Buffalo Niagara International Airport. Post Lab orbits use mean distances of 149.6 (Earth) and 227.9 (Mars) million km.</div></footer>
 
 <script>
 (function(){
@@ -352,13 +432,53 @@ all('nav.tabs button').forEach(function(b){
   });
 });
 
+/* ---------- full screen ---------- */
+var fsFake = null;   // used where the browser can't put a page section in full screen (iPhone)
+function fsNative(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function fsUI(){
+  var cur = fsNative() || fsFake;
+  all('.part').forEach(function(s){ s.classList.toggle('is-fs', s === cur); });
+  all('[data-fs]').forEach(function(b){
+    var on = b.closest('.part') === cur;
+    b.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.body.classList.toggle('fs-open', !!cur);
+  if (!cur){ try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){} }
+}
+function fsLandscape(){   // phones: turn sideways for a bigger picture where the browser allows it
+  try { if (window.innerWidth < 700 && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); } catch(e){}
+}
+function fsEnter(sec){
+  var req = sec.requestFullscreen || sec.webkitRequestFullscreen;
+  if (!req){ fsFake = sec; fsUI(); return; }
+  var r = req.call(sec);
+  if (r && r.then) r.then(fsLandscape).catch(function(){ fsFake = sec; fsUI(); });
+  else fsLandscape();
+}
+function fsExit(){
+  if (fsNative()){ var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) ex.call(document); }
+  fsFake = null; fsUI();
+}
+all('[data-fs]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var sec = b.closest('.part');
+    if ((fsNative() || fsFake) === sec) fsExit(); else fsEnter(sec);
+  });
+});
+document.addEventListener('fullscreenchange', fsUI);
+document.addEventListener('webkitfullscreenchange', fsUI);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fsFake) fsExit(); });
+
 /* ---------- canvas helpers ---------- */
+var TB = 1;   // text boost: canvas labels get bigger when a drawing is shown small, so phones stay readable
 function makeScene(id, W, H){
   var c = $(id), ctx = c.getContext('2d');
   var s = { c:c, ctx:ctx, W:W, H:H, cw:0, dpr:0, k:1 };
   s.begin = function(){
     var cw = c.clientWidth;
     if (!cw) return false;
+    TB = clamp(0.79*W/cw, 1, 1.6);
     var dpr = window.devicePixelRatio || 1;
     if (cw !== s.cw || dpr !== s.dpr){
       s.cw = cw; s.dpr = dpr;
@@ -377,7 +497,9 @@ function line(ctx,x1,y1,x2,y2){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x
 function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function label(ctx,str,x,y,o){
   o = o || {};
-  ctx.font = (o.weight||'600')+' '+(o.size||12)+'px '+FONT;
+  var fsz = (o.size||12)*TB;
+  ctx.font = (o.weight||'600')+' '+fsz+'px '+FONT;
+  if (o.max){ var mw = ctx.measureText(str).width; if (mw > o.max) ctx.font = (o.weight||'600')+' '+(fsz*o.max/mw)+'px '+FONT; }
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = 'alphabetic';
   if (o.halo){ ctx.lineWidth = 3.5; ctx.strokeStyle = o.halo; ctx.lineJoin = 'round'; ctx.strokeText(str,x,y); }
@@ -483,7 +605,7 @@ function noonInset(ctx, alt){
   var x0 = 16, y0 = 280, w = 176, h = 92;
   rrect(ctx,x0,y0,w,h,8); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
-  label(ctx,'Kenmore noon Sun', x0+10, y0+17, {color:'#e3eaf1', size:12, weight:'700'});
+  label(ctx,'Kenmore noon Sun', x0+10, y0+17, {color:'#e3eaf1', size:12, weight:'700', max:w-20});
   var cx = x0+88, cy = y0+82, R = 50;
   ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.arc(cx,cy,R,Math.PI,2*Math.PI); ctx.stroke();
@@ -539,7 +661,7 @@ function drawP5(dt){
     ctx.fillStyle = '#e8eef5'; circle(ctx,q.x,q.y,3.2); ctx.fill();
     var x = q.x + (side > 0 ? 24 : -24), al = side > 0 ? 'left' : 'right';
     label(ctx, l1, x, q.y+dy, {align:al, color:'#eef3f8', size:12, weight:'700'});
-    label(ctx, l2, x, q.y+dy+14, {align:al, color:'#aab8c6', size:12, weight:'500'});
+    label(ctx, l2, x, q.y+dy+14*TB, {align:al, color:'#aab8c6', size:12, weight:'500'});
   }
   mark(0, 'Closest', 'Jan 3', 1, -6);
   mark(Math.PI, 'Farthest', 'Jul 4', -1, 8);
@@ -728,7 +850,7 @@ function tiltTag(t){ return Math.abs(t - TILT) < 0.01 ? '' : String(Math.round(t
 function earthInset(ctx, t, season){
   var x0 = 474, y0 = 6, w = 160, h = 122;
   rrect(ctx,x0,y0,w,h,8); ctx.fillStyle = '#f5f7f9'; ctx.fill(); ctx.strokeStyle = '#d3dae1'; ctx.lineWidth = 1; ctx.stroke();
-  label(ctx, "Earth's tilt: "+tiltText(t), x0+w/2, y0+18, {align:'center', size:12, weight:'700'});
+  label(ctx, "Earth's tilt: "+tiltText(t), x0+w/2, y0+18, {align:'center', size:12, weight:'700', max:w-12});
   var ex = x0+110, ey = y0+66, R = 22;
   ctx.strokeStyle = '#c98a00'; ctx.lineWidth = 2; line(ctx, ex-R-10, ey, x0+16, ey);
   ctx.fillStyle = '#c98a00'; ctx.beginPath(); ctx.moveTo(x0+12, ey); ctx.lineTo(x0+21, ey-5); ctx.lineTo(x0+21, ey+5); ctx.closePath(); ctx.fill();
@@ -737,7 +859,7 @@ function earthInset(ctx, t, season){
   var sgn = season === 'jun' ? -1 : 1;
   drawEarth(ctx, ex, ey, R, x0-200, ey, t*sgn, false);
   var lean = t < 0.5 ? 'No tilt, no lean' : (season === 'jun' ? 'North leans toward the Sun' : 'North leans away from the Sun');
-  label(ctx, lean, x0+w/2, y0+h-8, {align:'center', size:11, weight:'600', color:'#5b6774'});
+  label(ctx, lean, x0+w/2, y0+h-8, {align:'center', size:11, weight:'600', color:'#5b6774', max:w-12});
 }
 
 function drawP7(dt){
@@ -818,9 +940,111 @@ function drawP7(dt){
   label(ctx,'N', 574, base+30, {size:13, weight:'700', color:'#5b6774', align:'right'});
   label(ctx,'bolt (you)', cx, base+26, {align:'center', size:11, weight:'500', color:'#5b6774'});
   var mid = clamp((cx + tipC)/2, 150, 490);
-  label(ctx, 'Noon shadow: '+shadowWord(alt)+(offBoard ? ' (runs off the board)' : ''), mid, base+50, {align:'center', size:13, weight:'700'});
+  label(ctx, 'Noon shadow: '+shadowWord(alt)+(offBoard ? ' (runs off the board)' : ''), mid, base+50, {align:'center', size:13, weight:'700', max:2*Math.min(mid, 640-mid)-16});
 
   earthInset(ctx, t, p7.season);
+}
+
+/* =================== POST LAB: EARTH VS. MARS =================== */
+var PL = [
+  { a:149.6, e:0.017, T:1,    color:'#64a8ee', ids:['pled','plem','ples','plesb','pleband'] },
+  { a:227.9, e:0.094, T:1.88, color:'#f0743e', ids:['plmd','plmm','plms','plmsb','plmband'] }
+];
+var PL_GMAX = 260;   // right end of the distance bars, million km
+PL.forEach(function(p){
+  p.b = p.a*Math.sqrt(1 - p.e*p.e); p.near = p.a*(1 - p.e); p.far = p.a*(1 + p.e);
+  var band = $(p.ids[4]);
+  band.style.left = (p.near/PL_GMAX*100)+'%'; band.style.width = ((p.far - p.near)/PL_GMAX*100)+'%';
+});
+var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var pl = { t:0, playing:!reduceMotion };   // t is in Earth years
+var sPL = makeScene('plcanvas', 640, 420);
+var plplay = $('plplay');
+function plSetPlay(on){ pl.playing = on; plplay.textContent = on ? 'Pause' : 'Play'; }
+plSetPlay(pl.playing);
+plplay.addEventListener('click', function(){ plSetPlay(!pl.playing); });
+all('#pl [data-mars]').forEach(function(b){
+  b.addEventListener('click', function(){
+    // Mars at its closest (Earth at its closest too), or Mars at its farthest with Earth near its own farthest
+    pl.t = b.getAttribute('data-mars') === 'near' ? 0 : PL[1].T*3.5;
+    plSetPlay(false);
+  });
+});
+function keplerE(M, e){ var E = M; for (var i = 0; i < 8; i++) E -= (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E)); return E; }
+// Sun at the origin, closest point on the right. Planets speed up near the Sun, like the real ones.
+function planetAt(p, t){
+  var f = ((t/p.T) % 1 + 1) % 1, E = keplerE(2*Math.PI*f, p.e);
+  return { x: p.a*(Math.cos(E) - p.e), y: p.b*Math.sin(E), r: p.a*(1 - p.e*Math.cos(E)) };
+}
+var plStars = [];
+for (var pj = 0; pj < 110; pj++) plStars.push([rnd()*640, rnd()*420, rnd()*1.1+0.3, rnd()*0.45+0.15]);
+
+function drawPL(dt){
+  if (pl.playing) pl.t += dt/8;
+  var Ea = PL[0], Ma = PL[1];
+  var pos = PL.map(function(p){ return planetAt(p, pl.t); });
+  pos.forEach(function(q, i){
+    var p = PL[i], sun = Math.pow(p.far/q.r, 2);   // closer = stronger sunlight (inverse square)
+    setText($(p.ids[0]), Math.round(q.r)+' million km');
+    $(p.ids[1]).style.left = (clamp(q.r/PL_GMAX, 0, 1)*100).toFixed(2)+'%';
+    setText($(p.ids[2]), Math.round(sun*100)+'%');
+    $(p.ids[3]).style.width = (clamp(sun/1.5, 0, 1)*100).toFixed(1)+'%';
+  });
+
+  if (!sPL.begin()) return;
+  var ctx = sPL.ctx, small = TB > 1.15;
+  var aPx = small ? 150 : 180, CY = small ? 254 : 230;
+  var k = aPx/Ma.a, SX = 320 + Ma.a*Ma.e*k;   // the Sun sits at one focus of Mars's orbit
+  function X(v){ return SX + v*k; }
+  ctx.fillStyle = '#0e1621'; ctx.fillRect(0,0,640,420);
+  plStars.forEach(function(s){ ctx.fillStyle = 'rgba(255,255,255,'+s[3]+')'; circle(ctx,s[0],s[1],s[2]); ctx.fill(); });
+  if (!small){
+    label(ctx, 'Drawn to scale, seen from above.', 624, 24, {align:'right', color:'#c9d6e3', size:12.5, weight:'500'});
+    label(ctx, 'Sun and planets drawn bigger than real.', 624, 41, {align:'right', color:'#aab8c6', size:12, weight:'500'});
+  }
+
+  // Mars's major axis, then both orbits
+  ctx.setLineDash([3,5]); ctx.strokeStyle = 'rgba(190,210,230,0.3)'; ctx.lineWidth = 1;
+  line(ctx, X(-Ma.far), CY, X(Ma.near), CY); ctx.setLineDash([]);
+  PL.forEach(function(p){
+    ctx.globalAlpha = 0.65; ctx.strokeStyle = p.color; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(SX - p.a*p.e*k, CY, p.a*k, p.b*k, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = p.color;
+    circle(ctx, X(p.near), CY, 3.2); ctx.fill(); circle(ctx, X(-p.far), CY, 3.2); ctx.fill();
+  });
+
+  // closest and farthest (million km)
+  var eN = Math.round(Ea.near), eF = Math.round(Ea.far);
+  label(ctx, small ? String(eN) : 'Closest: '+eN, X(Ea.near)-8, CY-9, {align:'right', color:Ea.color, size:12.5, weight:'700', halo:'#0e1621'});
+  label(ctx, small ? String(eF) : 'Farthest: '+eF, X(-Ea.far)+8, CY-9, {color:Ea.color, size:12.5, weight:'700', halo:'#0e1621'});
+  label(ctx, 'Closest: '+Math.round(Ma.near), X(Ma.near)+14, CY+4, {color:Ma.color, size:12.5, weight:'700'});
+  label(ctx, 'Farthest: '+Math.round(Ma.far), X(-Ma.far)-14, CY+4, {align:'right', color:Ma.color, size:12.5, weight:'700'});
+
+  // lines to the Sun, the Sun, the other focus, the planets
+  pos.forEach(function(q, i){
+    ctx.setLineDash([4,5]); ctx.globalAlpha = 0.75; ctx.strokeStyle = PL[i].color; ctx.lineWidth = 1.2;
+    line(ctx, SX, CY, X(q.x), CY - q.y*k); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  });
+  drawSun(ctx, SX, CY, 13);
+  var fx = X(-2*Ma.a*Ma.e);
+  ctx.strokeStyle = Ma.color; ctx.lineWidth = 2;
+  line(ctx, fx-5, CY-5, fx+5, CY+5); line(ctx, fx-5, CY+5, fx+5, CY-5);
+  var pr = small ? 9 : 7.5;
+  pos.forEach(function(q, i){
+    ctx.fillStyle = PL[i].color; circle(ctx, X(q.x), CY - q.y*k, pr); ctx.fill();
+    ctx.strokeStyle = '#0e1621'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+
+  // legend
+  var L1 = 24, L2 = 24 + 22*TB, L3 = 24 + 44*TB, dr = 5*Math.min(TB, 1.3);
+  ctx.fillStyle = Ea.color; circle(ctx, 22, L1-4*TB, dr); ctx.fill();
+  label(ctx, 'Earth: '+Math.round(pos[0].r)+' million km from the Sun', 34, L1, {color:'#eef3f8', size:13, weight:'700'});
+  ctx.fillStyle = Ma.color; circle(ctx, 22, L2-4*TB, dr); ctx.fill();
+  label(ctx, 'Mars: '+Math.round(pos[1].r)+' million km from the Sun', 34, L2, {color:'#eef3f8', size:13, weight:'700'});
+  var xy = L3 - 4*TB;
+  ctx.strokeStyle = Ma.color; ctx.lineWidth = 2;
+  line(ctx, 18, xy-4, 26, xy+4); line(ctx, 18, xy+4, 26, xy-4);
+  label(ctx, "Other focus of Mars's orbit", 34, L3, {color:'#aab8c6', size:12, weight:'500'});
 }
 
 /* ---------- main loop ---------- */
@@ -830,6 +1054,7 @@ function frame(now){
   if (active === 'p5') drawP5(dt);
   else if (active === 'p6') drawP6(dt);
   else if (active === 'p7') drawP7(dt);
+  else if (active === 'pl') drawPL(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
