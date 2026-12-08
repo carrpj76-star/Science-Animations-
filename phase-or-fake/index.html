@@ -182,16 +182,16 @@ html.is-fs .fsbtn .ico-out{display:inline}
 .share .qs p{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.25rem;font-family:var(--display);font-size:clamp(1.375rem,3.4vw,1.875rem);font-weight:600}
 
 /* Labels inside the animations: one size for laptops, bigger when the animation is phone-sized.
-   .w = wide version of a label, .n = narrow version (shorter or on two lines). */
-.n{display:none}
+   .lw = wide version of a label, .ln = narrow version (shorter or on two lines). */
+.ln{display:none}
 @container (max-width:520px){
   .pic .plab,.pic .glab,.art .glab{font-size:46px}
   .pic .hlab{font-size:44px}
   .pic .hlab.small{font-size:34px}
   .art .lab{font-size:36px}
   .readout{flex-direction:column}
-  .w{display:none}
-  .n{display:inline}
+  .lw{display:none}
+  .ln{display:inline}
 }
 
 /* Phones: the animation runs edge to edge inside the post card so it is as big as it can be */
@@ -233,6 +233,40 @@ html.is-fs header{margin-bottom:.75rem}
   html.is-fs .explain .ctx, html.is-fs .explain .read{grid-area:auto}
   html.is-fs .explain .ctx .pic{display:none}
   html.is-fs .ev{align-self:start}
+  /* the right column fills the screen height and scrolls by itself */
+  html.is-fs .ask .side, html.is-fs .explain .side{align-self:stretch}
+  /* answer pages: tighter post card, and Next post stays pinned at the bottom of the right column */
+  html.is-fs .explain .ctx .feed{display:none}
+  html.is-fs .explain .ctx .feedwrap{padding:8px;border-radius:20px}
+  html.is-fs .explain .ctx .post{padding:10px 14px;gap:6px}
+  html.is-fs .explain .ctx .who .avatar{width:28px;height:28px}
+  html.is-fs .explain .ctx .avatar svg{width:18px;height:18px}
+  html.is-fs .explain .ctx .post .text{font-size:1.0625rem;line-height:1.35}
+  html.is-fs .explain .side, html.is-fs .explain .ctx, html.is-fs .explain .read{gap:.75rem}
+  html.is-fs .verdict{display:flex;flex-wrap:wrap;gap:8px 20px;padding:.5rem 1rem}
+  html.is-fs .whybox{padding:.75rem 1rem;gap:4px}
+  html.is-fs .whybox b{font-size:1.125rem}
+  html.is-fs .whybox ol{font-size:1.0625rem;gap:4px;line-height:1.4}
+  html.is-fs .note{padding:.75rem 1rem;gap:4px}
+  html.is-fs .note p{font-size:1.0625rem;line-height:1.4}
+  html.is-fs .explain .read .nav{position:sticky;bottom:0;z-index:1;padding-top:.75rem;background:linear-gradient(rgba(14,22,48,0), var(--sky) 1rem)}
+  /* start page: two columns so it fits on one screen */
+  html.is-fs .start{max-width:1200px;margin:0 auto;min-height:100%;align-content:center;gap:1rem 1.5rem;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"eb eb" "h1 h1" "li dir" "sc dir" "how how" "go go"}
+  html.is-fs .start .eyebrow{grid-area:eb}
+  html.is-fs .start h1{grid-area:h1;font-size:clamp(2.5rem, 7vh, 4.5rem)}
+  html.is-fs .start .b-li{grid-area:li}
+  html.is-fs .start .b-sc{grid-area:sc}
+  html.is-fs .start .b-dir{grid-area:dir;align-content:start}
+  html.is-fs .start .how{grid-area:how}
+  html.is-fs .start .go{grid-area:go}
+  html.is-fs .start .keys{display:none}
+  /* review and score pages: posts in two columns */
+  html.is-fs .review{max-width:1200px;gap:1rem}
+  html.is-fs .rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.is-fs .score{grid-auto-flow:column;justify-content:center;align-items:baseline;gap:4px 20px;padding:0}
+  html.is-fs .score .big{font-size:clamp(2.75rem, 8vh, 4.5rem)}
+  html.is-fs .share{margin-top:0;min-height:100%;align-content:center}
 }
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:20;bottom:max(16px, env(safe-area-inset-bottom, 0px));
@@ -336,7 +370,7 @@ html.is-fs header{margin-bottom:.75rem}
     if (op <= 0.01) return "";
     const one = (c, str) => { const L = str.split("|");
       return `<text class="${c}" x="${x}" y="${y}" text-anchor="${anchor}" opacity="${op.toFixed(2)}">${L.length < 2 ? str : L.map((l, i) => `<tspan x="${x}" dy="${i ? "1.08em" : 0}">${l}</tspan>`).join("")}</text>`; };
-    return short === undefined ? one(cls, s) : one(cls + " w", s) + one(cls + " n", short);
+    return short === undefined ? one(cls, s) : one(cls + " lw", s) + one(cls + " ln", short);
   };
   const plab = (x, y, s, op = 1, anchor = "start", short) => txt("plab", x, y, s, op, anchor, short);
   const lab = (x, y, s, op = 1, anchor = "start", short) => txt("lab", x, y, s, op, anchor, short);
@@ -578,6 +612,16 @@ html.is-fs header{margin-bottom:.75rem}
       if (i === 0) evW = r.width;
       grid.style.gridTemplateColumns = `minmax(0, ${Math.floor(Math.min(w, evW))}px) ${side}`;
     }
+    // Full screen: if the right column still needs scrolling, make the animation a bit narrower
+    // (down to half the screen) so the words have room and everything shows at once.
+    if (fs) {
+      const sideEl = grid.querySelector(".side"), gw = grid.getBoundingClientRect().width, minW = Math.max(460, gw * .5);
+      let cur = ev.getBoundingClientRect().width;
+      while (sideEl && sideEl.scrollHeight - sideEl.clientHeight > 1 && cur > minW) {
+        cur = Math.max(minW, cur - gw * .025);
+        grid.style.gridTemplateColumns = `minmax(0, ${Math.floor(cur)}px) ${side}`;
+      }
+    }
   }
   let rq = 0;
   const queueFit = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(fitStage); };
@@ -662,11 +706,11 @@ html.is-fs header{margin-bottom:.75rem}
       app.innerHTML = `<section class="start">
         <p class="eyebrow">Fact-check the feed</p>
         <h1>Phase or Fake?</h1>
-        <div class="box"><b>Learning Intention</b><p>Today we will be learning to spot mistakes about the Moon so we can use what causes phases, eclipses, and tides as evidence to correct them.</p></div>
-        <div class="box"><b>Success Criteria</b><ul><li>I can decide whether a claim about the Moon is real or fake.</li><li>I can correct a fake claim using evidence about the positions of the Sun, Earth, and Moon.</li></ul></div>
-        <div class="box"><b>Directions</b><p>You are a fact-checker. For each post, circle <strong>PHASE</strong> (real) or <strong>FAKE</strong>. If it is fake, write a Community Note that fixes it using evidence from LG3. If it is real, write one piece of evidence that proves it. (All accounts are made up.)</p></div>
+        <div class="box b-li"><b>Learning Intention</b><p>Today we will be learning to spot mistakes about the Moon so we can use what causes phases, eclipses, and tides as evidence to correct them.</p></div>
+        <div class="box b-sc"><b>Success Criteria</b><ul><li>I can decide whether a claim about the Moon is real or fake.</li><li>I can correct a fake claim using evidence about the positions of the Sun, Earth, and Moon.</li></ul></div>
+        <div class="box b-dir"><b>Directions</b><p>You are a fact-checker. For each post, circle <strong>PHASE</strong> (real) or <strong>FAKE</strong>. If it is fake, write a Community Note that fixes it using evidence from LG3. If it is real, write one piece of evidence that proves it. (All accounts are made up.)</p></div>
         <div class="how"><div><strong>1. Watch the post</strong>Each post plays a short animation. Stuck? Press Need a hint.</div><div><strong>2. Write on your paper</strong>Circle PHASE or FAKE and write your note, then pick the same answer here.</div><div><strong>3. Check at the end</strong>Answers unlock after all 6 posts.</div></div>
-        <div><button class="btn" id="startBtn">Start with Post 1</button></div>
+        <div class="go"><button class="btn" id="startBtn">Start with Post 1</button></div>
         <p class="keys">Keys: <kbd>F</kbd> full screen · <kbd>Space</kbd> play or pause the animation</p>
       </section>`;
       $("startBtn").onclick = () => go("post", 0);
