@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase or Fake?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap">
+<style>
+/* Phase or Fake? Fact-check the feed (Earth and Space Science, Unit 3, LG3).
+   Every question and answer screen has two parts: .ev (the animation and its play bar) and .side (everything else).
+   Phones and tablets: one column. Laptops (900px and wider): animation on the left, the rest on the right,
+   with the animation sized so it fits on one screen. Full screen: fills the screen, type scales up for the projector,
+   and the right column scrolls on its own. Labels inside the animations get bigger on small screens. */
+:root{
+  --sky:#0E1630; --panel:#17224A; --panel-2:#1F2C5C; --line:#30407A;
+  --text:#F3F1E8; --muted:#B9C1DB; --card:#F3F1E8; --ink:#0E1630; --ink-soft:#4A5273;
+  --blue:#3E6FE0; --blue-ink:#2A56C6; --gold:#F2C14E;
+  --right:#62C792; --wrong:#F2896C;
+  --display:"Lexend","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{font-size:16px;background:var(--sky)}
+@media (min-width:1600px) and (min-height:900px){html{font-size:18px}}
+body{margin:0;color:var(--text);font-family:var(--body);font-size:1.0625rem;line-height:1.5;overflow-x:clip;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(243,241,232,.55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 82% 12%, rgba(243,241,232,.5), transparent 60%),
+    radial-gradient(1px 1px at 64% 40%, rgba(243,241,232,.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 30% 72%, rgba(243,241,232,.4), transparent 60%),
+    radial-gradient(1px 1px at 90% 80%, rgba(243,241,232,.45), transparent 60%),
+    radial-gradient(120% 70% at 75% 0%, #1A2758, var(--sky) 65%);
+  background-color:var(--sky);min-height:100vh}
+.wrap{max-width:1200px;margin:0 auto;padding-block:1.125rem 3rem;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header{display:flex;align-items:center;gap:.75rem 1.25rem;flex-wrap:wrap;margin-bottom:1.375rem}
+.brand{flex:1 1 auto;font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.2px}
+.brand span{color:var(--gold)}
+.dots{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dots:empty{display:none}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);background:transparent}
+.dot.done{background:var(--gold);border-color:var(--gold)}
+.dot.here{outline:3px solid rgba(242,193,78,.35);outline-offset:2px}
+.count{font-size:.875rem;color:var(--muted);font-weight:600;letter-spacing:.5px}
+@media (max-width:640px){header .dots{order:3;width:100%}}
+
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(2.75rem,8vw,5rem);font-weight:700}
+h2{font-size:clamp(1.75rem,4.5vw,2.5rem);font-weight:700}
+p{margin:0}
+.eyebrow{font-size:.875rem;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)}
+
+/* Start */
+.start{display:grid;gap:1.375rem;max-width:760px;margin:3vh auto 0}
+.start .lead{font-size:1.25rem;color:var(--muted);max-width:60ch}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.125rem 1.375rem;display:grid;gap:.375rem}
+.box b{font-family:var(--display);font-weight:600;color:var(--gold);font-size:.9375rem;letter-spacing:.6px;text-transform:uppercase}
+.box ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--panel-2);border-radius:14px;padding:.875rem 1rem;font-size:.9375rem;color:var(--muted)}
+.how strong{display:block;color:var(--text);font-family:var(--display);font-size:1.0625rem;margin-bottom:2px}
+@media (max-width:640px){.how{grid-template-columns:1fr}}
+.keys{font-size:.875rem;color:var(--muted)}
+kbd{font:600 .8125rem var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--text);background:var(--panel)}
+@media (pointer:coarse){.keys{display:none}}
+
+/* Buttons */
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:14px;padding:.875rem 1.625rem;font-family:var(--display);font-weight:600;font-size:1.125rem;background:var(--gold);color:var(--ink);transition:transform .12s ease, opacity .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--muted)}
+.btn.small{padding:.5rem 1rem;font-size:.9375rem;border-radius:12px}
+.btn svg{width:1.05em;height:1.05em;flex:none}
+.btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.btn:focus-visible,.pick:focus-visible,.link:focus-visible,.seek:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hint{font-size:.875rem;color:var(--muted)}
+.link{background:none;border:0;color:var(--gold);font-weight:600;text-decoration:underline;padding:4px}
+@media (pointer:coarse){.btn.small{min-height:44px}}
+
+/* Full screen button */
+.fsbtn .ico-out{display:none}
+html.is-fs .fsbtn .ico-in{display:none}
+html.is-fs .fsbtn .ico-out{display:inline}
+@media (max-width:420px){.fsbtn .t{display:none}.fsbtn{padding-inline:.75rem}}
+
+/* Play bar under every animation */
+.playbar{display:flex;align-items:center;gap:.625rem;flex-wrap:wrap}
+.playbar .play{min-width:7.25rem;justify-content:flex-start}
+.seek{flex:1 1 140px;min-width:100px;height:2rem;margin:0;accent-color:var(--gold);cursor:pointer;background:transparent}
+
+/* Post */
+.ask{display:grid;gap:1.125rem;max-width:620px;margin:0 auto}
+.ask .side{display:contents}
+.ask .together{order:-1}
+.ev{display:grid;gap:.75rem;min-width:0}
+.together{background:var(--gold);color:var(--ink);border-radius:14px;padding:.625rem 1rem;font-weight:700;text-align:center}
+.feedwrap{background:#243262;border-radius:28px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.feed{display:flex;justify-content:space-between;align-items:center;padding:4px 10px 10px;font-size:.875rem;font-weight:600;color:var(--muted)}
+.feed b{font-family:var(--display);color:var(--text);font-size:1.125rem}
+.post{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:12px}
+.who{display:flex;align-items:center;gap:12px;font-weight:700}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--blue);flex:none;display:grid;place-items:center}
+.avatar svg{width:24px;height:24px}
+.post .text{font-size:1.25rem;line-height:1.4}
+.pic{border-radius:12px;overflow:hidden;line-height:0;background:#141A2E;container-type:inline-size}
+.pic svg{width:100%;height:auto;display:block}
+.pic .plab{font:700 36px var(--body);fill:#FFFFFF;paint-order:stroke;stroke:rgba(14,22,48,.55);stroke-width:6px;stroke-linejoin:round}
+.pic .glab{font:700 36px var(--body);fill:#FFFFFF}
+.pic .hlab{font:700 32px var(--body);fill:#F2C14E;paint-order:stroke;stroke:#0E1630;stroke-width:8px;stroke-linejoin:round}
+.pic .hlab.small{font-size:26px}
+.hintrow{display:flex;justify-content:flex-end}
+#hintSlot:empty{display:none}
+.hintbox{background:rgba(242,193,78,.12);border:2px solid var(--gold);border-radius:14px;padding:.75rem 1rem;font-size:1.0625rem}
+.hintbox strong{color:var(--gold)}
+.onpaper{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.75rem 1rem;font-size:1rem;color:var(--muted)}
+.onpaper strong{color:var(--text)}
+.q{font-family:var(--display);font-size:1.625rem;font-weight:700;text-align:center}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{border:3px solid var(--line);background:var(--panel);color:var(--text);border-radius:18px;padding:1rem .75rem;display:grid;gap:2px;justify-items:center;transition:border-color .15s, background .15s}
+.pick:hover{border-color:var(--muted)}
+.pick .big{font-family:var(--display);font-weight:700;font-size:1.75rem;letter-spacing:2px}
+.pick .small{font-size:.875rem;color:var(--muted)}
+.pick[aria-checked="true"].phase{border-color:var(--blue);background:var(--blue)}
+.pick[aria-checked="true"].fake{border-color:var(--gold);background:var(--gold);color:var(--ink)}
+.pick[aria-checked="true"] .small{color:inherit}
+.ask .nav .hint{order:3;flex-basis:100%;text-align:right}
+.ask .nav .hint:empty{display:none}
+
+/* Review */
+.review{display:grid;gap:1.125rem;max-width:720px;margin:0 auto}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.75rem 1rem}
+.row .n{font-family:var(--display);font-weight:700;color:var(--gold)}
+.row .h{font-weight:600;overflow-wrap:anywhere}
+.chip{font-family:var(--display);font-weight:700;letter-spacing:1.5px;font-size:.9375rem;border-radius:10px;padding:4px 12px;border:2px solid}
+.chip.PHASE{background:var(--blue);border-color:var(--blue);color:var(--text)}
+.chip.FAKE{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.chip.none{background:transparent;border-color:var(--line);color:var(--muted)}
+.mark{font-weight:700;font-size:.9375rem;white-space:nowrap}
+.mark.ok{color:var(--right)} .mark.no{color:var(--wrong)}
+.why1{grid-column:1/-1;font-size:1rem;color:var(--muted);margin-top:-4px}
+.whybox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1rem 1.25rem;display:grid;gap:8px}
+.whybox b{font-family:var(--display);font-size:1.25rem;color:var(--gold)}
+.whybox ol{margin:0;padding-left:24px;display:grid;gap:6px;font-size:1.125rem;line-height:1.45}
+.pen{display:flex;gap:12px;align-items:center;background:var(--panel-2);border-radius:14px;padding:.75rem 1rem;font-weight:600}
+.pen svg{flex:none;width:28px;height:28px}
+@media (max-width:560px){.row{grid-template-columns:auto minmax(0,1fr) auto}.row .act{grid-column:1/-1;justify-self:start}}
+
+/* Results */
+.score{display:grid;gap:8px;text-align:center;justify-items:center;padding:8px 0 4px}
+.score .big{font-family:var(--display);font-weight:700;font-size:clamp(3.5rem,10vw,6rem);line-height:1}
+
+/* Explain (answer review): one column on phones, in this order: the post, the verdict, the animation, the why */
+.explain{display:flex;flex-direction:column;gap:1.125rem;max-width:720px;margin:0 auto}
+.explain .side{display:contents}
+.explain .ctx{order:1}
+.explain .ev{order:2}
+.explain .read{order:3}
+.explain .ctx .pic{display:none}
+.ctx,.read{display:grid;gap:.875rem;min-width:0}
+.verdict{display:grid;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.875rem 1rem}
+.verdict .line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.art{background:var(--panel);border-radius:22px;overflow:hidden;line-height:0;border:1px solid var(--line);container-type:inline-size}
+.art svg{width:100%;height:auto;display:block}
+.art .lab{font:600 26px var(--body);fill:var(--text);paint-order:stroke;stroke:var(--sky);stroke-width:7px;stroke-linejoin:round}
+.art .glab{font:700 36px var(--body);fill:#FFFFFF}
+.readout{display:flex;flex-wrap:wrap;gap:.25rem 2rem;line-height:1.4;padding:.625rem 1rem;border-top:1px solid var(--line);font-weight:600;font-size:1.0625rem;font-variant-numeric:tabular-nums}
+.readout b{color:var(--gold)}
+.note{background:var(--card);color:var(--ink);border-radius:18px;padding:1rem 1.25rem;display:grid;gap:8px}
+.note b{font-size:.8125rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--blue-ink)}
+.note p{font-size:1.1875rem;line-height:1.45}
+.share{display:grid;gap:1.125rem;max-width:760px;margin:4vh auto 0;text-align:center;justify-items:center}
+.share .qs{display:grid;gap:12px;width:100%}
+.share .qs p{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.25rem;font-family:var(--display);font-size:clamp(1.375rem,3.4vw,1.875rem);font-weight:600}
+
+/* Labels inside the animations: one size for laptops, bigger when the animation is phone-sized.
+   .w = wide version of a label, .n = narrow version (shorter or on two lines). */
+.n{display:none}
+@container (max-width:520px){
+  .pic .plab,.pic .glab,.art .glab{font-size:46px}
+  .pic .hlab{font-size:44px}
+  .pic .hlab.small{font-size:34px}
+  .art .lab{font-size:36px}
+  .readout{flex-direction:column}
+  .w{display:none}
+  .n{display:inline}
+}
+
+/* Phones: the animation runs edge to edge inside the post card so it is as big as it can be */
+@media (max-width:600px){
+  .feedwrap{padding:8px;border-radius:22px}
+  .post{padding:14px;gap:10px}
+  .post .pic{margin-inline:-14px;border-radius:0}
+  .post .text{font-size:1.125rem}
+  .q{font-size:1.375rem}
+  .pick .big{font-size:1.5rem}
+  .playbar .lg{display:none}
+  .playbar .play{min-width:6.25rem}
+}
+
+/* Laptops and up: two columns */
+@media (min-width:900px){
+  .ask{max-width:1200px;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);align-items:start;justify-content:center;gap:1.5rem}
+  .ask .side{display:grid;gap:1rem;align-content:start}
+  .ask .together{order:0}
+  .explain{display:grid;max-width:1200px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ctx ev" "ctx read";grid-template-rows:auto 1fr;gap:1.125rem 1.5rem;align-items:start}
+  .explain .ctx{grid-area:ctx}
+  .explain .ev{grid-area:ev}
+  .explain .read{grid-area:read}
+  .explain .ctx .pic{display:block}
+}
+
+/* Full screen */
+html.is-fs{font-size:clamp(16px, .45vw + 9px, 22px)}
+html.is-fs .wrap{max-width:none;padding-block:.75rem 1rem}
+html.is-fs header{margin-bottom:.75rem}
+@media (min-width:900px) and (min-height:500px){
+  html.is-fs, html.is-fs body{height:100%;overflow:hidden}
+  html.is-fs .wrap{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding-bottom:.75rem}
+  html.is-fs main{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  html.is-fs .ask{max-width:none;height:100%;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr);justify-content:stretch}
+  html.is-fs .ask .side{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  html.is-fs .explain{max-width:none;height:100%;grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);grid-template-areas:"ev side";grid-template-rows:minmax(0,1fr)}
+  html.is-fs .explain .side{grid-area:side;display:grid;gap:.875rem;align-content:start;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  html.is-fs .explain .ctx, html.is-fs .explain .read{grid-area:auto}
+  html.is-fs .explain .ctx .pic{display:none}
+  html.is-fs .ev{align-self:start}
+}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:20;bottom:max(16px, env(safe-area-inset-bottom, 0px));
+  max-width:calc(100% - 32px);padding:10px 16px;border-radius:10px;background:var(--text);color:var(--ink);font-size:.9375rem;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+
+@media (prefers-reduced-motion: reduce){.btn,.pick{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">Phase <span>or</span> Fake?</div>
+    <div class="dots" id="dots" aria-label="Progress"></div>
+    <button class="btn ghost small fsbtn" id="fsBtn" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen (F)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="ico-in" d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.4"/><path class="ico-out" d="M7 2v5H2M18 7h-5V2M13 18v-5h5M2 13h5v5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+      <span class="t">Full screen</span>
+    </button>
+  </header>
+  <main id="app" aria-live="polite"></main>
+</div>
+
+<div class="toast" id="fsHint" role="status" hidden>Press F11 (or the full screen key on a Chromebook) to hide the browser bar too.</div>
+
+<script>
+(() => {
+  // ---------- Content: matches the "Phase or Fake? Fact-Check the Feed" worksheet and answer key ----------
+  const POSTS = [
+    { handle: "@goldenhour_gabe", text: "Sunset tonight was unreal. Caught the crescent Moon right above it 🌅🌙", ans: "FAKE",
+      key: "The lit side of the Moon always faces the Sun. The Sun is setting in the west, so the crescent should be lit on the side facing the Sun (the lower left, toward the west), not on the side facing away." },
+    { handle: "@moon_mythbuster", text: "Fun fact: the Moon has phases because Earth’s shadow covers part of it. The bigger the shadow, the thinner the Moon.", ans: "FAKE",
+      key: "Phases are not caused by Earth’s shadow. Half of the Moon is always lit by the Sun, and phases are how much of that lit half we can see from Earth as the Moon revolves. Earth’s shadow on the Moon is a lunar eclipse, which only happens at some full moons." },
+    { handle: "@skywatch_sam", text: "Full Moon coming up in the east while the Sun goes down in the west. Perfect timing 🌕", ans: "PHASE",
+      key: "At full moon, Earth is between the Sun and the Moon, so the Moon is on the opposite side of the sky from the Sun. It rises in the east as the Sun sets in the west." },
+    { handle: "@beach_day_bri", text: "Craziest tides I’ve ever seen today. Super high high tides and super low low tides. Of course it’s a full Moon.", ans: "PHASE",
+      key: "At full moon (and new moon), the Sun, Earth, and Moon line up and their pulls combine, causing spring tides: extra high high tides and extra low low tides (the greatest tidal range)." },
+    { handle: "@night_lens_nia", text: "No edits!! A star shining right through the dark part of the crescent Moon ✨", ans: "FAKE",
+      key: "The dark part of the crescent is still the solid Moon; it just isn’t lit by the Sun. It blocks any star behind it, so a star can’t shine through it." },
+    { handle: "@wny_weather_watch", text: "Full Moon tonight, and don’t forget your eclipse glasses for the solar eclipse tomorrow afternoon! 🌞🌑", ans: "FAKE",
+      key: "A solar eclipse can only happen at new moon, when the Moon is between the Sun and Earth. A full Moon tonight means the Moon is on the opposite side of Earth, so a solar eclipse tomorrow is impossible. (The next new moon is about two weeks away.)" },
+  ];
+
+  // ---------- Plain-language explanations shown at the end ----------
+  const WHY = [
+    { short: "The crescent is lit on the side facing away from the Sun.",
+      steps: ["The Sun is setting in the west, on the left side of the picture.", "Sunlight lights the side of the Moon that faces the Sun.", "This crescent is lit on the right, the side facing away from the Sun. A real crescent here would be lit on the lower left."] },
+    { short: "Phases come from how much of the Moon’s lit half we see, not from Earth’s shadow.",
+      steps: ["The Sun always lights half of the Moon: the half facing the Sun.", "As the Moon revolves around Earth, we see different amounts of that lit half. That is a phase.", "Earth’s shadow only falls on the Moon during a lunar eclipse, which happens at some full Moons."] },
+    { short: "At full Moon, the Moon rises in the east as the Sun sets in the west.",
+      steps: ["At full Moon, Earth is between the Sun and the Moon.", "That puts the Moon on the opposite side of our sky from the Sun.", "So as the Sun sets in the west, the full Moon rises in the east."] },
+    { short: "A full Moon lines up the Sun, Earth, and Moon, which causes spring tides.",
+      steps: ["At full Moon and new Moon, the Sun, Earth, and Moon are lined up.", "The Sun’s pull and the Moon’s pull on Earth’s oceans add together.", "That makes spring tides: higher high tides and lower low tides."] },
+    { short: "The dark part is still solid Moon, so it blocks any star behind it.",
+      steps: ["The dark part of a crescent is part of the Moon that sunlight isn’t hitting.", "It is solid rock, so it blocks anything behind it.", "A star can’t shine through it. A star behind the Moon would be hidden."] },
+    { short: "A solar eclipse needs a new Moon, about two weeks after a full Moon.",
+      steps: ["A solar eclipse happens when the Moon is between the Sun and Earth. That only happens at new Moon.", "At full Moon, the Moon is on the opposite side of Earth from the Sun.", "It takes about two weeks to go from full Moon to new Moon, so a solar eclipse tomorrow is impossible."] },
+  ];
+
+  // ---------- State ----------
+  const S = { view: "start", i: 0, picks: Array(6).fill(null), hints: Array(6).fill(false), slow: false };
+
+  // ---------- Drawing helpers ----------
+  const C = { sky: "#0E1630", panel: "#17224A", text: "#F3F1E8", gold: "#F2C14E", blue: "#3E6FE0", land: "#7FA0E8", lit: "#F3F1E8", dark: "#4A5270" };
+  // The worksheet's picture colors
+  const PC = { sky1: "#5C6F9B", sky3: "#6C84B0", night: "#141A2E", band1: "#A58F80", band2: "#C8956F", ground: "#2F3A2A", sun: "#FFD24A",
+               lit: "#F2F0DE", dark1: "#454456", dark5: "#2A3042", shade: "#050918", sand: "#CDB487", wood: "#6B4E2E", sea: "#3E6FE0" };
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const eo = x => 1 - Math.pow(1 - x, 3);
+  const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const eob = x => { const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const f = n => (+n).toFixed(1);
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, p) => { const A = hex(a), B = hex(b); return "#" + A.map((v, i) => Math.round(lerp(v, B[i], clamp(p))).toString(16).padStart(2, "0")).join(""); };
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  function moonPath(r, k) {
+    k = clamp(k);
+    const a = Math.abs(r * (2 * k - 1)), sw = k < .5 ? 0 : 1;
+    return `M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${f(a)} ${r} 0 0 ${sw} 0 ${-r} Z`;
+  }
+  // Moon at (0,0): a solid disk with its sunlit part (k = fraction lit) turned by deg (0 = lit on the right).
+  const moon = (r, k, deg, dark = C.dark, lit = C.lit) => `<circle r="${r}" fill="${dark}"/><path d="${moonPath(r, k)}" transform="rotate(${f(deg)})" fill="${lit}"/>`;
+  const sun = r => `<circle r="${f(r * 1.7)}" fill="${C.gold}" opacity=".12"/><circle r="${f(r * 1.3)}" fill="${C.gold}" opacity=".22"/><circle r="${r}" fill="${C.gold}"/>`;
+  // Earth from above the North Pole; night half faces away from the Sun (Sun on the left unless flip).
+  const earth = (r, flip) => `<circle r="${r}" fill="${C.blue}"/><path d="M${f(-r * .55)} ${f(-r * .5)} q${f(r * .35)} ${f(-r * .25)} ${f(r * .62)} ${f(r * .08)} q${f(-r * .08)} ${f(r * .42)} ${f(-r * .46)} ${f(r * .36)} z M${f(r * .1)} ${f(r * .25)} q${f(r * .3)} ${f(-r * .1)} ${f(r * .45)} ${f(r * .15)} q${f(-r * .15)} ${f(r * .35)} ${f(-r * .4)} ${f(r * .2)} z" fill="${C.land}"/>` +
+    `<path d="M0 ${-r} A${r} ${r} 0 0 1 0 ${r} Z" transform="rotate(${flip ? 180 : 0})" fill="${C.sky}" opacity=".6"/>`;
+  const star5 = (x, y, s) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * .45 : s; d += (i ? "L" : "M") + f(x + r * Math.cos(a)) + " " + f(y + r * Math.sin(a)); } return `<path d="${d}Z" fill="#FFFFFF"/>`; };
+  // Background stars: same spots as the worksheet. They twinkle while an animation runs and hold still on the last frame.
+  const r5 = rng(5), r11 = rng(11), STARS = [];
+  for (let i = 0; i < 44; i++) STARS.push({ x: r5() * 993, y: r5() * 450, r: 2 + r5() * 3, ph: r11() * 6.283, sp: 1.6 + r11() * 2.6 });
+  const NSTARS = STARS.map(s => `<circle cx="${f(s.x)}" cy="${f(s.y)}" r="${f(s.r)}" fill="#FFFFFF"/>`).join("");
+  const twinkle = (t, dur) => .6 * (1 - seg(t, dur - .7, dur));
+  const stars = (t, amp) => amp <= .01 ? NSTARS :
+    STARS.map(s => `<circle cx="${f(s.x)}" cy="${f(s.y)}" r="${f(s.r)}" fill="#FFFFFF" opacity="${(1 - amp * (.5 + .5 * Math.sin(s.ph + t * s.sp))).toFixed(2)}"/>`).join("");
+  const ground = () => `<rect y="478" width="993" height="84" fill="${PC.ground}"/>`;
+  const glab = (x, txt) => `<text class="glab" x="${x}" y="533" text-anchor="middle">${txt}</text>`;
+  // Text label. short (optional) is the phone version; a "|" in it starts a new line.
+  const txt = (cls, x, y, s, op, anchor, short) => {
+    if (op <= 0.01) return "";
+    const one = (c, str) => { const L = str.split("|");
+      return `<text class="${c}" x="${x}" y="${y}" text-anchor="${anchor}" opacity="${op.toFixed(2)}">${L.length < 2 ? str : L.map((l, i) => `<tspan x="${x}" dy="${i ? "1.08em" : 0}">${l}</tspan>`).join("")}</text>`; };
+    return short === undefined ? one(cls, s) : one(cls + " w", s) + one(cls + " n", short);
+  };
+  const plab = (x, y, s, op = 1, anchor = "start", short) => txt("plab", x, y, s, op, anchor, short);
+  const lab = (x, y, s, op = 1, anchor = "start", short) => txt("lab", x, y, s, op, anchor, short);
+  const dash = (d, op, w = 5) => op <= 0.01 ? "" : `<path d="${d}" fill="none" stroke="${C.gold}" stroke-width="${w}" stroke-dasharray="14 12" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+  // Solid arrow (pull arrows in the tides animation)
+  const parrow = (x1, y1, x2, y2, col, op) => { if (op <= 0.01) return ""; const a = Math.atan2(y2 - y1, x2 - x1), h = 20, xe = x2 - h * .7 * Math.cos(a), ye = y2 - h * .7 * Math.sin(a);
+    return `<g opacity="${op.toFixed(2)}"><path d="M${x1} ${y1} L${f(xe)} ${f(ye)}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M${x2} ${y2} L${f(x2 - h * Math.cos(a - .5))} ${f(y2 - h * Math.sin(a - .5))} L${f(x2 - h * Math.cos(a + .5))} ${f(y2 - h * Math.sin(a + .5))} Z" fill="${col}"/></g>`; };
+  // Moon phase name from the angle past new Moon (radians)
+  function phaseName(e) {
+    const m = ((e % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), near = v => Math.abs(((m - v + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) < .12;
+    if (near(0)) return "New Moon"; if (near(Math.PI / 2)) return "First Quarter"; if (near(Math.PI)) return "Full Moon"; if (near(1.5 * Math.PI)) return "Third Quarter";
+    return m < Math.PI / 2 ? "Waxing Crescent" : m < Math.PI ? "Waxing Gibbous" : m < 1.5 * Math.PI ? "Waning Gibbous" : "Waning Crescent";
+  }
+
+  // The three worksheet pictures, redrawn so they can move. Each ends on the exact picture from the paper.
+  // p goes 0 to 1 as the Sun sets: the sky darkens and the sunset glow deepens until it matches the paper at p = 1.
+  // Soft sunset glow around the Sun that fades as it goes down
+  const glow = (cx, cy, op) => op <= .01 ? "" : `<defs><radialGradient id="pofGlow"><stop offset=".45" stop-color="${PC.sun}" stop-opacity=".7"/><stop offset="1" stop-color="${PC.sun}" stop-opacity="0"/></radialGradient></defs>` +
+    `<circle cx="${cx}" cy="${f(cy)}" r="150" fill="url(#pofGlow)" opacity="${op.toFixed(2)}"/>`;
+  // Post 1: West on the left, Sun setting at lower left, crescent lit on the right (the side away from the Sun).
+  const paper1 = (sunY, moonOp, deg, p = 1) => `<rect width="993" height="562" fill="${mix("#8C9FC8", PC.sky1, p)}"/><rect y="367" width="993" height="36" fill="${mix("#B9ADA2", PC.band1, p)}"/><rect y="403" width="993" height="75" fill="${mix("#D9BB9C", PC.band2, p)}"/>` +
+    glow(164, sunY, .6 * (1 - p)) +
+    `<circle cx="164" cy="${f(sunY)}" r="68" fill="${PC.sun}"/><g transform="translate(386 293)" opacity="${moonOp.toFixed(2)}">${moon(55, .28, deg, PC.dark1, PC.lit)}</g>` + ground() + glab(164, "West") + glab(836, "East");
+  // Post 3: East on the left with the full Moon; West on the right with the Sun setting.
+  const GLOW = ["#7F88A6", "#8C8C9F", "#968F98", "#A19390", "#AA9688", "#B39C88"];
+  const paper3 = (sunY, moonY, p = 1) => `<rect width="993" height="562" fill="${mix("#93A9D2", PC.sky3, p)}"/>` +
+    GLOW.map((c, i) => `<rect x="${497 + i * 82}" y="373" width="83" height="105" fill="${c}" opacity="${lerp(.3, 1, p).toFixed(2)}"/>`).join("") +
+    glow(866, sunY, .6 * (1 - p)) +
+    `<circle cx="866" cy="${f(sunY)}" r="68" fill="${PC.sun}"/><circle cx="152" cy="${f(moonY)}" r="62" fill="${PC.lit}"/>` + ground() + glab(152, "East") + glab(866, "West");
+  // Post 5: night sky, big crescent lit on the right, a white star inside the dark part.
+  const paper5 = (starX, starS, starFront, sky = NSTARS) => { const st = star5(starX, 225, 20 * starS);
+    return `<rect width="993" height="562" fill="${PC.night}"/>${sky}` + (starFront ? "" : st) + `<g transform="translate(497 250)">${moon(160, .225, 0, PC.dark5, PC.lit)}</g>` + (starFront ? st : "") + ground(); };
+  // Moving water surface for the tides post
+  const water = (lvl, ph) => { let d = `M-20 ${f(lvl + 9 * Math.sin(-20 / 38 + ph))}`; for (let x = 0; x <= 1020; x += 20) d += ` L${x} ${f(lvl + 9 * Math.sin(x / 38 + ph))}`; return d + " V562 H-20 Z"; };
+
+  // ---------- Post clips: what each person is claiming (shown before answering; no answers here) ----------
+  const CLIPS = [
+    { dur: 4, draw: t => { const go = eio(seg(t, 0, 3.8)); return paper1(lerp(425, 478, go), eo(seg(t, .3, 1.4)), 0, go); } },
+    { dur: 4.5, draw: t => { const x = lerp(1120, 640, eio(seg(t, .5, 4)));
+      return `<rect width="993" height="562" fill="${PC.night}"/>${stars(t, twinkle(t, 4.5))}<g transform="translate(430 281)">${moon(160, 1, 0, PC.dark5, PC.lit)}</g>` +
+        `<circle cx="${f(x)}" cy="281" r="230" fill="${PC.shade}" opacity=".94"/>` + plab(f(x + 60), 292, "Earth’s shadow?", eo(seg(t, .6, 1.2)), "middle"); } },
+    { dur: 4.5, draw: t => { const go = eio(seg(t, .2, 4.3)); return paper3(lerp(420, 478, go), lerp(520, 410, go), go); } },
+    { dur: 5, draw: t => { const s = Math.sin(2 * Math.PI * seg(t, .3, 4.8)), lvl = 372 - 110 * s;
+      return `<rect width="993" height="562" fill="${PC.night}"/>${stars(t, twinkle(t, 5))}<g transform="translate(830 110)">${moon(55, 1, 0, PC.dark5, PC.lit)}</g>` +
+        `<path d="M0 330 L993 520 V562 H0 Z" fill="${PC.sand}"/><rect x="672" y="190" width="28" height="372" fill="${PC.wood}"/>` +
+        [250, 310, 370, 430, 490].map(y => `<rect x="660" y="${y}" width="52" height="6" fill="#E9DCC0"/>`).join("") +
+        `<path d="${water(lvl, t * 2.4)}" fill="${PC.sea}" opacity=".88"/>` +
+        plab(40, 70, "Super high tide", clamp((s - .7) * 4), "start", "Super high|tide") + plab(40, 70, "Super low tide", clamp((-s - .7) * 4), "start", "Super low|tide"); } },
+    { dur: 4, draw: t => paper5(435, 1 + .35 * Math.sin(t * 4) * (1 - seg(t, 3, 4)), true, stars(t, twinkle(t, 4))) },
+    { dur: 5.2, draw: t => { const d = seg(t, 2, 2.6), mx = lerp(720, 497, eio(seg(t, 2.8, 4.9)));
+      const night = `<rect width="993" height="562" fill="${PC.night}"/>${stars(t, .6)}<g transform="translate(497 250)">${moon(110, 1, 0, PC.dark5, PC.lit)}</g>` + ground() + plab(40, 70, "Tonight");
+      const day = `<rect width="993" height="562" fill="${PC.sky3}"/><circle cx="497" cy="250" r="110" fill="${PC.sun}"/><circle cx="${f(mx)}" cy="250" r="110" fill="#1A2448"/>` + ground() + plab(40, 70, "Tomorrow afternoon?");
+      return (d < 1 ? `<g opacity="${(1 - d).toFixed(2)}">${night}</g>` : "") + (d > 0 ? `<g opacity="${d.toFixed(2)}">${day}</g>` : ""); } },
+  ];
+
+  // ---------- Hints: gold labels drawn over the post animation, plus one line of text. They point, never answer. ----------
+  const hlab = (x, y, s, op, anchor = "middle", short) => txt("hlab", x, y, s, op, anchor, short);
+  const hring = (cx, cy, r, op) => op <= 0.01 ? "" : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.gold}" stroke-width="6" stroke-dasharray="16 12" opacity="${op.toFixed(2)}"/>`;
+  const hline = (d, op) => op <= 0.01 ? "" : `<path d="${d}" fill="none" stroke="${C.gold}" stroke-width="6" stroke-dasharray="16 12" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+  const harrow = (x1, y1, x2, y2, op) => { if (op <= 0.01) return ""; const a = Math.atan2(y2 - y1, x2 - x1), h = 22;
+    return `<g opacity="${op.toFixed(2)}"><path d="M${x1} ${y1} L${x2} ${y2}" fill="none" stroke="${C.gold}" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M${f(x2)} ${f(y2)} L${f(x2 - h * Math.cos(a - .45))} ${f(y2 - h * Math.sin(a - .45))} L${f(x2 - h * Math.cos(a + .45))} ${f(y2 - h * Math.sin(a + .45))} Z" fill="${C.gold}"/></g>`; };
+  const hsmall = (x, y, s, op, anchor = "middle", short) => txt("hlab small", x, y, s, op, anchor, short);
+  const hbox = (x, y, w, h, op) => op <= 0.01 ? "" : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#0E1630" stroke="${C.gold}" stroke-width="3" opacity="${(.92 * op).toFixed(2)}"/>`;
+  const HINTS = [
+    { text: "Sunlight comes from the Sun, which is setting in the west (on the left). The lit side of the Moon always faces the Sun. Look at the arrows: is this crescent lit on the side facing the Sun, or the side facing away?",
+      over: t => { const a = eo(seg(t, .8, 1.3)), b = eo(seg(t, 1.9, 2.4));
+        return hring(164, 470, 90, a) + harrow(230, 425, 322, 340, a) + hlab(40, 352, "Sunlight", a, "start") +
+          harrow(452, 293, 560, 293, b) + hlab(580, 303, "Lit side faces this way", b, "start", "Lit side faces|this way"); } },
+    { text: "The Sun always lights the half of the Moon that faces it. Phases are how much of that lit half we can see from Earth. When Earth’s shadow falls on the Moon, that is a lunar eclipse. So is Earth’s shadow really what causes phases?",
+      over: t => { const a = eo(seg(t, .8, 1.3)), b = eo(seg(t, 1.8, 2.3));
+        return hlab(496, 62, "Earth’s shadow on the Moon = a lunar eclipse", a, "middle", "Earth’s shadow on the Moon|= a lunar eclipse") + hbox(14, 386, 300, 162, b) +
+          (b > .01 ? `<g opacity="${b.toFixed(2)}"><g transform="translate(64 454)">${sun(24)}</g>${harrow(104, 454, 170, 454, 1)}<g transform="translate(232 454)">${moon(36, .5, 180, PC.dark5, PC.lit)}</g></g>` : "") +
+          hsmall(164, 530, "The Sun lights half", b, "middle", "Sun lights half"); } },
+    { text: "The Sun is in the west and the full Moon is in the east, on opposite sides of the sky. At full Moon, Earth is between the Sun and the Moon, so they really are opposite each other. Does that match what this post says?",
+      over: t => { const a = eo(seg(t, 2.5, 3.1)), b = eo(seg(t, 3.1, 3.6));
+        return hline("M222 410 L796 470", a) + hlab(509, 360, "Opposite sides of the sky", a) +
+          hbox(346, 22, 300, 104, b) + (b > .01 ? `<g opacity="${b.toFixed(2)}"><g transform="translate(396 74)">${moon(11, .5, 0)}</g><g transform="translate(496 74)">${earth(15, true)}</g><g transform="translate(596 74)">${sun(22)}</g></g>` : "") +
+          hsmall(496, 160, "Full Moon: Earth is in the middle", b); } },
+    { text: "At full Moon, the Sun, Earth, and Moon line up. When they line up, the Sun’s pull and the Moon’s pull on the ocean combine. That makes spring tides: extra high high tides and extra low low tides. Does that match what this post says?",
+      over: t => { const a = eo(seg(t, .6, 1.1)), b = eo(seg(t, 1.4, 1.9));
+        return hring(830, 110, 78, a) + hlab(830, 222, "Full Moon", a) + hbox(330, 18, 330, 104, b) +
+          (b > .01 ? `<g opacity="${b.toFixed(2)}">${hline("M384 70 H612", 1)}<g transform="translate(384 70)">${sun(22)}</g><g transform="translate(498 70)">${earth(15)}</g><g transform="translate(612 70)">${moon(11, .5, 180)}</g></g>` : "") +
+          hsmall(495, 158, "Lined up: pulls combine", b); } },
+    { text: "The dark part of a crescent is still the Moon. It is solid rock that sunlight just isn’t hitting. Can light from a star shine through solid rock?",
+      over: t => { const a = eo(seg(t, .8, 1.3)), b = eo(seg(t, 1.8, 2.3));
+        return hring(497, 250, 176, a) + hlab(497, 458, "The dark part is still solid Moon", a) +
+          harrow(200, 120, 410, 212, b) + hlab(190, 100, "Can starlight get through rock?", b, "start", "Can starlight get|through rock?"); } },
+    { text: "A solar eclipse only happens at new Moon, when the Moon is between the Sun and Earth. A full Moon is on the far side of Earth, and it takes about two weeks to get from full Moon to new Moon. Could there be a solar eclipse the day after a full Moon?",
+      over: t => { const a = eo(seg(t, .6, 1.1)) * (1 - seg(t, 1.9, 2.2)), b = eo(seg(t, 3, 3.5)), c = eo(seg(t, 3.8, 4.3));
+        return hlab(497, 430, "Full Moon: on the far side of Earth", a) + hlab(953, 70, "About 2 weeks from full to new", c, "end", "About 2 weeks|from full to new") +
+          hlab(497, 533, "A solar eclipse needs a new Moon", b); } },
+  ];
+  const clipFor = k => ({ dur: CLIPS[k].dur, draw: t => CLIPS[k].draw(t) + (S.hints[k] ? HINTS[k].over(t) : "") });
+
+  // ---------- Evidence animations (only after Check answers) ----------
+  function space() {
+    const arrow = y => `<path d="M150 ${y} H290 m-18 -12 l18 12 l-18 12" fill="none" stroke="${C.gold}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
+    return `<rect width="960" height="600" fill="${C.panel}"/><g transform="translate(-40 300)">${sun(150)}</g>${arrow(110)}${arrow(490)}` +
+      `<circle cx="520" cy="300" r="200" fill="none" stroke="rgba(243,241,232,.45)" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round"/><g transform="translate(520 300)">${earth(46)}</g>`;
+  }
+  // Small window in the top right corner showing the Moon the way it looks from Earth
+  const seenBox = (k, deg) => `<rect x="744" y="24" width="192" height="196" rx="22" fill="${C.sky}" opacity=".8"/><g transform="translate(840 122)">${moon(64, k, deg)}</g>` + lab(840, 256, "Seen from Earth", 1, "middle", "");
+  // Dashed line from Earth to the Moon: the direction we look to see it
+  const sight = (mx, my) => { const dx = mx - 520, dy = my - 300, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    return `<path d="M${f(520 + ux * 56)} ${f(300 + uy * 56)} L${f(mx - ux * 36)} ${f(my - uy * 36)}" stroke="rgba(243,241,232,.55)" stroke-width="3" stroke-dasharray="4 9" stroke-linecap="round"/>`; };
+  const PAPER = "0 0 993 562", SPACE = "0 0 960 600";
+  const ANIMS = [
+    // 1. The worksheet picture; the lit side turns to face the setting Sun.
+    { vb: PAPER, dur: 5, draw: t => { const turn = eio(seg(t, .8, 2.6));
+      return paper1(478, 1, lerp(0, 140.2, turn)) + dash("M336 335 L225 427", .95 * eo(seg(t, 2.7, 3.2))) +
+        lab(386, 205, "As posted", 1 - seg(t, .5, .8), "middle") + lab(386, 205, "Fixed: the lit side faces the Sun", eo(seg(t, 2.6, 3.1)), "middle"); } },
+    // 2. From above: the Moon orbits with its sunlit half always toward the Sun; the window shows the phase from Earth.
+    { vb: SPACE, dur: 9, draw: t => {
+      const a = Math.PI + 2 * Math.PI * seg(t, .3, 8.7), mx = 520 + 200 * Math.cos(a), my = 300 - 200 * Math.sin(a);
+      return space() + sight(mx, my) + `<g transform="translate(${f(mx)} ${f(my)})">${moon(26, .5, 180)}</g>` +
+        seenBox((1 + Math.cos(a)) / 2, Math.sin(a) < 0 ? 0 : 180) +
+        lab(30, 64, "Sun") + lab(300, 56, "View from above Earth", 1, "start", "From above") + lab(166, 168, "Sunlight") + lab(520, 400, "Earth", 1, "middle") +
+        lab(30, 566, "The sunlit half always faces the Sun", eo(seg(t, .8, 1.4)), "start", "Sunlit half always faces the Sun"); },
+      read: t => `<span>Seen from Earth: <b>${phaseName(2 * Math.PI * seg(t, .3, 8.7))}</b></span>` },
+    // 3. The worksheet picture in motion, plus a from-above inset: Moon, Earth, Sun in a line.
+    { vb: PAPER, dur: 5, draw: t => { const go = eio(seg(t, .2, 4.3)), on = eo(seg(t, 2.6, 3.2));
+      return paper3(lerp(420, 478, go), lerp(520, 410, go), go) +
+        `<rect x="346" y="22" width="300" height="104" rx="18" fill="${C.sky}" opacity=".85"/>` + dash("M396 74 H596", .9 * on, 3) +
+        `<g transform="translate(396 74)">${moon(11, .5, 0)}</g><g transform="translate(496 74)">${earth(15, true)}</g><g transform="translate(596 74)">${sun(22)}</g>` +
+        lab(496, 164, "From above: Moon, Earth, Sun in a line", on, "middle") + lab(160, 316, "Full Moon rising", eo(seg(t, 1.4, 2)), "middle", "Full Moon|rising") + lab(866, 378, "Sun setting", eo(seg(t, 1.4, 2)), "middle"); } },
+    // 4. From above: Sun, Earth, full Moon line up; both pulls appear, then Earth's oceans bulge.
+    { vb: SPACE, dur: 5.4, draw: t => { const mp = eo(seg(t, .8, 1.3)), sp = eo(seg(t, 1.5, 2)), g = eob(seg(t, 2.2, 3.4));
+      return space() + dash("M120 300 H760", .85 * eo(seg(t, 0, .5)), 4) +
+        `<ellipse cx="520" cy="300" rx="${f(lerp(50, 86, g))}" ry="${f(lerp(50, 42, g))}" fill="#9DB6EE" opacity=".85"/><g transform="translate(520 300)">${earth(46)}</g>` +
+        `<g transform="translate(720 300)">${moon(30, .5, 180)}</g>` +
+        parrow(616, 300, 682, 300, C.text, mp) + parrow(424, 300, 352, 300, C.gold, sp) +
+        lab(30, 64, "Sun") + lab(560, 56, "Sun, Earth, and Moon in a line", eo(seg(t, .2, .7)), "middle") + lab(520, 404, "Earth", 1, "middle") + lab(720, 372, "Full Moon", 1, "middle") +
+        lab(650, 262, "Moon’s pull", mp, "middle") + lab(388, 356, "Sun’s pull", sp, "middle") +
+        lab(520, 204, "Bulging oceans", eo(seg(t, 3.2, 3.7)), "middle") + lab(30, 566, "Pulls combine: spring tides", eo(seg(t, 3.8, 4.3))); } },
+    // 5. The worksheet picture; a real star drifts behind the Moon and is blocked by the dark part.
+    { vb: PAPER, dur: 6.6, draw: t => { const x = lerp(960, 30, seg(t, .3, 6.3));
+      return paper5(x, 1, false, stars(t, twinkle(t, 6.6))) + `<circle cx="497" cy="250" r="174" fill="none" stroke="${C.gold}" stroke-width="5" stroke-dasharray="14 12" opacity="${(.95 * eo(seg(t, 1.2, 1.8))).toFixed(2)}"/>` +
+        lab(497, 455, "Dark part: still solid Moon", eo(seg(t, 1.3, 1.9)), "middle") + lab(965, 120, "The star is hidden", eo(seg(t, 2.35, 2.6)) * (1 - seg(t, 4.2, 4.45)), "end"); } },
+    // 6. From above: full Moon tonight; it takes about two weeks to reach new Moon. The window shows it shrinking.
+    { vb: SPACE, dur: 6, draw: t => {
+      const p = seg(t, .8, 4.6), a = Math.PI * eio(p), mx = 520 + 200 * Math.cos(a), my = 300 - 200 * Math.sin(a);
+      return space() + `<path d="M350 286 L476 297 L476 303 L350 314 Z" fill="${C.sky}" stroke="${C.gold}" stroke-width="2" stroke-dasharray="6 6" opacity="${(.9 * eo(seg(t, 4.7, 5.2))).toFixed(2)}"/>` +
+        sight(mx, my) + `<g transform="translate(${f(mx)} ${f(my)})">${moon(28, .5, 180)}</g>` + seenBox((1 + Math.cos(a)) / 2, 180) +
+        lab(30, 64, "Sun") + lab(520, 404, "Earth", 1, "middle") +
+        lab(720, 372, "Tonight: full Moon", 1 - seg(t, .6, .9), "middle", "Tonight:|full Moon") + lab(320, 238, "About 2 weeks later: new Moon", eo(seg(t, 4.6, 5.1)), "middle", "2 weeks later:|new Moon") +
+        lab(30, 566, "A solar eclipse needs a new Moon", eo(seg(t, 5.1, 5.6))); },
+      read: t => { const p = seg(t, .8, 4.6); return `<span>Days after full Moon: <b>${Math.round(14.8 * eio(p))}</b></span><span>Seen from Earth: <b>${phaseName(Math.PI + Math.PI * eio(p))}</b></span>`; } },
+  ];
+
+  // ---------- Player: play, pause, scrub, slow motion. One animation on screen at a time. ----------
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PL = { A: null, svg: null, out: null, t: 0, playing: false, raf: 0, last: 0, io: null };
+  const $ = id => document.getElementById(id);
+  const ICON = {
+    play: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 3.5h4v13h-4zM11.5 3.5h4v13h-4z" fill="currentColor"/></svg>',
+    replay: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.2 10a5.8 5.8 0 1 0 1.9-4.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M2.8 3.2v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  const WORD = { play: "Play", pause: "Pause", replay: "Replay" };
+  const ended = () => PL.A && PL.t >= PL.A.dur - 1e-6;
+  function syncBar() {
+    const b = $("pbPlay"); if (!b || !PL.A) return;
+    const s = PL.playing ? "pause" : ended() ? "replay" : "play";
+    if (b.dataset.s !== s) { b.dataset.s = s; b.innerHTML = ICON[s] + `<span>${WORD[s]}</span>`; b.setAttribute("aria-label", WORD[s] + " animation"); }
+    const r = $("pbSeek"); if (r) r.value = Math.round(PL.t / PL.A.dur * 1000);
+  }
+  function drawNow() {
+    if (!PL.A || !PL.svg) return;
+    PL.svg.innerHTML = PL.A.draw(PL.t);
+    if (PL.out) PL.out.innerHTML = PL.A.read ? PL.A.read(PL.t) : "";
+    syncBar();
+  }
+  function frame(now) {
+    const dt = Math.min(.1, (now - PL.last) / 1000); PL.last = now;
+    PL.t = Math.min(PL.A.dur, PL.t + dt * (S.slow ? .5 : 1));
+    if (PL.t >= PL.A.dur) PL.playing = false;
+    drawNow();
+    PL.raf = PL.playing ? requestAnimationFrame(frame) : 0;
+  }
+  function plPlay() {
+    if (!PL.A) return;
+    if (PL.io) { PL.io.disconnect(); PL.io = null; }
+    if (ended()) PL.t = 0;
+    PL.playing = true; PL.last = performance.now();
+    cancelAnimationFrame(PL.raf); PL.raf = requestAnimationFrame(frame); syncBar();
+  }
+  function plPause() { PL.playing = false; cancelAnimationFrame(PL.raf); PL.raf = 0; syncBar(); }
+  const plToggle = () => PL.playing ? plPause() : plPlay();
+  function plStop() { plPause(); if (PL.io) { PL.io.disconnect(); PL.io = null; } PL.A = null; PL.svg = null; PL.out = null; }
+  // Load an animation into an <svg>. It starts once it is on screen (so on a phone it doesn't play out of sight).
+  function plLoad(svgId, A) {
+    plStop();
+    PL.A = A; PL.svg = $(svgId); PL.out = $("readout");
+    if (A.vb) PL.svg.setAttribute("viewBox", A.vb);
+    if (PL.out) PL.out.hidden = !A.read;
+    if (reduce) { PL.t = A.dur; drawNow(); return; }
+    PL.t = 0; drawNow();
+    if ("IntersectionObserver" in window) {
+      PL.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) plPlay(); }, { threshold: .4 });
+      PL.io.observe(PL.svg);
+    } else plPlay();
+  }
+  const playbar = () => `<div class="playbar" role="group" aria-label="Animation controls">
+      <button class="btn ghost small play" id="pbPlay" type="button"></button>
+      <input class="seek" id="pbSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Move through the animation">
+      <button class="btn ghost small" id="pbSlow" type="button" aria-pressed="${S.slow}"><span>Slow<span class="lg"> motion</span></span></button>
+    </div>`;
+  function wireBar() {
+    $("pbPlay").onclick = plToggle;
+    const r = $("pbSeek");
+    r.addEventListener("input", () => { if (!PL.A) return; if (PL.io) { PL.io.disconnect(); PL.io = null; } if (PL.playing) plPause(); PL.t = r.value / 1000 * PL.A.dur; drawNow(); });
+    $("pbSlow").onclick = () => { S.slow = !S.slow; $("pbSlow").setAttribute("aria-pressed", String(S.slow)); };
+  }
+
+  // ---------- Layout: on laptops and in full screen, size the animation so it fits on one screen ----------
+  const root = document.documentElement;
+  const wideMQ = window.matchMedia("(min-width: 900px)");
+  const fsMQ = window.matchMedia("(min-width: 900px) and (min-height: 500px)");
+  const isFs = () => root.classList.contains("is-fs");
+  const app = $("app"), dotsEl = $("dots");
+  function fitStage() {
+    const grid = app.querySelector(".ask, .explain"); if (!grid) return;
+    grid.style.gridTemplateColumns = "";
+    const fs = isFs() && fsMQ.matches;
+    if (!wideMQ.matches || (!fs && grid.classList.contains("explain"))) return;
+    const ev = grid.querySelector(".ev"), svg = ev && ev.querySelector("svg.fit"); if (!svg) return;
+    const vb = (svg.getAttribute("viewBox") || "0 0 993 562").split(/\s+/).map(Number), aspect = vb[2] / vb[3];
+    const side = fs ? "minmax(320px, 1fr)" : "minmax(300px, 440px)";
+    const pad = fs ? 14 : 24;
+    let evW = ev.getBoundingClientRect().width;
+    for (let i = 0; i < 3; i++) {
+      const r = ev.getBoundingClientRect(), s = svg.getBoundingClientRect();
+      const top = r.top + (fs ? 0 : window.scrollY);
+      const other = r.height - s.height, extra = r.width - s.width;
+      const maxH = window.innerHeight - top - pad - other;
+      const w = Math.max(360, Math.min(evW - extra, maxH * aspect)) + extra;
+      if (i === 0) evW = r.width;
+      grid.style.gridTemplateColumns = `minmax(0, ${Math.floor(Math.min(w, evW))}px) ${side}`;
+    }
+  }
+  let rq = 0;
+  const queueFit = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(fitStage); };
+  window.addEventListener("resize", queueFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
+
+  // ---------- Full screen: the browser's real full screen when allowed; otherwise the page fills the window ----------
+  const FS = (() => {
+    let pseudo = false, hintTimer = 0;
+    const btn = $("fsBtn");
+    const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    const canNative = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    function sync() {
+      const on = !!nativeEl() || pseudo;
+      root.classList.toggle("is-fs", on);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.querySelector(".t").textContent = on ? "Exit full screen" : "Full screen";
+      btn.title = on ? "Exit full screen (F or Esc)" : "Full screen (F)";
+      btn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+      if (!on) $("fsHint").hidden = true;
+      queueFit();
+    }
+    function showHint() {
+      if (window.matchMedia("(pointer: coarse)").matches) return;
+      $("fsHint").hidden = false; clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => { $("fsHint").hidden = true; }, 6000);
+    }
+    function usePseudo() { pseudo = true; sync(); showHint(); }
+    function enter() {
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!req || !canNative()) { usePseudo(); return; }
+      try { const p = req.call(root); if (p && p.catch) p.catch(usePseudo); } catch (e) { usePseudo(); }
+    }
+    function exit() {
+      if (nativeEl()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      pseudo = false; sync();
+    }
+    const toggle = () => root.classList.contains("is-fs") ? exit() : enter();
+    btn.addEventListener("click", toggle);
+    document.addEventListener("pointerdown", e => { if (!btn.contains(e.target)) $("fsHint").hidden = true; });
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+    return { toggle, exit, isPseudo: () => pseudo };
+  })();
+
+  // Keys: F = full screen, Space = play or pause, Esc leaves full screen
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target.tagName;
+    if (e.key === "f" || e.key === "F") { if (tag === "TEXTAREA" || (tag === "INPUT" && e.target.type !== "range")) return; e.preventDefault(); FS.toggle(); }
+    else if (e.code === "Space" && tag !== "BUTTON" && tag !== "INPUT" && PL.A) { e.preventDefault(); plToggle(); }
+    else if (e.key === "Escape" && FS.isPseudo()) FS.exit();
+  });
+
+  // ---------- Rendering ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const avatar = `<span class="avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="${C.text}"/><path d="M12 4 A8 8 0 0 0 12 20 A5 8 0 0 1 12 4Z" fill="${C.sky}" opacity=".55"/></svg></span>`;
+  const penIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="${C.gold}"/><path d="M4 20l1-4 3 3z" fill="${C.text}"/></svg>`;
+  const postCard = (k, live) => {
+    const P = POSTS[k];
+    return `<div class="feedwrap"><div class="feed"><b>Post ${k + 1}</b><span>${k + 1} of 6</span></div>
+      <article class="post"><div class="who">${avatar}<span>${esc(P.handle)}</span></div><p class="text">${esc(P.text)}</p>
+      <div class="pic"><svg ${live ? 'id="clip" class="fit" ' : ""}viewBox="0 0 993 562" role="img" aria-label="Animation attached to post ${k + 1}">${CLIPS[k].draw(CLIPS[k].dur)}</svg></div></article></div>`;
+  };
+  const hintBox = k => S.hints[k] ? `<p class="hintbox"><strong>Hint:</strong> ${esc(HINTS[k].text)}</p>` : "";
+  function dots() {
+    if (["results", "explain", "share"].includes(S.view)) { dotsEl.innerHTML = ""; return; }
+    dotsEl.innerHTML = POSTS.map((_, k) => `<span class="dot${S.picks[k] ? " done" : ""}${S.view === "post" && S.i === k ? " here" : ""}" title="Post ${k + 1}"></span>`).join("") +
+      `<span class="count">${S.picks.filter(Boolean).length} of 6 done</span>`;
+  }
+  function go(view, i) {
+    S.view = view; if (i !== undefined) S.i = i;
+    app.scrollTop = 0; window.scrollTo(0, 0);
+    render();
+    app.scrollTop = 0; window.scrollTo(0, 0);
+  }
+
+  function render() {
+    plStop();
+    dots();
+    if (S.view === "start") {
+      app.innerHTML = `<section class="start">
+        <p class="eyebrow">Fact-check the feed</p>
+        <h1>Phase or Fake?</h1>
+        <div class="box"><b>Learning Intention</b><p>Today we will be learning to spot mistakes about the Moon so we can use what causes phases, eclipses, and tides as evidence to correct them.</p></div>
+        <div class="box"><b>Success Criteria</b><ul><li>I can decide whether a claim about the Moon is real or fake.</li><li>I can correct a fake claim using evidence about the positions of the Sun, Earth, and Moon.</li></ul></div>
+        <div class="box"><b>Directions</b><p>You are a fact-checker. For each post, circle <strong>PHASE</strong> (real) or <strong>FAKE</strong>. If it is fake, write a Community Note that fixes it using evidence from LG3. If it is real, write one piece of evidence that proves it. (All accounts are made up.)</p></div>
+        <div class="how"><div><strong>1. Watch the post</strong>Each post plays a short animation. Stuck? Press Need a hint.</div><div><strong>2. Write on your paper</strong>Circle PHASE or FAKE and write your note, then pick the same answer here.</div><div><strong>3. Check at the end</strong>Answers unlock after all 6 posts.</div></div>
+        <div><button class="btn" id="startBtn">Start with Post 1</button></div>
+        <p class="keys">Keys: <kbd>F</kbd> full screen · <kbd>Space</kbd> play or pause the animation</p>
+      </section>`;
+      $("startBtn").onclick = () => go("post", 0);
+      return;
+    }
+    if (S.view === "post") {
+      const k = S.i, pk = S.picks[k], last = k === 5;
+      app.innerHTML = `<section class="ask">
+        <div class="ev">${postCard(k, true)}${playbar()}</div>
+        <div class="side">
+          ${k === 0 ? `<p class="together">Do Post 1 together as a class.</p>` : ""}
+          <div class="hintrow"><button class="btn ghost small" id="hintBtn" aria-pressed="${S.hints[k]}">${S.hints[k] ? "Hide hint" : "Need a hint?"}</button></div>
+          <div id="hintSlot">${hintBox(k)}</div>
+          <p class="onpaper"><strong>On your paper:</strong> circle PHASE or FAKE for Post ${k + 1}, then write your Community Note or Evidence.</p>
+          <p class="q" id="qlabel">Phase or fake?</p>
+          <div class="picks" role="radiogroup" aria-labelledby="qlabel">
+            <button class="pick phase" role="radio" aria-checked="${pk === "PHASE"}" data-v="PHASE"><span class="big">PHASE</span><span class="small">Real</span></button>
+            <button class="pick fake" role="radio" aria-checked="${pk === "FAKE"}" data-v="FAKE"><span class="big">FAKE</span><span class="small">Not true</span></button>
+          </div>
+          <div class="nav">
+            <button class="btn ghost" id="back">${k === 0 ? "Back to start" : "Back"}</button>
+            <span class="hint" id="hint">${pk ? "" : "Pick Phase or Fake to go on."}</span>
+            <button class="btn" id="next" ${pk ? "" : "disabled"}>${last ? "Finish" : "Next post"}</button>
+          </div>
+        </div></section>`;
+      app.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+        S.picks[k] = b.dataset.v;
+        app.querySelectorAll(".pick").forEach(x => x.setAttribute("aria-checked", x === b));
+        $("next").disabled = false; $("hint").textContent = ""; dots();
+      });
+      $("hintBtn").onclick = () => {
+        S.hints[k] = !S.hints[k];
+        $("hintBtn").textContent = S.hints[k] ? "Hide hint" : "Need a hint?";
+        $("hintBtn").setAttribute("aria-pressed", String(S.hints[k]));
+        $("hintSlot").innerHTML = hintBox(k);
+        plLoad("clip", clipFor(k)); if (!reduce) plPlay();
+      };
+      $("back").onclick = () => k === 0 ? go("start") : go("post", k - 1);
+      $("next").onclick = () => last ? go("review") : go("post", k + 1);
+      wireBar(); fitStage();
+      plLoad("clip", clipFor(k));
+      return;
+    }
+    if (S.view === "review") {
+      const all = S.picks.every(Boolean);
+      app.innerHTML = `<section class="review">
+        <p class="eyebrow">Before you check</p><h2>Look over your answers</h2>
+        <p class="hint" style="font-size:1rem">Make sure these match what you circled on your paper. You can still change any answer here. Once you press Check answers, your answers lock.</p>
+        <div class="rows">${POSTS.map((P, k) => `<div class="row"><span class="n">${k + 1}</span><span class="h">${esc(P.handle)}</span>
+          <span class="chip ${S.picks[k] || "none"}">${S.picks[k] || "No pick"}</span><button class="link act" data-k="${k}">Change</button></div>`).join("")}</div>
+        <p class="pen">${penIcon}<span>Get out a different color pen or pencil before you check.</span></p>
+        <div class="nav"><button class="btn ghost" id="back">Back</button><button class="btn" id="check" ${all ? "" : "disabled"}>Check answers</button></div>
+      </section>`;
+      app.querySelectorAll(".act").forEach(b => b.onclick = () => go("post", +b.dataset.k));
+      $("back").onclick = () => go("post", 5);
+      $("check").onclick = () => { if (!S.picks.every(Boolean)) return; go("results"); };
+      return;
+    }
+    if (S.view === "results") {
+      const right = S.picks.filter((p, k) => p === POSTS[k].ans).length;
+      app.innerHTML = `<section class="review">
+        <div class="score"><p class="eyebrow">Your score</p><p class="big">${right} of 6</p><p class="hint" style="font-size:1rem">There are 4 fakes and 2 real posts.</p></div>
+        <div class="rows">${POSTS.map((P, k) => { const ok = S.picks[k] === P.ans; return `<div class="row"><span class="n">${k + 1}</span><span class="h">${esc(P.handle)}</span>
+          <span class="chip ${P.ans}">${P.ans}</span><span class="mark ${ok ? "ok" : "no"}">${ok ? "✓ You got it" : "✗ You said " + S.picks[k]}</span>
+          <p class="why1">${esc(WHY[k].short)}</p></div>`; }).join("")}</div>
+        <p class="pen">${penIcon}<span>Write your score at the top of your paper. Then go post by post and fix your notes in your new color.</span></p>
+        <div class="nav"><button class="btn ghost" id="again">Start over</button><button class="btn" id="why">See why, post by post</button></div>
+      </section>`;
+      $("why").onclick = () => go("explain", 0);
+      $("again").onclick = () => { S.picks.fill(null); S.hints.fill(false); go("start"); };
+      return;
+    }
+    if (S.view === "explain") {
+      const k = S.i, P = POSTS[k], ok = S.picks[k] === P.ans, last = k === 5;
+      app.innerHTML = `<section class="explain">
+        <div class="ev">
+          <div class="art"><svg id="anim" class="fit" viewBox="${ANIMS[k].vb}" role="img" aria-label="Animated diagram explaining post ${k + 1}"></svg><p class="readout" id="readout" aria-live="off" hidden></p></div>
+          ${playbar()}
+        </div>
+        <div class="side">
+          <div class="ctx">${postCard(k, false)}
+            <div class="verdict"><div class="line">Answer: <span class="chip ${P.ans}">${P.ans}</span></div>
+              <div class="line">You said: <span class="chip ${S.picks[k]}">${S.picks[k]}</span><span class="mark ${ok ? "ok" : "no"}">${ok ? "✓ Correct" : "✗ Not quite"}</span></div></div></div>
+          <div class="read">
+            <div class="whybox"><b>Why it’s ${P.ans}</b><ol>${WHY[k].steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
+            <div class="note"><b>Check your paper: Post ${k + 1}</b><p>Circle: <strong>${P.ans}</strong></p><p><strong>${P.ans === "FAKE" ? "Community Note" : "Evidence"}:</strong> ${esc(P.key)}</p></div>
+            <div class="nav"><button class="btn ghost" id="back">${k === 0 ? "Score" : "Back"}</button><span class="count">Post ${k + 1} of 6</span>
+              <button class="btn" id="next">${last ? "Finish" : "Next post"}</button></div>
+          </div>
+        </div></section>`;
+      $("back").onclick = () => k === 0 ? go("results") : go("explain", k - 1);
+      $("next").onclick = () => last ? go("share") : go("explain", k + 1);
+      wireBar();
+      plLoad("anim", ANIMS[k]);
+      fitStage();
+      return;
+    }
+    if (S.view === "share") {
+      app.innerHTML = `<section class="share">
+        <p class="eyebrow">Quick share</p><h2>Be ready to share with the class</h2>
+        <div class="qs"><p>Which fake would fool the most people?</p><p>What is the Community Note that fixes it?</p></div>
+        <div class="nav" style="width:100%"><button class="btn ghost" id="back">Back</button><button class="btn" id="score">Back to score</button></div>
+      </section>`;
+      $("back").onclick = () => go("explain", 5);
+      $("score").onclick = () => go("results");
+    }
+  }
+  render();
+})();
+</script>
+
+</body>
+</html>
