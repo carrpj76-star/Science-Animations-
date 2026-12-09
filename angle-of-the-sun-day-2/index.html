@@ -101,11 +101,14 @@ table.mini td b{font-size:15px}
 .fsbtn{float:right;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px 14px;font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .fsbtn:hover{border-color:#9aa8b6}
 .fsbtn svg{width:16px;height:16px;flex:none}
-.part.is-fs{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:14px 18px;margin:0}
-.part.is-fs .part-head p,.part.is-fs .fs-hide{display:none}
-.part.is-fs canvas{max-width:calc((100vh - var(--fsc,220px)) * var(--ar,1.6));margin-inline:auto}
-body.fs-open{overflow:hidden}
-@media (max-height:520px){.part.is-fs .part-head h2{display:none}.part.is-fs canvas{max-width:calc((100vh - 110px) * var(--ar,1.6))}}
+body.fs-on header,body.fs-on footer{display:none}
+body.fs-on main{padding-top:12px}
+body.fs-on .wrap{max-width:none}
+body.fs-on .part canvas{margin-inline:auto}
+body.fs-on .fs-hide{display:none}
+@media (min-width:1200px){body.fs-on .layout{grid-template-columns:minmax(0,1fr) 290px 290px;grid-template-rows:auto auto auto auto 1fr}body.fs-on .layout > .card{grid-column:1;grid-row:1 / -1}body.fs-on .layout > .stack{display:contents}body.fs-on .layout > .stack > *{margin-top:0;grid-column:3}body.fs-on .layout > .stack > :first-child{grid-column:2;grid-row:1 / -1}}
+@media (min-width:941px) and (max-width:1199px){body.fs-on .layout > .stack{overflow:auto;max-height:var(--stackmax,none);overscroll-behavior:contain}}
+@media (max-height:560px){body.fs-on .part-head p{display:none}}
 @media (max-width:600px){header{padding:12px 14px 10px}nav.tabs .wrap{padding:0 10px}main{padding:14px 12px 8px}.card{padding:10px}.fsbtn{padding:5px 10px}}
 footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 </style>
@@ -129,7 +132,7 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 <main><div class="wrap">
 
 <!-- ================= PART 5 ================= -->
-<section class="part active" id="p5" style="--fsc:236px">
+<section class="part active" id="p5">
   <div class="part-head">
     <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
     <h2>Part 5: The Distance Problem</h2>
@@ -184,7 +187,7 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 </section>
 
 <!-- ================= PART 6 ================= -->
-<section class="part" id="p6" style="--fsc:262px">
+<section class="part" id="p6">
   <div class="part-head">
     <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
     <h2>Part 6: Test the Sun's Angle</h2>
@@ -245,7 +248,7 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 </section>
 
 <!-- ================= PART 7 ================= -->
-<section class="part" id="p7" style="--fsc:236px">
+<section class="part" id="p7">
   <div class="part-head">
     <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
     <h2>Part 7: What If Earth's Tilt Changed?</h2>
@@ -309,6 +312,7 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 <!-- ================= PART 8 ================= -->
 <section class="part" id="p8">
   <div class="part-head">
+    <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
     <h2>Part 8: Build Your CER</h2>
     <p><b>Question:</b> Why is Kenmore dark by 4:45 and so cold in December, even though Earth is closest to the Sun in January? Use these checklists while you write in your lab packet.</p>
   </div>
@@ -347,7 +351,7 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 </section>
 
 <!-- ================= POST LAB ================= -->
-<section class="part" id="pl" style="--fsc:160px">
+<section class="part" id="pl">
   <div class="part-head">
     <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
     <h2>Post Lab Question 2: Does Distance Ever Matter?</h2>
@@ -433,42 +437,66 @@ all('nav.tabs button').forEach(function(b){
 });
 
 /* ---------- full screen ---------- */
-var fsFake = null;   // used where the browser can't put a page section in full screen (iPhone)
+// The whole page goes full screen, so the Part tabs, the directions and the steps all stay on screen.
+var fsFake = false;   // where the browser can't do real full screen (iPhone), the page just fills the window
 function fsNative(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function fsOn(){ return !!(fsNative() || fsFake); }
+function docTop(el){ return el.getBoundingClientRect().top + window.scrollY; }
+function fsFit(){   // shrink the drawing just enough that it and its controls fit on the screen
+  all('.part canvas').forEach(function(c){ c.style.maxWidth = ''; });
+  all('.part .stack').forEach(function(st){ st.style.removeProperty('--stackmax'); });
+  if (!fsOn()) return;
+  var sec = document.querySelector('.part.active'); if (!sec) return;
+  var vh = window.innerHeight, card = sec.querySelector('.layout > .card');
+  var cv = card ? [].slice.call(card.querySelectorAll('canvas')) : [];
+  if (cv.length){
+    var hMax = Math.max.apply(null, cv.map(function(c){ return c.getBoundingClientRect().height; }));
+    var over = vh < 560 ? docTop(cv[0]) + hMax + 10 - vh : docTop(card) + card.offsetHeight + 12 - vh;
+    if (over > 0){
+      var f = Math.max(0.3, (hMax - over)/hMax);
+      cv.forEach(function(c){ c.style.maxWidth = Math.floor(c.getBoundingClientRect().width*f)+'px'; });
+    }
+  }
+  var st = sec.querySelector('.layout > .stack');
+  if (st && window.innerWidth > 940 && window.innerWidth < 1200) st.style.setProperty('--stackmax', Math.max(240, vh - docTop(st) - 12)+'px');
+}
 function fsUI(){
-  var cur = fsNative() || fsFake;
-  all('.part').forEach(function(s){ s.classList.toggle('is-fs', s === cur); });
+  var on = fsOn();
+  document.body.classList.toggle('fs-on', on);
   all('[data-fs]').forEach(function(b){
-    var on = b.closest('.part') === cur;
     b.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen';
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  document.body.classList.toggle('fs-open', !!cur);
-  if (!cur){ try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){} }
+  if (!on){ try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){} }
+  window.scrollTo(0, 0);
+  requestAnimationFrame(fsFit);
 }
 function fsLandscape(){   // phones: turn sideways for a bigger picture where the browser allows it
   try { if (window.innerWidth < 700 && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){}); } catch(e){}
 }
-function fsEnter(sec){
-  var req = sec.requestFullscreen || sec.webkitRequestFullscreen;
-  if (!req){ fsFake = sec; fsUI(); return; }
-  var r = req.call(sec);
-  if (r && r.then) r.then(fsLandscape).catch(function(){ fsFake = sec; fsUI(); });
+function fsEnter(){
+  var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req){ fsFake = true; fsUI(); return; }
+  var r = req.call(el);
+  if (r && r.then) r.then(fsLandscape).catch(function(){ fsFake = true; fsUI(); });
   else fsLandscape();
 }
 function fsExit(){
   if (fsNative()){ var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) ex.call(document); }
-  fsFake = null; fsUI();
+  fsFake = false; fsUI();
 }
-all('[data-fs]').forEach(function(b){
-  b.addEventListener('click', function(){
-    var sec = b.closest('.part');
-    if ((fsNative() || fsFake) === sec) fsExit(); else fsEnter(sec);
-  });
-});
+all('[data-fs]').forEach(function(b){ b.addEventListener('click', function(){ if (fsOn()) fsExit(); else fsEnter(); }); });
 document.addEventListener('fullscreenchange', fsUI);
 document.addEventListener('webkitfullscreenchange', fsUI);
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fsFake) fsExit(); });
+var fsQueued = false;
+window.addEventListener('resize', function(){
+  if (fsQueued) return; fsQueued = true;
+  requestAnimationFrame(function(){ fsQueued = false; fsFit(); });
+});
+all('nav.tabs button').forEach(function(b){
+  b.addEventListener('click', function(){ if (fsOn()){ window.scrollTo(0, 0); requestAnimationFrame(fsFit); } });
+});
 
 /* ---------- canvas helpers ---------- */
 var TB = 1;   // text boost: canvas labels get bigger when a drawing is shown small, so phones stay readable
