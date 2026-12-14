@@ -13,7 +13,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:15px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:15px;overflow-x:hidden}
 .wrap{max-width:1180px;margin:0 auto}
 header{background:var(--navy);color:#fff;padding:16px 20px 12px}
 .course{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9fb0c1;font-weight:600}
@@ -26,28 +26,34 @@ nav.tabs button{flex:none;background:transparent;border:0;color:#c0ccd8;padding:
 nav.tabs button:hover{color:#fff}
 nav.tabs button.active{background:var(--bg);color:var(--ink)}
 nav.tabs .n{font-size:11px;font-weight:700;opacity:.7;margin-right:6px}
+nav.tabs .ts{display:none}
 main{padding:18px 20px 10px}
 .part{display:none}
 .part.active{display:block}
 .part-head{margin-bottom:12px;display:flow-root}
 .part-head h2{margin:0 0 4px;font-size:20px}
 .part-head p{margin:0;color:var(--muted);max-width:880px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
-@media (max-width:940px){.layout{grid-template-columns:1fr}}
+
+/* layout: big drawing on the left, panels on the right; one column on small screens */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;grid-template-areas:"main b" "c b";gap:14px 16px;align-items:start}
+.a-main{grid-area:main;min-width:0}
+.a-b{grid-area:b;min-width:0}
+.a-c{grid-area:c;min-width:0}
+@media (max-width:940px){.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"main" "b" "c"}}
 .stack > * + *{margin-top:14px}
+
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
 .cap{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 canvas{display:block;width:100%;border-radius:6px;touch-action:pan-y}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .btn{font:inherit;font-size:14px;font-weight:600;padding:7px 16px;border-radius:7px;border:1px solid var(--navy2);background:var(--navy2);color:#fff;cursor:pointer}
 .btn:hover{background:var(--navy)}
-.btn[disabled]{opacity:.45;cursor:default}
 .chip{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#f7f9fb;color:var(--ink);cursor:pointer}
 .chip:hover{border-color:#9aa8b6}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .chip .num{font-weight:700;opacity:.6;margin-right:5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chips .lbl{font-size:13px;font-weight:600;color:var(--muted);margin-right:2px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted);margin-right:2px}
 .check{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;cursor:pointer}
 .check input{accent-color:var(--amber);width:16px;height:16px;margin:0}
 .readout{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
@@ -64,27 +70,27 @@ table.lines th,table.lines td{padding:6px 4px;border-bottom:1px solid #edf0f3;te
 table.lines th{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 table.lines td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:nowrap}
+
+/* check-your-answer rows: label and buttons share a line when there is room */
+.qrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 0;border-top:1px solid #edf0f3}
+.qrow:first-child{border-top:0;padding-top:2px}
+.qrow .q{flex:1 0 auto;font-size:14px;font-weight:600}
+.qrow .q span{font-weight:400;color:var(--muted)}
+.qrow.cur .q{color:var(--blue)}
+.qrow .fb{flex:1 0 100%;margin:0}
+.seg{display:inline-flex;flex:0 0 auto;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{font:inherit;font-size:13px;padding:6px 10px;border:0;background:#f7f9fb;cursor:pointer;color:var(--ink);white-space:nowrap}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button:hover{background:#eef2f6}
 .seg button.ok{background:var(--ok);color:#fff}
 .seg button.no{background:#b85d12;color:#fff}
-.qrow{padding:9px 0;border-top:1px solid #edf0f3}
-.qrow:first-of-type{border-top:0;padding-top:2px}
-.qrow .q{font-size:14px;font-weight:600;margin-bottom:5px}
-.qrow .q span{font-weight:400;color:var(--muted)}
-.qrow.cur .q{color:var(--blue)}
-@media (min-width:600px){
-  .wide-q .qrow{display:grid;grid-template-columns:190px auto;align-items:center;column-gap:12px;justify-content:start}
-  .wide-q .qrow .q{margin:0}
-  .wide-q .qrow .fb{grid-column:1 / -1}
-}
-.fb{font-size:13.5px;margin:6px 0 0;padding:6px 9px;border-radius:6px}
+.fb{font-size:13.5px;padding:6px 9px;border-radius:6px}
 .fb:empty{display:none}
 .fb.ok{background:var(--ok-soft);color:var(--ok)}
 .fb.no{background:var(--no-soft);color:var(--no)}
 .score{font-size:13px;color:var(--muted);margin:8px 0 0}
+.score:empty{display:none}
+
 table.entry{width:100%;border-collapse:collapse;font-size:14px}
 table.entry td{padding:5px 0;vertical-align:middle}
 table.entry td:last-child{text-align:right}
@@ -104,14 +110,36 @@ details .body{padding:0 12px 10px;font-size:14px}
 dl.vocab{margin:0}
 dl.vocab dt{font-weight:700;margin-top:6px}
 dl.vocab dd{margin:0}
+
 .fsbtn{float:right;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px 14px;font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .fsbtn:hover{border-color:#9aa8b6}
 .fsbtn svg{width:16px;height:16px;flex:none}
-body.fs-on header,body.fs-on footer{display:none}
-body.fs-on main{padding-top:12px}
+
+/* full screen: header and directions hide, panels spread into three columns, and the page scales to fit the screen */
+body.fs-on header,body.fs-on footer,body.fs-on .part-head p{display:none}
+body.fs-on main{padding:10px 14px 0}
 body.fs-on .wrap{max-width:none}
-@media (max-height:560px){body.fs-on .part-head p{display:none}}
-@media (max-width:600px){header{padding:12px 14px 10px}nav.tabs .wrap{padding:0 10px}main{padding:14px 12px 8px}.card{padding:10px}.fsbtn{padding:5px 10px}.readout{margin-left:0;width:100%}}
+body.fs-on nav.tabs button{padding:7px 12px}
+body.fs-on .part-head{margin-bottom:8px}
+body.fs-on .part-head h2{font-size:18px;line-height:32px;margin:0}
+body.fs-on .fsbtn{margin-bottom:0}
+body.fs-on table.lines{font-size:13.5px}
+body.fs-on table.lines th,body.fs-on table.lines td{padding:4px 3px;white-space:nowrap}
+body.fs-on table.lines th{white-space:normal;vertical-align:bottom}
+body.fs-wide .layout{grid-template-columns:minmax(0,1fr) 320px 330px;grid-template-rows:auto;grid-template-areas:"main b c"}
+
+@media (max-width:600px){
+  header{padding:12px 14px 10px}
+  nav.tabs .wrap{padding:0 10px}
+  nav.tabs button{padding:9px 10px}
+  nav.tabs .t{display:none}
+  nav.tabs .ts{display:inline}
+  main{padding:14px 12px 8px}
+  .card{padding:10px}
+  .fsbtn{padding:5px 10px}
+  .readout{margin-left:0;width:100%}
+}
+@media (max-width:360px){.seg button{padding:6px 7px;font-size:12.5px}.chip{padding:5px 9px}}
 footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 </style>
 </head>
@@ -124,9 +152,9 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
   </div>
 </header>
 <nav class="tabs"><div class="wrap">
-  <button class="active" data-tab="p2"><span class="n">PART 2</span>Check Your Stations</button>
-  <button data-tab="p3"><span class="n">PART 3</span>Check Your Hydrogen Data</button>
-  <button data-tab="p4"><span class="n">PARTS 4 AND 5</span>Mystery Stars and Star D</button>
+  <button class="active" data-tab="p2"><span class="n">PART 2</span><span class="t">Check Your Stations</span><span class="ts">Stations</span></button>
+  <button data-tab="p3"><span class="n">PART 3</span><span class="t">Check Your Hydrogen Data</span><span class="ts">Hydrogen</span></button>
+  <button data-tab="p4"><span class="n">PARTS 4 AND 5</span><span class="t">Mystery Stars and Star D</span><span class="ts">Stars</span></button>
 </div></nav>
 
 <main><div class="wrap">
@@ -139,40 +167,30 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
     <p>Color your strip at the station first. Then pick that station here and press <b>Show the spectrum</b>. Put your worksheet next to the screen and compare. Point at any spectrum to read its wavelength.</p>
   </div>
   <div class="layout">
-    <div class="stack">
-    <div class="card">
-      <div class="chips" id="stChips" style="margin-bottom:12px"></div>
-      <div id="oneView">
-        <p class="cap" id="viewCap">Through the spectroscope</p>
-        <canvas id="cvView" aria-label="The spectrum as it looks through a spectroscope"></canvas>
-        <div class="controls">
-          <button class="btn" id="btnShow" type="button">Show the spectrum</button>
-          <button class="chip" id="btnReplay" type="button">Replay</button>
-          <button class="chip" id="btnHide" type="button">Hide it again</button>
-          <span class="readout" id="ro2">Point at a spectrum to read the wavelength.</span>
+    <div class="a-main stack">
+      <div class="card">
+        <div class="chips" id="stChips" style="margin-bottom:12px"></div>
+        <div id="oneView">
+          <p class="cap" id="viewCap">Through the spectroscope</p>
+          <canvas id="cvView" aria-label="The spectrum as it looks through a spectroscope"></canvas>
+          <div class="controls">
+            <button class="btn" id="btnShow" type="button">Show the spectrum</button>
+            <button class="chip" id="btnReplay" type="button">Replay</button>
+            <button class="chip" id="btnHide" type="button">Hide it again</button>
+            <span class="readout" id="ro2">Point at a spectrum to read the wavelength.</span>
+          </div>
+          <p class="cap" style="margin-top:16px">What your strip should look like</p>
         </div>
-        <p class="cap" style="margin-top:16px" id="stripCap">What your strip should look like</p>
+        <p class="cap" id="allCap" style="display:none">All five strips, the way they look on page 3 of your lab</p>
+        <canvas id="cvStrip" aria-label="Worksheet strip from 400 to 700 nanometers"></canvas>
+        <p class="note">Wavelength (nm). Each box is 10 nm. The right edge of the strip is 700 nm.</p>
+        <p class="readout" id="ro2b" style="display:none;margin-top:6px">Point at a strip to read the wavelength.</p>
+        <div class="chips" id="cmpWrap" style="margin-top:12px"><span class="lbl">Compare with (question 3):</span></div>
       </div>
-      <p class="cap" id="allCap" style="display:none">All five strips, the way they look on page 3 of your lab</p>
-      <canvas id="cvStrip" aria-label="Worksheet strip from 400 to 700 nanometers"></canvas>
-      <p class="note">Wavelength (nm). Each box is 10 nm. The right edge of the strip is 700 nm.</p>
-      <p class="readout" id="ro2b" style="display:none;margin-top:6px">Point at a strip to read the wavelength.</p>
     </div>
-    <div class="card">
-      <p class="cap">Check your Spectroscope Data table</p>
-      <p class="note" style="margin:-2px 0 8px">Pick what you wrote in the Type of spectrum column for each station.</p>
-      <div id="typeQs" class="wide-q"></div>
-      <p class="score" id="typeScore"></p>
-    </div>
-    </div>
-    <div class="stack">
+    <div class="a-b stack">
       <div class="card" id="cardLines"></div>
       <div class="lab" id="cardTips"></div>
-      <div class="card" id="cardCompare">
-        <p class="cap">Compare with another station</p>
-        <div class="chips" id="cmpChips"></div>
-        <p class="note">Adds that station's strip under yours. Useful for question 3.</p>
-      </div>
       <details>
         <summary>Key words</summary>
         <div class="body"><dl class="vocab">
@@ -182,6 +200,14 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
           <dt>Reading the scale</dt><dd>Many spectroscope scales are in hundreds of nm, so 6.5 on the scale means 650 nm.</dd>
         </dl></div>
       </details>
+    </div>
+    <div class="a-c stack">
+      <div class="card">
+        <p class="cap">Check your Spectroscope Data table</p>
+        <p class="note" style="margin:-2px 0 8px">Pick what you wrote in the Type of spectrum column for each station.</p>
+        <div id="typeQs"></div>
+        <p class="score" id="typeScore"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -194,16 +220,18 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
     <p>Type the wavelengths you measured at Station 3, then press <b>Check my data</b>. If your spectroscope scale reads in hundreds, you can type 6.5 and it will count as 650 nm. Your marks show up under the real hydrogen spectrum.</p>
   </div>
   <div class="layout">
-    <div class="card">
-      <p class="cap">Hydrogen on an ESSRT-style scale, with your data under it</p>
-      <canvas id="cvH" aria-label="Hydrogen spectrum with your measurements marked underneath"></canvas>
-      <div class="controls">
-        <label class="check"><input type="checkbox" id="showRanges" checked> Show the ESSRT ranges</label>
-        <span class="readout" id="ro3">Point at the spectrum to read the wavelength.</span>
+    <div class="a-main stack">
+      <div class="card">
+        <p class="cap">Hydrogen on an ESSRT-style scale, with your data under it</p>
+        <canvas id="cvH" aria-label="Hydrogen spectrum with your measurements marked underneath"></canvas>
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="showRanges" checked> Show the ESSRT ranges</label>
+          <span class="readout" id="ro3">Point at the spectrum to read the wavelength.</span>
+        </div>
+        <p class="note">The ESSRT page 3 scale is labeled every 30 nm (400, 430, 460 and so on). A line that sits between two labels is in that range.</p>
       </div>
-      <p class="note">The ESSRT page 3 scale is labeled every 30 nm (400, 430, 460 and so on). A line that sits between two labels is in that range.</p>
     </div>
-    <div class="stack">
+    <div class="a-b stack">
       <div class="card">
         <p class="cap">My wavelengths from Station 3</p>
         <table class="entry" id="hEntry"></table>
@@ -212,10 +240,9 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
           <button class="chip" id="btnClearH" type="button">Clear</button>
         </div>
       </div>
-      <div class="card" id="hResult">
-        <p class="cap">Results</p>
-        <p class="small" style="margin:0">Type at least one wavelength and press Check my data.</p>
-      </div>
+    </div>
+    <div class="a-c stack">
+      <div class="card" id="hResult"></div>
     </div>
   </div>
 </section>
@@ -228,31 +255,25 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
     <p>These are the star spectra from your lab. The dark lines are where the cooler gas absorbed light. Turn on an element's bright lines to see if they line up. Answer on your worksheet first, then check here.</p>
   </div>
   <div class="layout">
-    <div class="card">
-      <div class="chips" style="margin-bottom:10px">
-        <span class="lbl">Line up with:</span>
-        <button class="chip" type="button" data-ov="h">Hydrogen</button>
-        <button class="chip" type="button" data-ov="he">Helium</button>
-        <button class="chip" type="button" data-ov="ne">Neon</button>
-        <label class="check" style="margin-left:6px"><input type="checkbox" id="lblDark" checked> Label the dark lines</label>
-      </div>
-      <canvas id="cvStars" aria-label="Absorption spectra of Stars A, B, C and D"></canvas>
-      <div class="controls">
-        <span class="readout" id="ro4">Point at a spectrum to read the wavelength.</span>
+    <div class="a-main stack">
+      <div class="card">
+        <div class="chips" style="margin-bottom:10px">
+          <span class="lbl">Line up with:</span>
+          <button class="chip" type="button" data-ov="h">Hydrogen</button>
+          <button class="chip" type="button" data-ov="he">Helium</button>
+          <button class="chip" type="button" data-ov="ne">Neon</button>
+          <label class="check" style="margin-left:6px"><input type="checkbox" id="lblDark" checked> Label the dark lines</label>
+        </div>
+        <canvas id="cvStars" aria-label="Absorption spectra of Stars A, B, C and D"></canvas>
+        <div class="controls">
+          <span class="readout" id="ro4">Point at a spectrum to read the wavelength.</span>
+        </div>
       </div>
     </div>
-    <div class="stack">
+    <div class="a-b stack">
       <div class="card">
         <p class="cap">Check: Mystery Star Spectra table</p>
         <div id="starQs"></div>
-      </div>
-      <div class="card">
-        <p class="cap">Check: Testing Star D (question 7b)</p>
-        <div id="dQs"></div>
-      </div>
-      <div class="card" id="card7c">
-        <p class="cap">Check question 7c</p>
-        <div id="c7body"></div>
       </div>
       <details>
         <summary>Key words</summary>
@@ -261,6 +282,17 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
           <dt>Same element, same lines</dt><dd>Bright or dark, an element's lines always show up at the same wavelengths, unless something moves them.</dd>
         </dl></div>
       </details>
+    </div>
+    <div class="a-c stack">
+      <div class="card">
+        <p class="cap">Check: Testing Star D (question 7b)</p>
+        <p class="note" style="margin:-2px 0 6px">Hydrogen line vs. Star D line. Is the Star D line longer or shorter?</p>
+        <div id="dQs"></div>
+      </div>
+      <div class="card" id="card7c">
+        <p class="cap">Check question 7c</p>
+        <div id="c7body"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -273,6 +305,7 @@ footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
 'use strict';
 var FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
 var DPR = Math.min(2, window.devicePixelRatio || 1);
+var PR = DPR;            // pixels per CSS px for the drawings (goes up when full screen zooms in)
 function $(id){ return document.getElementById(id); }
 function all(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
@@ -345,22 +378,24 @@ var ORDER = ['inc','flu','h','he','ne'];
 var TYPE_WORD = { c:'Continuous', l:'Bright lines only', b:'Both' };
 
 /* ---------- canvas helpers ---------- */
+// h can be a number or a function of the canvas width, so drawings grow and shrink with the screen
 function prep(cv, h){
-  cv.style.height = h + 'px';
   var w = cv.clientWidth; if (!w) return null;
-  var W = Math.round(w*DPR), H = Math.round(h*DPR);
+  if (typeof h === 'function') h = h(w);
+  cv.style.height = h + 'px';
+  var W = Math.round(w*PR), H = Math.round(h*PR);
   if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
-  var ctx = cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0);
+  var ctx = cv.getContext('2d'); ctx.setTransform(PR,0,0,PR,0,0);
   return { ctx:ctx, w:w, h:h };
 }
 var cache = {}, cacheN = 0;
 function band(key, w, h, paint){
-  var k = key + '|' + Math.round(w) + '|' + Math.round(h);
+  var k = key + '|' + Math.round(w) + '|' + Math.round(h) + '|' + PR.toFixed(2);
   var c = cache[k];
   if (!c){
     if (cacheN > 80){ cache = {}; cacheN = 0; }
     c = document.createElement('canvas');
-    c.width = Math.max(2, Math.round(w*DPR)); c.height = Math.max(2, Math.round(h*DPR));
+    c.width = Math.max(2, Math.round(w*PR)); c.height = Math.max(2, Math.round(h*PR));
     paint(c); cache[k] = c; cacheN++;
   }
   return c;
@@ -378,7 +413,7 @@ function smooth(t){ t = clamp(t,0,1); return t*t*(3 - 2*t); }
 function paintEmission(cv, lines, cont){
   var W = cv.width, H = cv.height, x = cv.getContext('2d');
   var img = x.createImageData(W, H), d = img.data, row = new Float32Array(W*3);
-  var s1 = 0.85*DPR, s2 = 3.6*DPR, reach = 7*s2;
+  var s1 = 0.85*PR, s2 = 3.6*PR, reach = 7*s2;
   var pre = lines.map(function(L){ return { x:(L[0] - 400)/300*(W - 1), I:Math.pow(L[1], 0.55), c:wlRGB(L[0]) }; });
   for (var px = 0; px < W; px++){
     var lam = 400 + px/(W - 1)*300, r = 0, g = 0, b = 0;
@@ -393,7 +428,7 @@ function paintEmission(cv, lines, cont){
     row[px*3] = r; row[px*3+1] = g; row[px*3+2] = b;
   }
   for (var py = 0; py < H; py++){
-    var t = py/(H - 1), tp = smooth(Math.min(t, 1 - t)*H/(5*DPR));
+    var t = py/(H - 1), tp = smooth(Math.min(t, 1 - t)*H/(5*PR));
     for (var q = 0; q < W; q++){
       var k = (py*W + q)*4;
       d[k] = row[q*3]*255*tp; d[k+1] = row[q*3+1]*255*tp; d[k+2] = row[q*3+2]*255*tp; d[k+3] = 255;
@@ -407,7 +442,7 @@ function paintAbsorb(cv, dark, T){
   var W = cv.width, H = cv.height, x = cv.getContext('2d');
   var img = x.createImageData(W, H), d = img.data, row = new Float32Array(W*3);
   var mx = 0; for (var l = 400; l <= 700; l += 5) mx = Math.max(mx, planck(l, T));
-  var s = 1.25*DPR;
+  var s = 1.25*PR;
   var pre = dark.map(function(n){ return (n - 400)/300*(W - 1); });
   for (var px = 0; px < W; px++){
     var lam = 400 + px/(W - 1)*300, cc = wlRGB(lam);
@@ -417,7 +452,7 @@ function paintAbsorb(cv, dark, T){
     row[px*3] = cc[0]*v; row[px*3+1] = cc[1]*v; row[px*3+2] = cc[2]*v;
   }
   for (var py = 0; py < H; py++){
-    var t = py/(H - 1), tp = 0.55 + 0.45*smooth(Math.min(t, 1 - t)*H/(6*DPR));
+    var t = py/(H - 1), tp = 0.55 + 0.45*smooth(Math.min(t, 1 - t)*H/(6*PR));
     for (var q = 0; q < W; q++){
       var k = (py*W + q)*4;
       d[k] = row[q*3]*255*tp; d[k+1] = row[q*3+1]*255*tp; d[k+2] = row[q*3+2]*255*tp; d[k+3] = 255;
@@ -425,7 +460,7 @@ function paintAbsorb(cv, dark, T){
   }
   x.putImageData(img, 0, 0);
 }
-function hairline(c, x, y0, y1, nm, light){
+function hairline(c, x, y0, y1, light){
   c.save();
   c.strokeStyle = light ? 'rgba(255,255,255,0.85)' : 'rgba(27,35,44,0.85)'; c.lineWidth = 1;
   c.setLineDash([3,3]); c.beginPath(); c.moveTo(Math.round(x) + 0.5, y0); c.lineTo(Math.round(x) + 0.5, y1); c.stroke();
@@ -439,8 +474,10 @@ function tag(c, x, y, s, w){
   c.fill();
   text(c, s, tx + tw/2, y + 13, { align:'center', color:'#fff', weight:'700', size:12 });
 }
+// pointer position to wavelength; works when full screen has scaled the page
 function ptrNm(cv, e, x0, x1){
-  var r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+  var r = cv.getBoundingClientRect(); if (!r.width) return null;
+  var x = (e.clientX - r.left)*(cv.clientWidth/r.width);
   var nm = 400 + (x - x0)/(x1 - x0)*300;
   return (nm < 400 || nm > 700) ? null : nm;
 }
@@ -455,6 +492,14 @@ var cur = 'inc', mode = 'one', revealed = {}, anim = { key:null, t0:0 }, compare
 var ptr2 = null, ptr3 = null, ptr4 = null;
 var geo = { view:null, strip:null, h:null, stars:null };
 function touch(){ dirty = true; }
+// something changed size: redraw, and in full screen fit the page to the screen again
+var fitQueued = false;
+function relayout(){
+  touch();
+  if (fitQueued || !fsOn()) return;
+  fitQueued = true;
+  requestAnimationFrame(function(){ fitQueued = false; fsFit(); });
+}
 
 /* ---------- tabs ---------- */
 all('nav.tabs button').forEach(function(b){
@@ -462,9 +507,10 @@ all('nav.tabs button').forEach(function(b){
     active = b.getAttribute('data-tab');
     all('nav.tabs button').forEach(function(t){ t.classList.toggle('active', t === b); });
     all('.part').forEach(function(s){ s.classList.toggle('active', s.id === active); });
-    touch();
+    relayout();
   });
 });
+all('details').forEach(function(d){ d.addEventListener('toggle', relayout); });
 
 /* =========================================================
    PART 2: stations
@@ -490,8 +536,8 @@ $('btnShow').addEventListener('click', function(){ revealed[cur] = true; anim = 
 $('btnReplay').addEventListener('click', function(){ anim = { key:cur, t0:performance.now() }; touch(); });
 $('btnHide').addEventListener('click', function(){ revealed[cur] = false; anim.key = null; refresh2(); });
 
-var cmpChips = $('cmpChips');
-cmpChips.addEventListener('click', function(e){
+var cmpWrap = $('cmpWrap');
+cmpWrap.addEventListener('click', function(e){
   var b = e.target.closest('[data-cmp]'); if (!b) return;
   var k = b.getAttribute('data-cmp'); compare[k] = !compare[k]; refresh2();
 });
@@ -515,7 +561,7 @@ function refresh2(){
   $('oneView').style.display = one ? '' : 'none';
   $('allCap').style.display = one ? 'none' : '';
   $('ro2b').style.display = one ? 'none' : '';
-  $('cardCompare').style.display = one ? '' : 'none';
+  cmpWrap.style.display = one ? '' : 'none';
   setText($('viewCap'), 'Station ' + st.n + ': ' + st.name + ', through the spectroscope');
   $('btnShow').style.display = shown ? 'none' : '';
   $('btnReplay').style.display = shown ? '' : 'none';
@@ -533,23 +579,23 @@ function refresh2(){
     ct.innerHTML = '<h3>If yours looks different</h3><ul>' + st.tips.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>';
   }
   // compare chips: every gas or bulb with lines, except the one you are on
-  cmpChips.innerHTML = '';
+  all('#cmpWrap [data-cmp]').forEach(function(b){ b.remove(); });
   ORDER.forEach(function(k){
     if (k === cur || ST[k].type === 'c') return;
     var b = document.createElement('button');
     b.className = 'chip' + (compare[k] ? ' on' : ''); b.type = 'button'; b.setAttribute('data-cmp', k);
     b.innerHTML = '<span class="num">' + ST[k].n + '</span>' + ST[k].name.replace(' gas tube', ' gas');
-    cmpChips.appendChild(b);
+    cmpWrap.appendChild(b);
   });
   all('#typeQs .qrow').forEach(function(r){ r.classList.toggle('cur', one && r.getAttribute('data-k') === cur); });
-  touch();
+  relayout();
 }
 
 // spectroscope view
 function drawView(){
-  var st = ST[cur], VH = window.innerWidth < 600 ? 148 : 172;
-  var P = prep($('cvView'), VH); if (!P) return;
-  var c = P.ctx, w = P.w, x0 = w < 500 ? 44 : 64, x1 = w - 14, by = 12, bh = VH - 70;
+  var st = ST[cur];
+  var P = prep($('cvView'), function(w){ return w < 500 ? 140 : Math.round(clamp(150 + (w - 600)*0.06, 150, 196)); }); if (!P) return;
+  var c = P.ctx, w = P.w, VH = P.h, x0 = w < 500 ? 44 : 64, x1 = w - 14, by = 12, bh = VH - 70;
   geo.view = { x0:x0, x1:x1 };
   c.fillStyle = '#05070a'; c.fillRect(0, 0, w, VH);
   var e = anim.key === cur ? (NOW - anim.t0)/1000 : 99, shown = !!revealed[cur];
@@ -590,7 +636,7 @@ function drawView(){
 
   if (ptr2 != null){
     var hx = x0 + (ptr2 - 400)/300*(x1 - x0);
-    hairline(c, hx, by, by + bh, ptr2, true);
+    hairline(c, hx, by, by + bh, true);
     tag(c, hx, 2, Math.round(ptr2) + ' nm', w);
   }
 }
@@ -636,15 +682,15 @@ function stripFrame(c, x0, x1, y, hiNm){
     var lx = x0 + (nm - 400)/300*(x1 - x0);
     text(c, String(nm), lx + 1, y + BOXH + 12, { color:'#1b232c', size:11 });
   }
-  text(c, '700', x1, y + BOXH + 12, { align:'right', color:'#98a3ae', size:11 });
+  if (x1 - x0 > 360) text(c, '700', x1, y + BOXH + 12, { align:'right', color:'#98a3ae', size:11 });
 }
 function drawStrips(){
   var list, one = mode === 'one';
   if (one){ list = [{ k:cur, main:true }]; ORDER.forEach(function(k){ if (compare[k] && k !== cur && ST[k].type !== 'c') list.push({ k:k }); }); }
   else list = ORDER.map(function(k){ return { k:k, main:true }; });
-  var RH = 22 + BOXH + 22, H = list.length*RH + 4;
-  var P = prep($('cvStrip'), H); if (!P) return;
-  var c = P.ctx, w = P.w, x0 = 8, x1 = w - 10;
+  var RH = 0;
+  var P = prep($('cvStrip'), function(w){ BOXH = w < 500 ? 22 : 26; RH = 22 + BOXH + 22; return list.length*RH + 4; }); if (!P) return;
+  var c = P.ctx, w = P.w, H = P.h, x0 = 8, x1 = w - 10;
   geo.strip = { x0:x0, x1:x1 };
   c.clearRect(0, 0, w, H);
   list.forEach(function(it, i){
@@ -663,7 +709,7 @@ function drawStrips(){
   });
   if (ptr2 != null){
     var hx = x0 + (ptr2 - 400)/300*(x1 - x0);
-    hairline(c, hx, 12, H - 18, ptr2, false);
+    hairline(c, hx, 12, H - 18, false);
   }
 }
 function viewPtr(e){ if (!geo.view) return; ptr2 = ptrNm($('cvView'), e, geo.view.x0, geo.view.x1); upd2(); }
@@ -694,12 +740,13 @@ var typeAns = {};
     var b = e.target.closest('button[data-t]'); if (!b) return;
     var row = b.closest('.qrow'), k = row.getAttribute('data-k'), t = b.getAttribute('data-t'), st = ST[k], ok = t === st.type;
     typeAns[k] = ok;
-    all('#typeQs .qrow[data-k="' + k + '"] button').forEach(function(x){ x.classList.remove('ok','no'); });
+    row.querySelectorAll('button').forEach(function(x){ x.classList.remove('ok','no'); });
     b.classList.add(ok ? 'ok' : 'no');
     var fb = row.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
     fb.textContent = ok ? typeRight(st) : typeWrong(st, t);
     var n = 0, done = 0; ORDER.forEach(function(q){ if (q in typeAns){ done++; if (typeAns[q]) n++; } });
     setText($('typeScore'), done === 5 ? n + ' out of 5 right.' + (n < 5 ? ' Fix the orange ones.' : '') : '');
+    relayout();
   });
 })();
 function typeRight(st){
@@ -724,6 +771,8 @@ var HR = [
   { name:'Violet', nm:410.2, lo:400, hi:430 }
 ];
 var hVals = [null, null, null, null], hChecked = false;
+var H_EMPTY = '<p class="cap">Results</p><p class="small" style="margin:0">Type at least one wavelength and press Check my data.</p>';
+$('hResult').innerHTML = H_EMPTY;
 (function(){
   var h = '';
   HR.forEach(function(r, i){
@@ -743,19 +792,19 @@ function readH(){
 }
 all('#hEntry input').forEach(function(inp){
   inp.addEventListener('input', function(){ readH(); if (hChecked) renderH(); touch(); });
-  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ hChecked = true; readH(); renderH(); touch(); } });
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ hChecked = true; readH(); renderH(); } });
 });
-$('btnCheckH').addEventListener('click', function(){ hChecked = true; readH(); renderH(); touch(); });
+$('btnCheckH').addEventListener('click', function(){ hChecked = true; readH(); renderH(); });
 $('btnClearH').addEventListener('click', function(){
   all('#hEntry input').forEach(function(inp){ inp.value = ''; });
   hVals = [null, null, null, null]; hChecked = false;
-  $('hResult').innerHTML = '<p class="cap">Results</p><p class="small" style="margin:0">Type at least one wavelength and press Check my data.</p>';
-  touch();
+  $('hResult').innerHTML = H_EMPTY;
+  relayout();
 });
 $('showRanges').addEventListener('change', touch);
 function renderH(){
   var any = hVals.some(function(v){ return v; });
-  if (!any){ $('hResult').innerHTML = '<p class="cap">Results</p><p class="small" style="margin:0">Type at least one wavelength and press Check my data.</p>'; return; }
+  if (!any){ $('hResult').innerHTML = H_EMPTY; relayout(); return; }
   var h = '<p class="cap">Results</p><table class="res"><tr><th>Line</th><th>ESSRT range</th><th>Mine</th><th>Inside?</th></tr>';
   var notes = [];
   HR.forEach(function(r, i){
@@ -771,17 +820,17 @@ function renderH(){
   h += '</table><p class="small" style="margin:10px 0 4px">How close you got:</p><ul class="small" style="margin:0;padding-left:18px">' + notes.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul>';
   h += '<p class="note">Use these to answer 4a and 4b. Look at the drawing too: compare the pattern of your four marks to the pattern of hydrogen’s four lines.</p>';
   $('hResult').innerHTML = h;
+  relayout();
 }
 function drawH(){
-  var narrow = window.innerWidth < 600, HH = 190;
-  var P = prep($('cvH'), HH); if (!P) return;
-  var c = P.ctx, w = P.w, x0 = 12, x1 = w - 14;
+  var P = prep($('cvH'), 190); if (!P) return;
+  var c = P.ctx, w = P.w, HH = P.h, narrow = w < 560, x0 = 12, x1 = w - 14;
   var X = function(nm){ return x0 + (nm - 400)/300*(x1 - x0); };
   geo.h = { x0:x0, x1:x1 };
   c.clearRect(0, 0, w, HH);
   var by = 34, bh = 46, sy = by + bh, dy = 116;
 
-  // ESSRT ranges as brackets above the spectrum (on phones the labels take turns on two rows)
+  // ESSRT ranges as brackets above the spectrum (on small drawings the labels take turns on two rows)
   if ($('showRanges').checked){
     HR.slice().sort(function(a, b){ return a.lo - b.lo; }).forEach(function(r, i){
       var a = X(r.lo), b = X(r.hi), col = wlRGB(r.nm), ly = narrow ? (i % 2 ? 19 : 9) : 15;
@@ -820,11 +869,11 @@ function drawH(){
     c.beginPath(); c.moveTo(rx, by + bh); c.lineTo(vx, dy + 20); c.stroke(); c.restore();
     c.fillStyle = rgba(col); c.strokeStyle = '#1b232c'; c.lineWidth = 1.2;
     c.beginPath(); c.moveTo(vx, dy + 20); c.lineTo(vx - 7, dy + 34); c.lineTo(vx + 7, dy + 34); c.closePath(); c.fill(); c.stroke();
-    text(c, String(Math.round(v.v)), vx, dy + 50 + (i === 3 ? 0 : 0), { align:'center', size:11.5, weight:'700' });
+    text(c, String(Math.round(v.v)), vx, dy + 50, { align:'center', size:11.5, weight:'700' });
   });
   if (ptr3 != null){
     var hx = X(ptr3);
-    hairline(c, hx, by, dy + 62, ptr3, false);
+    hairline(c, hx, by, dy + 62, false);
     tag(c, hx, by + 2, Math.round(ptr3) + ' nm', w);
   }
 }
@@ -847,7 +896,7 @@ all('[data-ov]').forEach(function(b){
   b.addEventListener('click', function(){
     var k = b.getAttribute('data-ov'); OV[k] = !OV[k]; b.classList.toggle('on', OV[k]);
     if (k === 'h' && !OV.h && stretch !== 1){ stretch = 1; stretchAnim = null; render7c(); }
-    touch();
+    relayout();
   });
 });
 $('lblDark').addEventListener('change', touch);
@@ -864,17 +913,16 @@ function drawStars(){
 
   keys.forEach(function(k){
     var st = ST[k], s = k === 'h' ? stretch : 1;
-    var lbl = st.name.replace(' gas tube', '') + ' bright lines (from your Day 1 strips)';
+    var lbl = st.name.replace(' gas tube', '') + ' bright lines' + (w < 440 ? '' : ' (from your Day 1 strips)');
     if (k === 'h' && s > 1.0005) lbl = 'Hydrogen bright lines, stretched by ' + ((s - 1)*100).toFixed(1) + '%';
     text(c, lbl, x0, y + 12, { weight:'700', size:12.5, color:'#1b232c', halo:'#fff' });
     var by = y + 17, bh = 20;
-    var lines = st.lines.map(function(L){ return [L[0]*s, L[1]]; });
-    var img = s === 1 ? band('ov-' + k, x1 - x0, bh, function(cv){ paintEmission(cv, st.lines, null); }) : null;
     c.fillStyle = '#05070a'; c.fillRect(x0, by, x1 - x0, bh);
-    if (img) c.drawImage(img, x0, by, x1 - x0, bh);
+    if (s === 1) c.drawImage(band('ov-' + k, x1 - x0, bh, function(cv){ paintEmission(cv, st.lines, null); }), x0, by, x1 - x0, bh);
     else {
-      var tmp = document.createElement('canvas'); tmp.width = Math.round((x1 - x0)*DPR); tmp.height = Math.round(bh*DPR);
-      paintEmission(tmp, lines.filter(function(L){ return L[0] <= 705; }), null); c.drawImage(tmp, x0, by, x1 - x0, bh);
+      var tmp = document.createElement('canvas'); tmp.width = Math.round((x1 - x0)*PR); tmp.height = Math.round(bh*PR);
+      paintEmission(tmp, st.lines.map(function(L){ return [L[0]*s, L[1]]; }).filter(function(L){ return L[0] <= 705; }), null);
+      c.drawImage(tmp, x0, by, x1 - x0, bh);
     }
     ovBands.push({ k:k, y:by + bh, nms: ovLines(k).map(function(n){ return n*s; }) });
     y += OR;
@@ -922,7 +970,7 @@ function drawStars(){
   }
   if (ptr4 != null){
     var hx = X(ptr4);
-    hairline(c, hx, 4, sy, ptr4, false);
+    hairline(c, hx, 4, sy, false);
     tag(c, hx, 0, Math.round(ptr4) + ' nm', w);
   }
 }
@@ -952,7 +1000,8 @@ var EL = { h:'Hydrogen', he:'Helium', o:'Other' };
       B:'Right. 447, 502, 588 and 668 nm all match helium. The bright yellow line at 588 is the giveaway.',
       C:'Right. Neither hydrogen nor helium has lines at 517 or 527 nm, so it is something else.'
     };
-    fb.textContent = ok ? right[id] : 'Not quite. Turn on the Hydrogen and Helium lines above and see which one lines up with every dark line in Star ' + id + '.';
+    fb.textContent = ok ? right[id] : 'Not quite. Turn on the Hydrogen and Helium lines and see which one lines up with every dark line in Star ' + id + '.';
+    relayout();
   });
 })();
 
@@ -961,7 +1010,7 @@ var DPAIRS = [[410,422],[434,447],[486,501],[656,676]], dOk = {};
 (function(){
   var h = '';
   DPAIRS.forEach(function(p, i){
-    h += '<div class="qrow" data-i="' + i + '"><div class="q">Hydrogen ' + p[0] + ' nm, Star D ' + p[1] + ' nm</div><div class="seg">' +
+    h += '<div class="qrow" data-i="' + i + '"><div class="q">' + p[0] + ' vs. ' + p[1] + ' nm</div><div class="seg">' +
       '<button type="button" data-a="L">Longer</button><button type="button" data-a="S">Shorter</button></div><p class="fb"></p></div>';
   });
   $('dQs').innerHTML = h;
@@ -981,7 +1030,8 @@ function render7c(){
   var box = $('c7body');
   if (!dDone()){
     $('card7c').classList.add('locked');
-    box.innerHTML = '<p class="small" style="margin:0">Finish the Testing Star D check above first.</p>';
+    box.innerHTML = '<p class="small" style="margin:0">Finish the Testing Star D check first.</p>';
+    relayout();
     return;
   }
   $('card7c').classList.remove('locked');
@@ -989,21 +1039,56 @@ function render7c(){
   var h = '<p style="margin:0 0 8px;font-size:14px">All four Star D lines are longer. Write your answer to 7c first. Then press the button to see what happens if you stretch hydrogen’s pattern.</p>' +
     '<div class="controls" style="margin-top:0"><button class="btn" id="btnStretch" type="button">' + (done ? 'Play it again' : 'Stretch hydrogen’s lines') + '</button>' +
     (stretch !== 1 ? '<button class="chip" id="btnUnstretch" type="button">Reset</button>' : '') + '</div>';
-  if (done) h += '<p class="fb ok">Every dark line in Star D is one of hydrogen’s lines, moved to a longer wavelength. Each one moved by about 3% of its wavelength, so the whole pattern stretched toward the red end. Star D is mostly hydrogen, and its light got stretched. Day 2 is about why.</p>';
+  if (done) h += '<p class="fb ok" style="margin-top:8px">Every dark line in Star D is one of hydrogen’s lines, moved to a longer wavelength. Each one moved by about 3% of its wavelength, so the whole pattern stretched toward the red end. Star D is mostly hydrogen, and its light got stretched. Day 2 is about why.</p>';
   box.innerHTML = h;
   $('btnStretch').addEventListener('click', function(){
     OV.h = true; all('[data-ov="h"]').forEach(function(b){ b.classList.add('on'); });
-    stretch = 1; stretchAnim = { t0:performance.now() }; render7c(); touch();
+    stretch = 1; stretchAnim = { t0:performance.now() }; render7c();
   });
   var u = $('btnUnstretch');
-  if (u) u.addEventListener('click', function(){ stretch = 1; stretchAnim = null; render7c(); touch(); });
+  if (u) u.addEventListener('click', function(){ stretch = 1; stretchAnim = null; render7c(); });
+  relayout();
 }
 render7c();
 
-/* ---------- full screen ---------- */
-var fsFake = false;
+/* ---------- drawing ---------- */
+function renderActive(){
+  if (active === 'p2'){ if (mode === 'one') drawView(); drawStrips(); }
+  else if (active === 'p3') drawH();
+  else if (active === 'p4') drawStars();
+}
+
+/* ---------- full screen ----------
+   The page fills the screen. On laptops, Chromebooks and projectors (900 px wide or more) the panels spread into
+   three columns and the whole Part scales so every button fits on screen without scrolling. Big screens scale up
+   so it reads from the back of the room. Phones keep one column and scroll. */
+var fsFake = false, fsZoom = 1;
 function fsNative(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
 function fsOn(){ return !!(fsNative() || fsFake); }
+function fsFit(){
+  var on = fsOn(), wide = on && window.innerWidth >= 900;
+  document.body.classList.toggle('fs-wide', wide);
+  all('.part').forEach(function(s){ s.style.zoom = ''; });
+  var sec = document.querySelector('.part.active');
+  var newPR = DPR;
+  if (on && sec){
+    var avail = window.innerHeight - sec.getBoundingClientRect().top - 6;
+    var zMax = wide ? Math.min(1.35, window.innerWidth/1180) : 1, zMin = wide ? 0.5 : 0.8;
+    var z = zMax, vis = 0;
+    for (var i = 0; i < 6; i++){
+      sec.style.zoom = z; renderActive();
+      vis = sec.getBoundingClientRect().height;
+      var nz = clamp(z*avail/vis, zMin, zMax);
+      if (Math.abs(nz - z) < 0.004 && vis <= avail) break;
+      if (vis <= avail && nz > z && i > 2) break;   // fits; stop growing
+      z = nz;
+    }
+    if (vis > avail && z > zMin){ z = Math.max(zMin, z*avail/vis*0.995); sec.style.zoom = z; }
+    fsZoom = z; newPR = clamp(DPR*z, 1, 3);
+  } else fsZoom = 1;
+  if (Math.abs(newPR - PR) > 0.01){ PR = newPR; cache = {}; cacheN = 0; }
+  touch();
+}
 function fsUI(){
   var on = fsOn();
   document.body.classList.toggle('fs-on', on);
@@ -1011,7 +1096,8 @@ function fsUI(){
     b.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen';
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  window.scrollTo(0, 0); touch();
+  window.scrollTo(0, 0);
+  requestAnimationFrame(fsFit);
 }
 function fsEnter(){
   var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
@@ -1027,7 +1113,7 @@ all('[data-fs]').forEach(function(b){ b.addEventListener('click', function(){ if
 document.addEventListener('fullscreenchange', fsUI);
 document.addEventListener('webkitfullscreenchange', fsUI);
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fsFake) fsExit(); });
-window.addEventListener('resize', touch);
+window.addEventListener('resize', relayout);
 
 /* ---------- main loop ---------- */
 function frame(now){
@@ -1040,12 +1126,7 @@ function frame(now){
     animating = true;
     if (t >= 1){ stretch = 1.03; stretchAnim = null; render7c(); }
   }
-  if (dirty || animating){
-    dirty = false;
-    if (active === 'p2'){ if (mode === 'one') drawView(); drawStrips(); }
-    else if (active === 'p3') drawH();
-    else if (active === 'p4') drawStars();
-  }
+  if (dirty || animating){ dirty = false; renderActive(); }
   requestAnimationFrame(frame);
 }
 refresh2();
