@@ -14,6 +14,7 @@ Mr. Carr's science animations for Earth & Space Science and Environmental Scienc
 | Moon Phases, Eclipses, and Tides (Unit 3, LG3 The Earth-Moon System, with quiz mode and full screen) | Earth & Space Science | `moon-phases-eclipses-tides/` |
 | Phase or Fake? Fact-Check the Feed (Unit 3, LG3, six Moon posts to judge as real or fake, then animations that show why, with full screen) | Earth & Space Science | `phase-or-fake/` |
 | How the Solar System Formed (nebular theory: nebula, collapse, disk, the Sun ignites, frost line, accretion, planets, solar wind, evidence; same player as the "From Dust to Planets" Play-Doh animation, with Slow, Pause after each step, and full screen) | Earth & Space Science | `solar-system-formation/` |
+| Lab 14/15 Day 1: What Are Stars Made Of? (Spectroscopy and the Big Bang; students check their spectroscope strips for all five stations, their hydrogen data against the ESSRT, and the Mystery Star and Star D tables, with full screen) | Earth & Space Science | `spectroscopy-day-1/` |
 | Oil Spill Clean Up Simulation | Environmental Science | `oil-spill-cleanup/` |
 | How Fracking Works | Environmental Science | `how-fracking-works/` |
 

@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 14/15 Day 1: What Are Stars Made Of?</title>
+<style>
+:root{
+  --bg:#eef1f4;--panel:#fff;--ink:#1b232c;--muted:#5b6774;--line:#d3dae1;
+  --navy:#1e2b3a;--navy2:#2a3a4d;--amber:#d9822b;--amber-soft:#fff5ea;--blue:#2f6db5;
+  --ok:#25673a;--ok-soft:#e3f1e6;--no:#9a4f0c;--no-soft:#fdebd8;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--navy);color:#fff;padding:16px 20px 12px}
+.course{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9fb0c1;font-weight:600}
+h1{margin:4px 0 8px;font-size:23px;line-height:1.2}
+.target{margin:0;font-size:14.5px;color:#d5dee7;max-width:900px}
+.target b{color:#fff}
+nav.tabs{background:var(--navy)}
+nav.tabs .wrap{display:flex;gap:4px;padding:0 20px;overflow-x:auto}
+nav.tabs button{flex:none;background:transparent;border:0;color:#c0ccd8;padding:10px 14px;font:inherit;font-size:14px;font-weight:600;border-radius:7px 7px 0 0;cursor:pointer}
+nav.tabs button:hover{color:#fff}
+nav.tabs button.active{background:var(--bg);color:var(--ink)}
+nav.tabs .n{font-size:11px;font-weight:700;opacity:.7;margin-right:6px}
+main{padding:18px 20px 10px}
+.part{display:none}
+.part.active{display:block}
+.part-head{margin-bottom:12px;display:flow-root}
+.part-head h2{margin:0 0 4px;font-size:20px}
+.part-head p{margin:0;color:var(--muted);max-width:880px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:940px){.layout{grid-template-columns:1fr}}
+.stack > * + *{margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.cap{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+canvas{display:block;width:100%;border-radius:6px;touch-action:pan-y}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:7px 16px;border-radius:7px;border:1px solid var(--navy2);background:var(--navy2);color:#fff;cursor:pointer}
+.btn:hover{background:var(--navy)}
+.btn[disabled]{opacity:.45;cursor:default}
+.chip{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#f7f9fb;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:#9aa8b6}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .num{font-weight:700;opacity:.6;margin-right:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips .lbl{font-size:13px;font-weight:600;color:var(--muted);margin-right:2px}
+.check{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;cursor:pointer}
+.check input{accent-color:var(--amber);width:16px;height:16px;margin:0}
+.readout{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.readout b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.lab{background:var(--amber-soft);border:1px solid #f1d4b3;border-left:4px solid var(--amber);border-radius:8px;padding:12px 14px}
+.lab h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#8a4a0f}
+.lab ul{margin:0;padding-left:18px}
+.lab li{margin:4px 0;font-size:14px}
+.lab p{margin:0;font-size:14px}
+h3.ch{margin:0 0 4px;font-size:16px}
+table.lines{width:100%;border-collapse:collapse;font-size:14px}
+table.lines th,table.lines td{padding:6px 4px;border-bottom:1px solid #edf0f3;text-align:left}
+table.lines th{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+table.lines td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:nowrap}
+.seg button{font:inherit;font-size:13px;padding:6px 10px;border:0;background:#f7f9fb;cursor:pointer;color:var(--ink);white-space:nowrap}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button:hover{background:#eef2f6}
+.seg button.ok{background:var(--ok);color:#fff}
+.seg button.no{background:#b85d12;color:#fff}
+.qrow{padding:9px 0;border-top:1px solid #edf0f3}
+.qrow:first-of-type{border-top:0;padding-top:2px}
+.qrow .q{font-size:14px;font-weight:600;margin-bottom:5px}
+.qrow .q span{font-weight:400;color:var(--muted)}
+.qrow.cur .q{color:var(--blue)}
+@media (min-width:600px){
+  .wide-q .qrow{display:grid;grid-template-columns:190px auto;align-items:center;column-gap:12px;justify-content:start}
+  .wide-q .qrow .q{margin:0}
+  .wide-q .qrow .fb{grid-column:1 / -1}
+}
+.fb{font-size:13.5px;margin:6px 0 0;padding:6px 9px;border-radius:6px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.no{background:var(--no-soft);color:var(--no)}
+.score{font-size:13px;color:var(--muted);margin:8px 0 0}
+table.entry{width:100%;border-collapse:collapse;font-size:14px}
+table.entry td{padding:5px 0;vertical-align:middle}
+table.entry td:last-child{text-align:right}
+table.entry input{width:96px;font:inherit;font-size:15px;padding:6px 8px;border:1px solid #b9c3cd;border-radius:6px;text-align:right;font-variant-numeric:tabular-nums}
+table.entry input:focus{outline:2px solid var(--blue);outline-offset:1px}
+table.res{width:100%;border-collapse:collapse;font-size:13.5px}
+table.res th,table.res td{padding:6px 3px;border-bottom:1px solid #edf0f3;text-align:left;vertical-align:top}
+table.res th{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 6px;border-radius:4px}
+.tag.y{background:var(--ok-soft);color:var(--ok)}
+.tag.n{background:var(--no-soft);color:var(--no)}
+.small{font-size:12.5px;color:var(--muted)}
+.locked{opacity:.5}
+details{border:1px solid var(--line);border-radius:8px;background:#fff}
+details summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:14px}
+details .body{padding:0 12px 10px;font-size:14px}
+dl.vocab{margin:0}
+dl.vocab dt{font-weight:700;margin-top:6px}
+dl.vocab dd{margin:0}
+.fsbtn{float:right;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px 14px;font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.fsbtn:hover{border-color:#9aa8b6}
+.fsbtn svg{width:16px;height:16px;flex:none}
+body.fs-on header,body.fs-on footer{display:none}
+body.fs-on main{padding-top:12px}
+body.fs-on .wrap{max-width:none}
+@media (max-height:560px){body.fs-on .part-head p{display:none}}
+@media (max-width:600px){header{padding:12px 14px 10px}nav.tabs .wrap{padding:0 10px}main{padding:14px 12px 8px}.card{padding:10px}.fsbtn{padding:5px 10px}.readout{margin-left:0;width:100%}}
+footer{color:var(--muted);font-size:12px;padding:6px 20px 24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="course">Earth and Space Science &middot; Lab 14/15 Spectroscopy and the Big Bang</div>
+    <h1>Day 1: What Are Stars Made Of?</h1>
+    <p class="target"><b>Learning target:</b> We are learning to read the light from different sources with a spectroscope so that we can explain how scientists know what stars are made of without ever going there.</p>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap">
+  <button class="active" data-tab="p2"><span class="n">PART 2</span>Check Your Stations</button>
+  <button data-tab="p3"><span class="n">PART 3</span>Check Your Hydrogen Data</button>
+  <button data-tab="p4"><span class="n">PARTS 4 AND 5</span>Mystery Stars and Star D</button>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- ================= PART 2 ================= -->
+<section class="part active" id="p2">
+  <div class="part-head">
+    <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+    <h2>Part 2: Did you see what you should have?</h2>
+    <p>Color your strip at the station first. Then pick that station here and press <b>Show the spectrum</b>. Put your worksheet next to the screen and compare. Point at any spectrum to read its wavelength.</p>
+  </div>
+  <div class="layout">
+    <div class="stack">
+    <div class="card">
+      <div class="chips" id="stChips" style="margin-bottom:12px"></div>
+      <div id="oneView">
+        <p class="cap" id="viewCap">Through the spectroscope</p>
+        <canvas id="cvView" aria-label="The spectrum as it looks through a spectroscope"></canvas>
+        <div class="controls">
+          <button class="btn" id="btnShow" type="button">Show the spectrum</button>
+          <button class="chip" id="btnReplay" type="button">Replay</button>
+          <button class="chip" id="btnHide" type="button">Hide it again</button>
+          <span class="readout" id="ro2">Point at a spectrum to read the wavelength.</span>
+        </div>
+        <p class="cap" style="margin-top:16px" id="stripCap">What your strip should look like</p>
+      </div>
+      <p class="cap" id="allCap" style="display:none">All five strips, the way they look on page 3 of your lab</p>
+      <canvas id="cvStrip" aria-label="Worksheet strip from 400 to 700 nanometers"></canvas>
+      <p class="note">Wavelength (nm). Each box is 10 nm. The right edge of the strip is 700 nm.</p>
+      <p class="readout" id="ro2b" style="display:none;margin-top:6px">Point at a strip to read the wavelength.</p>
+    </div>
+    <div class="card">
+      <p class="cap">Check your Spectroscope Data table</p>
+      <p class="note" style="margin:-2px 0 8px">Pick what you wrote in the Type of spectrum column for each station.</p>
+      <div id="typeQs" class="wide-q"></div>
+      <p class="score" id="typeScore"></p>
+    </div>
+    </div>
+    <div class="stack">
+      <div class="card" id="cardLines"></div>
+      <div class="lab" id="cardTips"></div>
+      <div class="card" id="cardCompare">
+        <p class="cap">Compare with another station</p>
+        <div class="chips" id="cmpChips"></div>
+        <p class="note">Adds that station's strip under yours. Useful for question 3.</p>
+      </div>
+      <details>
+        <summary>Key words</summary>
+        <div class="body"><dl class="vocab">
+          <dt>Continuous spectrum</dt><dd>Every color with no gaps. Made by a hot, dense object, like a glowing wire.</dd>
+          <dt>Emission spectrum (bright-line spectrum)</dt><dd>Only a few bright lines of color with dark gaps between them. Made by a hot, thin gas. Each element makes its own pattern.</dd>
+          <dt>Wavelength</dt><dd>Measured in nanometers (nm). Red is long (about 700 nm). Violet is short (about 400 nm).</dd>
+          <dt>Reading the scale</dt><dd>Many spectroscope scales are in hundreds of nm, so 6.5 on the scale means 650 nm.</dd>
+        </dl></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="part" id="p3">
+  <div class="part-head">
+    <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+    <h2>Part 3: Check your hydrogen data</h2>
+    <p>Type the wavelengths you measured at Station 3, then press <b>Check my data</b>. If your spectroscope scale reads in hundreds, you can type 6.5 and it will count as 650 nm. Your marks show up under the real hydrogen spectrum.</p>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <p class="cap">Hydrogen on an ESSRT-style scale, with your data under it</p>
+      <canvas id="cvH" aria-label="Hydrogen spectrum with your measurements marked underneath"></canvas>
+      <div class="controls">
+        <label class="check"><input type="checkbox" id="showRanges" checked> Show the ESSRT ranges</label>
+        <span class="readout" id="ro3">Point at the spectrum to read the wavelength.</span>
+      </div>
+      <p class="note">The ESSRT page 3 scale is labeled every 30 nm (400, 430, 460 and so on). A line that sits between two labels is in that range.</p>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <p class="cap">My wavelengths from Station 3</p>
+        <table class="entry" id="hEntry"></table>
+        <div class="controls">
+          <button class="btn" id="btnCheckH" type="button">Check my data</button>
+          <button class="chip" id="btnClearH" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="card" id="hResult">
+        <p class="cap">Results</p>
+        <p class="small" style="margin:0">Type at least one wavelength and press Check my data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARTS 4 AND 5 ================= -->
+<section class="part" id="p4">
+  <div class="part-head">
+    <button class="fsbtn" type="button" data-fs aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
+    <h2>Parts 4 and 5: Mystery stars and Star D</h2>
+    <p>These are the star spectra from your lab. The dark lines are where the cooler gas absorbed light. Turn on an element's bright lines to see if they line up. Answer on your worksheet first, then check here.</p>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <div class="chips" style="margin-bottom:10px">
+        <span class="lbl">Line up with:</span>
+        <button class="chip" type="button" data-ov="h">Hydrogen</button>
+        <button class="chip" type="button" data-ov="he">Helium</button>
+        <button class="chip" type="button" data-ov="ne">Neon</button>
+        <label class="check" style="margin-left:6px"><input type="checkbox" id="lblDark" checked> Label the dark lines</label>
+      </div>
+      <canvas id="cvStars" aria-label="Absorption spectra of Stars A, B, C and D"></canvas>
+      <div class="controls">
+        <span class="readout" id="ro4">Point at a spectrum to read the wavelength.</span>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <p class="cap">Check: Mystery Star Spectra table</p>
+        <div id="starQs"></div>
+      </div>
+      <div class="card">
+        <p class="cap">Check: Testing Star D (question 7b)</p>
+        <div id="dQs"></div>
+      </div>
+      <div class="card" id="card7c">
+        <p class="cap">Check question 7c</p>
+        <div id="c7body"></div>
+      </div>
+      <details>
+        <summary>Key words</summary>
+        <div class="body"><dl class="vocab">
+          <dt>Absorption spectrum</dt><dd>A rainbow with dark lines missing. Made when light passes through a cooler gas, which absorbs the same wavelengths it would give off.</dd>
+          <dt>Same element, same lines</dt><dd>Bright or dark, an element's lines always show up at the same wavelengths, unless something moves them.</dd>
+        </dl></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+</div></main>
+<footer><div class="wrap">Line wavelengths are standard lab values (NIST Atomic Spectra Database), rounded to the nearest nm. Spectra are drawn the way atomic-spectra.net draws them. The fluorescent bulb shows a typical modern bulb, so the bulb at your station may look a little different. Mystery star data comes from the Lab 14/15 worksheet.</div></footer>
+
+<script>
+(function(){
+'use strict';
+var FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+var DPR = Math.min(2, window.devicePixelRatio || 1);
+function $(id){ return document.getElementById(id); }
+function all(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function ease(t){ t = clamp(t,0,1); return 1 - Math.pow(1-t, 3); }
+function setText(el, v){ if (el.textContent !== v) el.textContent = v; }
+
+/* ---------- wavelength to color ---------- */
+function wlRGB(w){
+  var r = 0, g = 0, b = 0;
+  if (w < 380) w = 380; if (w > 780) w = 780;
+  if (w < 440){ r = (440 - w)/60; b = 1; }
+  else if (w < 490){ g = (w - 440)/50; b = 1; }
+  else if (w < 510){ g = 1; b = (510 - w)/20; }
+  else if (w < 580){ r = (w - 510)/70; g = 1; }
+  else if (w < 645){ r = 1; g = (645 - w)/65; }
+  else { r = 1; }
+  var f = w < 420 ? 0.3 + 0.7*(w - 380)/40 : (w <= 700 ? 1 : 0.3 + 0.7*(780 - w)/80);
+  return [Math.pow(r*f, 0.8), Math.pow(g*f, 0.8), Math.pow(b*f, 0.8)];
+}
+function rgba(c, a){ return 'rgba('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+','+(a == null ? 1 : a)+')'; }
+function colorName(w){
+  if (w < 425) return 'violet'; if (w < 445) return 'blue-violet'; if (w < 480) return 'blue';
+  if (w < 500) return 'blue-green'; if (w < 565) return 'green'; if (w < 576) return 'yellow-green';
+  if (w < 591) return 'yellow'; if (w < 605) return 'orange'; if (w < 625) return 'orange-red'; return 'red';
+}
+
+/* ---------- the five stations ----------
+   lines: [nm, brightness 0..1] drawn in the spectroscope view
+   list:  [nm, color name, how bright] shown in the side list and drawn on the worksheet strip
+   To use a different gas at Station 5 some year, change the ne entry (name, lines, list, tips). */
+var ST = {
+  inc: { n:1, name:'Incandescent bulb', row:'Incandescent bulb', type:'c', glow:[1,0.86,0.66],
+    cont: function(l){ return 0.5 + 0.55*Math.pow((l - 400)/300, 1.1); },
+    lines: [], list: [],
+    tips: ['You should see every color from violet to red with <b>no gaps</b> and <b>no bright lines</b>. The red and orange end looks brightest.',
+           'Saw thin bright lines on top of the rainbow? Light from the ceiling lights probably got in. Point the slit right at the bulb and get close.',
+           'The violet end is dim, so your rainbow may seem to start a little after 400 nm. That is fine.'] },
+  flu: { n:2, name:'Fluorescent bulb', row:'Fluorescent bulb', type:'b', glow:[0.93,0.95,1],
+    cont: function(l){ return 0.10 + 0.10*Math.exp(-Math.pow((l - 455)/28, 2)) + 0.05*Math.exp(-Math.pow((l - 600)/40, 2)); },
+    lines: [[404.7,0.3],[407.8,0.05],[435.8,0.6],[487.7,0.2],[542.4,0.12],[546.1,1],[577.0,0.3],[579.1,0.3],[587.6,0.08],[611.6,0.85],[625.0,0.1]],
+    list: [[405,'Violet','Faint'],[436,'Blue','Medium'],[488,'Blue-green','Faint'],[546,'Green','Brightest'],[578,'Yellow','Medium'],[612,'Orange-red','Bright']],
+    extra: 'Plus a dim rainbow behind the lines. The yellow line is really two lines (577 and 579 nm) so close together they look like one.',
+    tips: ['You should see a <b>dim rainbow</b> with <b>bright lines</b> on top of it.',
+           'The green line near 546 nm is the brightest. Find it first, then look left and right from there.',
+           'The violet line near 405 nm and the blue-green line near 488 nm are faint. Lots of people miss them.',
+           'The violet, blue, green and yellow lines show up in every fluorescent bulb. The orange-red line depends on the kind of bulb, so yours may be a little different.'] },
+  h: { n:3, name:'Hydrogen gas tube', row:'Hydrogen gas', type:'l', glow:[0.92,0.55,0.86],
+    lines: [[410.2,0.14],[434.0,0.3],[486.1,0.6],[656.3,1]],
+    list: [[410,'Violet','Very faint'],[434,'Blue-violet','Medium'],[486,'Blue-green','Bright'],[656,'Red','Brightest']],
+    extra: 'Black gaps between the lines. No rainbow.',
+    tips: ['Most people see <b>three lines</b> easily: red, blue-green and blue-violet.',
+           'The violet line at 410 nm is very faint. If you missed it, that is normal. It is still there.',
+           'A faint glow of other colors between the lines can happen with gas tubes. Draw only the sharp, bright lines.'] },
+  he: { n:4, name:'Helium gas tube', row:'Helium gas', type:'l', glow:[1,0.76,0.62],
+    lines: [[402.6,0.1],[438.8,0.06],[447.1,0.5],[471.3,0.16],[492.2,0.22],[501.6,0.45],[504.8,0.07],[587.6,1],[667.8,0.45]],
+    list: [[447,'Blue-violet','Medium'],[471,'Blue','Faint'],[492,'Blue-green','Faint'],[502,'Green','Medium'],[588,'Yellow','Brightest'],[668,'Red','Medium']],
+    extra: 'Black gaps between the lines. No rainbow.',
+    tips: ['The <b>yellow line at 588 nm</b> is the brightest. Find it first.',
+           'Then look for red (668), green (502) and blue-violet (447).',
+           'The blue (471) and blue-green (492) lines are faint, so it is okay if you only saw some of them.'] },
+  ne: { n:5, name:'Neon gas tube', row:'Neon gas', type:'l', glow:[1,0.42,0.16],
+    lines: [[533.1,0.06],[534.1,0.06],[540.1,0.18],[585.2,0.9],[588.2,0.5],[594.5,0.45],[597.6,0.3],[603.0,0.45],[607.4,0.5],[609.6,0.3],[614.3,0.65],[616.4,0.35],[621.7,0.4],[626.6,0.45],[630.5,0.4],[633.4,0.55],[638.3,0.65],[640.2,1],[650.7,0.75],[653.3,0.4],[659.9,0.5],[667.8,0.35],[671.7,0.4],[693.0,0.45]],
+    list: [[540,'Green','Faint'],[585,'Yellow','Bright'],[594,'Orange','Medium'],[603,'Orange','Medium'],[607,'Orange','Medium'],[614,'Orange-red','Bright'],[633,'Red','Medium'],[638,'Red','Bright'],[640,'Red','Brightest'],[650,'Red','Bright'],[693,'Deep red','Medium']],
+    extra: 'Plus more lines in between. Almost nothing in the blue and violet.',
+    tips: ['Neon has <b>lots of lines</b> packed into the yellow, orange and red. They may blur into a band. That is normal.',
+           'There is almost nothing in the blue and violet. One faint green line sits near 540 nm.',
+           'If you drew a bunch of orange and red lines between about 585 and 695 nm, you saw neon.'] }
+};
+var ORDER = ['inc','flu','h','he','ne'];
+var TYPE_WORD = { c:'Continuous', l:'Bright lines only', b:'Both' };
+
+/* ---------- canvas helpers ---------- */
+function prep(cv, h){
+  cv.style.height = h + 'px';
+  var w = cv.clientWidth; if (!w) return null;
+  var W = Math.round(w*DPR), H = Math.round(h*DPR);
+  if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  var ctx = cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0);
+  return { ctx:ctx, w:w, h:h };
+}
+var cache = {}, cacheN = 0;
+function band(key, w, h, paint){
+  var k = key + '|' + Math.round(w) + '|' + Math.round(h);
+  var c = cache[k];
+  if (!c){
+    if (cacheN > 80){ cache = {}; cacheN = 0; }
+    c = document.createElement('canvas');
+    c.width = Math.max(2, Math.round(w*DPR)); c.height = Math.max(2, Math.round(h*DPR));
+    paint(c); cache[k] = c; cacheN++;
+  }
+  return c;
+}
+function text(c, s, x, y, o){
+  o = o || {};
+  c.font = (o.weight || '500') + ' ' + (o.size || 12) + 'px ' + FONT;
+  c.textAlign = o.align || 'left'; c.textBaseline = o.base || 'alphabetic';
+  if (o.halo){ c.lineWidth = 4; c.strokeStyle = o.halo; c.lineJoin = 'round'; c.strokeText(s, x, y); }
+  c.fillStyle = o.color || '#1b232c'; c.fillText(s, x, y);
+}
+function smooth(t){ t = clamp(t,0,1); return t*t*(3 - 2*t); }
+
+// bright-line spectrum on black, the way it looks through a spectroscope
+function paintEmission(cv, lines, cont){
+  var W = cv.width, H = cv.height, x = cv.getContext('2d');
+  var img = x.createImageData(W, H), d = img.data, row = new Float32Array(W*3);
+  var s1 = 0.85*DPR, s2 = 3.6*DPR, reach = 7*s2;
+  var pre = lines.map(function(L){ return { x:(L[0] - 400)/300*(W - 1), I:Math.pow(L[1], 0.55), c:wlRGB(L[0]) }; });
+  for (var px = 0; px < W; px++){
+    var lam = 400 + px/(W - 1)*300, r = 0, g = 0, b = 0;
+    if (cont){ var cv0 = cont(lam), cc = wlRGB(lam); r += cc[0]*cv0; g += cc[1]*cv0; b += cc[2]*cv0; }
+    for (var i = 0; i < pre.length; i++){
+      var dx = px - pre[i].x; if (dx > reach || dx < -reach) continue;
+      var v = pre[i].I*(Math.exp(-dx*dx/(2*s1*s1)) + 0.16*Math.exp(-dx*dx/(2*s2*s2)));
+      r += pre[i].c[0]*v; g += pre[i].c[1]*v; b += pre[i].c[2]*v;
+    }
+    var m = Math.max(r, g, b);
+    if (m > 1){ var o = Math.min(1, (m - 1)*0.7)*0.45; r = Math.min(1, r/m + o); g = Math.min(1, g/m + o); b = Math.min(1, b/m + o); }
+    row[px*3] = r; row[px*3+1] = g; row[px*3+2] = b;
+  }
+  for (var py = 0; py < H; py++){
+    var t = py/(H - 1), tp = smooth(Math.min(t, 1 - t)*H/(5*DPR));
+    for (var q = 0; q < W; q++){
+      var k = (py*W + q)*4;
+      d[k] = row[q*3]*255*tp; d[k+1] = row[q*3+1]*255*tp; d[k+2] = row[q*3+2]*255*tp; d[k+3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+}
+// rainbow with dark lines (absorption), tinted by the star's temperature
+function planck(l, T){ return 1/(Math.pow(l, 5)*(Math.exp(1.4388e7/(l*T)) - 1)); }
+function paintAbsorb(cv, dark, T){
+  var W = cv.width, H = cv.height, x = cv.getContext('2d');
+  var img = x.createImageData(W, H), d = img.data, row = new Float32Array(W*3);
+  var mx = 0; for (var l = 400; l <= 700; l += 5) mx = Math.max(mx, planck(l, T));
+  var s = 1.25*DPR;
+  var pre = dark.map(function(n){ return (n - 400)/300*(W - 1); });
+  for (var px = 0; px < W; px++){
+    var lam = 400 + px/(W - 1)*300, cc = wlRGB(lam);
+    var br = 0.3 + 0.7*Math.pow(planck(lam, T)/mx, 0.5), dip = 1;
+    for (var i = 0; i < pre.length; i++){ var dx = px - pre[i]; if (Math.abs(dx) < 8*s) dip *= 1 - 0.93*Math.exp(-dx*dx/(2*s*s)); }
+    var v = br*dip;
+    row[px*3] = cc[0]*v; row[px*3+1] = cc[1]*v; row[px*3+2] = cc[2]*v;
+  }
+  for (var py = 0; py < H; py++){
+    var t = py/(H - 1), tp = 0.55 + 0.45*smooth(Math.min(t, 1 - t)*H/(6*DPR));
+    for (var q = 0; q < W; q++){
+      var k = (py*W + q)*4;
+      d[k] = row[q*3]*255*tp; d[k+1] = row[q*3+1]*255*tp; d[k+2] = row[q*3+2]*255*tp; d[k+3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+}
+function hairline(c, x, y0, y1, nm, light){
+  c.save();
+  c.strokeStyle = light ? 'rgba(255,255,255,0.85)' : 'rgba(27,35,44,0.85)'; c.lineWidth = 1;
+  c.setLineDash([3,3]); c.beginPath(); c.moveTo(Math.round(x) + 0.5, y0); c.lineTo(Math.round(x) + 0.5, y1); c.stroke();
+  c.restore();
+}
+function tag(c, x, y, s, w){
+  c.font = '700 12px ' + FONT;
+  var tw = c.measureText(s).width + 12, tx = clamp(x - tw/2, 2, w - tw - 2);
+  c.fillStyle = 'rgba(27,35,44,0.92)'; c.beginPath();
+  if (c.roundRect) c.roundRect(tx, y, tw, 18, 4); else c.rect(tx, y, tw, 18);
+  c.fill();
+  text(c, s, tx + tw/2, y + 13, { align:'center', color:'#fff', weight:'700', size:12 });
+}
+function ptrNm(cv, e, x0, x1){
+  var r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+  var nm = 400 + (x - x0)/(x1 - x0)*300;
+  return (nm < 400 || nm > 700) ? null : nm;
+}
+function readoutHTML(nm){
+  var n = Math.round(nm);
+  return '<b>' + n + ' nm</b> &middot; ' + (n/100).toFixed(2) + ' on a scale in hundreds &middot; ' + colorName(nm);
+}
+
+/* ---------- state ---------- */
+var active = 'p2', dirty = true, NOW = performance.now();
+var cur = 'inc', mode = 'one', revealed = {}, anim = { key:null, t0:0 }, compare = {};
+var ptr2 = null, ptr3 = null, ptr4 = null;
+var geo = { view:null, strip:null, h:null, stars:null };
+function touch(){ dirty = true; }
+
+/* ---------- tabs ---------- */
+all('nav.tabs button').forEach(function(b){
+  b.addEventListener('click', function(){
+    active = b.getAttribute('data-tab');
+    all('nav.tabs button').forEach(function(t){ t.classList.toggle('active', t === b); });
+    all('.part').forEach(function(s){ s.classList.toggle('active', s.id === active); });
+    touch();
+  });
+});
+
+/* =========================================================
+   PART 2: stations
+   ========================================================= */
+var stChips = $('stChips');
+ORDER.forEach(function(k){
+  var b = document.createElement('button');
+  b.className = 'chip'; b.type = 'button'; b.setAttribute('data-st', k);
+  b.innerHTML = '<span class="num">' + ST[k].n + '</span>' + ST[k].name.replace(' gas tube', ' gas');
+  stChips.appendChild(b);
+});
+var allBtn = document.createElement('button');
+allBtn.className = 'chip'; allBtn.type = 'button'; allBtn.setAttribute('data-st', 'all'); allBtn.textContent = 'All five';
+stChips.appendChild(allBtn);
+stChips.addEventListener('click', function(e){
+  var b = e.target.closest('[data-st]'); if (!b) return;
+  var k = b.getAttribute('data-st');
+  if (k === 'all') mode = 'all'; else { mode = 'one'; cur = k; }
+  ptr2 = null; refresh2();
+});
+
+$('btnShow').addEventListener('click', function(){ revealed[cur] = true; anim = { key:cur, t0:performance.now() }; refresh2(); });
+$('btnReplay').addEventListener('click', function(){ anim = { key:cur, t0:performance.now() }; touch(); });
+$('btnHide').addEventListener('click', function(){ revealed[cur] = false; anim.key = null; refresh2(); });
+
+var cmpChips = $('cmpChips');
+cmpChips.addEventListener('click', function(e){
+  var b = e.target.closest('[data-cmp]'); if (!b) return;
+  var k = b.getAttribute('data-cmp'); compare[k] = !compare[k]; refresh2();
+});
+
+function linesHTML(st){
+  if (st.type === 'c') return '<p style="margin:0">No separate lines. You should see <b>every color</b> from violet to red with <b>no gaps</b>. The red and orange end is brightest.</p>';
+  var h = '<table class="lines"><tr><th>Color</th><th>Wavelength</th><th>Scale</th><th>How bright</th></tr>';
+  st.list.forEach(function(L){
+    h += '<tr><td><i class="sw" style="background:' + rgba(wlRGB(L[0])) + '"></i>' + L[1] + '</td><td class="num"><b>' + L[0] + '</b> nm</td><td class="num">' + (L[0]/100).toFixed(2) + '</td><td>' + L[2] + '</td></tr>';
+  });
+  h += '</table>';
+  if (st.extra) h += '<p class="note">' + st.extra + '</p>';
+  return h;
+}
+function refresh2(){
+  all('#stChips .chip').forEach(function(b){
+    var k = b.getAttribute('data-st');
+    b.classList.toggle('on', mode === 'all' ? k === 'all' : k === cur);
+  });
+  var st = ST[cur], one = mode === 'one', shown = !!revealed[cur];
+  $('oneView').style.display = one ? '' : 'none';
+  $('allCap').style.display = one ? 'none' : '';
+  $('ro2b').style.display = one ? 'none' : '';
+  $('cardCompare').style.display = one ? '' : 'none';
+  setText($('viewCap'), 'Station ' + st.n + ': ' + st.name + ', through the spectroscope');
+  $('btnShow').style.display = shown ? 'none' : '';
+  $('btnReplay').style.display = shown ? '' : 'none';
+  $('btnHide').style.display = shown ? '' : 'none';
+
+  var cl = $('cardLines'), ct = $('cardTips');
+  if (!one){
+    cl.innerHTML = '<p class="cap">Lines to look for</p><p style="margin:0">Pick one station above to see its list of lines.</p>';
+    ct.innerHTML = '<h3>Comparing</h3><p>Each gas makes its own pattern. Look at where the lines sit, not just their colors. Hydrogen and helium both have red lines, but not in the same spot.</p>';
+  } else if (!shown){
+    cl.innerHTML = '<p class="cap">Station ' + st.n + ': ' + st.name + '</p><p style="margin:0">Color your strip first. Then press <b>Show the spectrum</b> to see what you should have seen.</p>';
+    ct.innerHTML = '<h3>Before you check</h3><ul><li>Point the slit right at the light.</li><li>Look for where each color sits on the scale.</li><li>Draw bright lines as thin lines, right at the wavelength where you see them.</li></ul>';
+  } else {
+    cl.innerHTML = '<p class="cap">Station ' + st.n + ': what you should have seen</p><h3 class="ch">' + TYPE_WORD[st.type] + '</h3>' + linesHTML(st);
+    ct.innerHTML = '<h3>If yours looks different</h3><ul>' + st.tips.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>';
+  }
+  // compare chips: every gas or bulb with lines, except the one you are on
+  cmpChips.innerHTML = '';
+  ORDER.forEach(function(k){
+    if (k === cur || ST[k].type === 'c') return;
+    var b = document.createElement('button');
+    b.className = 'chip' + (compare[k] ? ' on' : ''); b.type = 'button'; b.setAttribute('data-cmp', k);
+    b.innerHTML = '<span class="num">' + ST[k].n + '</span>' + ST[k].name.replace(' gas tube', ' gas');
+    cmpChips.appendChild(b);
+  });
+  all('#typeQs .qrow').forEach(function(r){ r.classList.toggle('cur', one && r.getAttribute('data-k') === cur); });
+  touch();
+}
+
+// spectroscope view
+function drawView(){
+  var st = ST[cur], VH = window.innerWidth < 600 ? 148 : 172;
+  var P = prep($('cvView'), VH); if (!P) return;
+  var c = P.ctx, w = P.w, x0 = w < 500 ? 44 : 64, x1 = w - 14, by = 12, bh = VH - 70;
+  geo.view = { x0:x0, x1:x1 };
+  c.fillStyle = '#05070a'; c.fillRect(0, 0, w, VH);
+  var e = anim.key === cur ? (NOW - anim.t0)/1000 : 99, shown = !!revealed[cur];
+
+  // the slit
+  var sx = Math.round(x0*0.45), sa = shown ? clamp(e/0.35, 0, 1) : 0;
+  c.fillStyle = '#11161d'; c.fillRect(sx - 4, by - 2, 8, bh + 4);
+  if (sa > 0){
+    var gl = st.glow, grd = c.createLinearGradient(sx - 9, 0, sx + 9, 0);
+    grd.addColorStop(0, rgba(gl, 0)); grd.addColorStop(0.5, rgba(gl, 0.95*sa)); grd.addColorStop(1, rgba(gl, 0));
+    c.fillStyle = grd; c.fillRect(sx - 9, by, 18, bh);
+    c.fillStyle = rgba([1,1,1], 0.9*sa); c.fillRect(sx - 1, by + 3, 2, bh - 6);
+  }
+  text(c, 'slit', sx, by + bh + 16, { align:'center', color:'#6d7c8b', size:11 });
+
+  // the spectrum, spreading out from the slit
+  if (shown){
+    var img = band('em-' + cur, x1 - x0, bh, function(cv){ paintEmission(cv, st.lines, st.cont); });
+    var p = ease((e - 0.35)/1.2);
+    if (p > 0){
+      c.save(); c.beginPath(); c.rect(x0, by, (x1 - x0)*p, bh); c.clip();
+      c.drawImage(img, x0, by, x1 - x0, bh); c.restore();
+    }
+  } else {
+    text(c, 'Color your strip first.', (x0 + x1)/2, by + bh/2 - 4, { align:'center', color:'#aab8c6', size:15, weight:'600' });
+    text(c, 'Then press Show the spectrum.', (x0 + x1)/2, by + bh/2 + 16, { align:'center', color:'#7f8e9d', size:13 });
+  }
+
+  // the spectroscope scale, in hundreds of nm
+  var sy = by + bh + 4;
+  c.strokeStyle = 'rgba(220,228,236,0.8)'; c.lineWidth = 1;
+  for (var nm = 400; nm <= 700; nm += 10){
+    var x = Math.round(x0 + (nm - 400)/300*(x1 - x0)) + 0.5, tl = nm % 100 === 0 ? 9 : (nm % 50 === 0 ? 6 : 3.5);
+    c.beginPath(); c.moveTo(x, sy); c.lineTo(x, sy + tl); c.stroke();
+    if (nm % 100 === 0) text(c, String(nm/100), x, sy + 24, { align:'center', color:'#e6edf3', size:14, weight:'700' });
+  }
+  text(c, 'Scale in hundreds of nm: 5 means 500 nm', x1, VH - 7, { align:'right', color:'#8e9cab', size:11 });
+
+  if (ptr2 != null){
+    var hx = x0 + (ptr2 - 400)/300*(x1 - x0);
+    hairline(c, hx, by, by + bh, ptr2, true);
+    tag(c, hx, 2, Math.round(ptr2) + ' nm', w);
+  }
+}
+
+// worksheet strips
+var BOXH = 26;
+function stripFill(c, st, x0, x1, y, e){
+  // rainbow fill for continuous light, wiping in from the left
+  if (st.type === 'l') return;
+  var wp = ease((e - 0.6)/1.4), a = st.type === 'c' ? 0.82 : 0.26;
+  var xe = x0 + (x1 - x0)*wp;
+  for (var x = x0; x < xe; x += 1){
+    var nm = 400 + (x - x0)/(x1 - x0)*300, br = st.type === 'c' ? 0.6 + 0.4*st.cont(nm)/1.05 : 1;
+    c.fillStyle = rgba(wlRGB(nm), a*br); c.fillRect(x, y, 1.2, BOXH);
+  }
+}
+function stripLines(c, st, x0, x1, y, e){
+  var X = function(nm){ return x0 + (nm - 400)/300*(x1 - x0); };
+  // thin colored-pencil lines, one at a time (drawn on top of the box lines)
+  st.list.forEach(function(L, i){
+    var g = clamp((e - 1.0 - i*0.12)/0.18, 0, 1); if (g <= 0) return;
+    var faint = /faint/i.test(L[2]), xx = Math.round(X(L[0])) + 0.5, yb = y + 1 + (BOXH - 2)*g;
+    c.lineCap = 'butt';
+    c.strokeStyle = 'rgba(0,0,0,' + (faint ? 0.18 : 0.32) + ')'; c.lineWidth = faint ? 3 : 4;
+    c.beginPath(); c.moveTo(xx, y + 1); c.lineTo(xx, yb); c.stroke();
+    c.strokeStyle = rgba(wlRGB(L[0]), faint ? 0.6 : 1); c.lineWidth = faint ? 1.8 : 2.6;
+    c.beginPath(); c.moveTo(xx, y + 1); c.lineTo(xx, yb); c.stroke();
+  });
+}
+function stripFrame(c, x0, x1, y, hiNm){
+  var bw = (x1 - x0)/30;
+  if (hiNm != null){
+    var bi = Math.min(29, Math.floor((hiNm - 400)/10));
+    c.fillStyle = 'rgba(47,109,181,0.12)'; c.fillRect(x0 + bi*bw, y, bw, BOXH);
+  }
+  c.strokeStyle = '#2a2f36'; c.lineWidth = 1;
+  c.strokeRect(Math.round(x0) + 0.5, y + 0.5, Math.round(x1 - x0), BOXH);
+  for (var k = 1; k < 30; k++){
+    var x = Math.round(x0 + k*bw) + 0.5;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + BOXH); c.stroke();
+  }
+  for (var nm = 400; nm < 700; nm += 50){
+    var lx = x0 + (nm - 400)/300*(x1 - x0);
+    text(c, String(nm), lx + 1, y + BOXH + 12, { color:'#1b232c', size:11 });
+  }
+  text(c, '700', x1, y + BOXH + 12, { align:'right', color:'#98a3ae', size:11 });
+}
+function drawStrips(){
+  var list, one = mode === 'one';
+  if (one){ list = [{ k:cur, main:true }]; ORDER.forEach(function(k){ if (compare[k] && k !== cur && ST[k].type !== 'c') list.push({ k:k }); }); }
+  else list = ORDER.map(function(k){ return { k:k, main:true }; });
+  var RH = 22 + BOXH + 22, H = list.length*RH + 4;
+  var P = prep($('cvStrip'), H); if (!P) return;
+  var c = P.ctx, w = P.w, x0 = 8, x1 = w - 10;
+  geo.strip = { x0:x0, x1:x1 };
+  c.clearRect(0, 0, w, H);
+  list.forEach(function(it, i){
+    var st = ST[it.k], y = i*RH + 20;
+    var lbl = one && !it.main ? 'Compare: Station ' + st.n + ', ' + st.name : 'Station ' + st.n + ': ' + st.name;
+    text(c, lbl, x0, y - 6, { weight:'700', size:13, color: one && !it.main ? '#5b6774' : '#1b232c' });
+    c.fillStyle = '#fff'; c.fillRect(x0, y, x1 - x0, BOXH);
+    var e = 99;
+    if (one && it.main){
+      if (!revealed[cur]) e = -1;
+      else if (anim.key === cur) e = (NOW - anim.t0)/1000;
+    }
+    if (e >= 0) stripFill(c, st, x0, x1, y, e);
+    stripFrame(c, x0, x1, y, ptr2);
+    if (e >= 0) stripLines(c, st, x0, x1, y, e);
+  });
+  if (ptr2 != null){
+    var hx = x0 + (ptr2 - 400)/300*(x1 - x0);
+    hairline(c, hx, 12, H - 18, ptr2, false);
+  }
+}
+function viewPtr(e){ if (!geo.view) return; ptr2 = ptrNm($('cvView'), e, geo.view.x0, geo.view.x1); upd2(); }
+function stripPtr(e){ if (!geo.strip) return; ptr2 = ptrNm($('cvStrip'), e, geo.strip.x0, geo.strip.x1); upd2(); }
+function upd2(){
+  var s = ptr2 == null ? 'Point at a spectrum to read the wavelength.' : readoutHTML(ptr2);
+  $('ro2').innerHTML = s; $('ro2b').innerHTML = s; touch();
+}
+['pointermove','pointerdown'].forEach(function(ev){
+  $('cvView').addEventListener(ev, viewPtr);
+  $('cvStrip').addEventListener(ev, stripPtr);
+});
+$('cvView').addEventListener('pointerleave', function(){ ptr2 = null; upd2(); });
+$('cvStrip').addEventListener('pointerleave', function(){ ptr2 = null; upd2(); });
+
+// Spectroscope Data table check
+var typeAns = {};
+(function(){
+  var box = $('typeQs'), h = '';
+  ORDER.forEach(function(k){
+    var st = ST[k];
+    h += '<div class="qrow" data-k="' + k + '"><div class="q">' + st.n + '. ' + st.row + '</div><div class="seg">' +
+      ['c','l','b'].map(function(t){ return '<button type="button" data-t="' + t + '">' + TYPE_WORD[t] + '</button>'; }).join('') +
+      '</div><p class="fb"></p></div>';
+  });
+  box.innerHTML = h;
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-t]'); if (!b) return;
+    var row = b.closest('.qrow'), k = row.getAttribute('data-k'), t = b.getAttribute('data-t'), st = ST[k], ok = t === st.type;
+    typeAns[k] = ok;
+    all('#typeQs .qrow[data-k="' + k + '"] button').forEach(function(x){ x.classList.remove('ok','no'); });
+    b.classList.add(ok ? 'ok' : 'no');
+    var fb = row.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.textContent = ok ? typeRight(st) : typeWrong(st, t);
+    var n = 0, done = 0; ORDER.forEach(function(q){ if (q in typeAns){ done++; if (typeAns[q]) n++; } });
+    setText($('typeScore'), done === 5 ? n + ' out of 5 right.' + (n < 5 ? ' Fix the orange ones.' : '') : '');
+  });
+})();
+function typeRight(st){
+  if (st.type === 'c') return 'Right. The hot, solid wire gives off every color with no gaps.';
+  if (st.type === 'b') return 'Right. A dim rainbow with bright lines on top of it.';
+  return 'Right. A hot, thin gas gives off only a few colors, with dark gaps between them.';
+}
+function typeWrong(st, t){
+  if (st.type === 'c') return 'Look again. Does the rainbow have any gaps or bright lines? If you saw lines, light from the ceiling probably got into your spectroscope.';
+  if (st.type === 'b') return t === 'c' ? 'There is a dim rainbow, but look again. Some colors are much brighter lines on top of it.' : 'The bright lines are there, but look behind them. There is also a dim rainbow.';
+  return t === 'c' ? 'Look again. There are big dark gaps between the colors.' : 'Look at the dark spaces between the lines. Is there any rainbow there?';
+}
+
+/* =========================================================
+   PART 3: hydrogen data vs the ESSRT
+   ========================================================= */
+// ESSRT ranges come from the 30 nm labels on ESSRT page 3. Change lo/hi here if your copy reads differently.
+var HR = [
+  { name:'Red', nm:656.3, lo:640, hi:670 },
+  { name:'Blue-green', nm:486.1, lo:460, hi:490 },
+  { name:'Blue-violet', nm:434.0, lo:430, hi:460 },
+  { name:'Violet', nm:410.2, lo:400, hi:430 }
+];
+var hVals = [null, null, null, null], hChecked = false;
+(function(){
+  var h = '';
+  HR.forEach(function(r, i){
+    h += '<tr><td><i class="sw" style="background:' + rgba(wlRGB(r.nm)) + '"></i>' + r.name + '</td><td><input type="text" inputmode="decimal" autocomplete="off" data-i="' + i + '" aria-label="My ' + r.name + ' wavelength in nm" placeholder="nm"></td></tr>';
+  });
+  $('hEntry').innerHTML = h;
+})();
+function parseNm(s){
+  s = String(s || '').replace(',', '.').replace(/[^0-9.]/g, '');
+  if (!s) return null;
+  var v = parseFloat(s); if (!isFinite(v)) return null;
+  if (v > 0 && v < 10) v *= 100;           // 6.5 on the scale means 650 nm
+  return { v:v, odd: v < 300 || v > 800 };
+}
+function readH(){
+  all('#hEntry input').forEach(function(inp){ var i = +inp.getAttribute('data-i'); hVals[i] = parseNm(inp.value); });
+}
+all('#hEntry input').forEach(function(inp){
+  inp.addEventListener('input', function(){ readH(); if (hChecked) renderH(); touch(); });
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ hChecked = true; readH(); renderH(); touch(); } });
+});
+$('btnCheckH').addEventListener('click', function(){ hChecked = true; readH(); renderH(); touch(); });
+$('btnClearH').addEventListener('click', function(){
+  all('#hEntry input').forEach(function(inp){ inp.value = ''; });
+  hVals = [null, null, null, null]; hChecked = false;
+  $('hResult').innerHTML = '<p class="cap">Results</p><p class="small" style="margin:0">Type at least one wavelength and press Check my data.</p>';
+  touch();
+});
+$('showRanges').addEventListener('change', touch);
+function renderH(){
+  var any = hVals.some(function(v){ return v; });
+  if (!any){ $('hResult').innerHTML = '<p class="cap">Results</p><p class="small" style="margin:0">Type at least one wavelength and press Check my data.</p>'; return; }
+  var h = '<p class="cap">Results</p><table class="res"><tr><th>Line</th><th>ESSRT range</th><th>Mine</th><th>Inside?</th></tr>';
+  var notes = [];
+  HR.forEach(function(r, i){
+    var v = hVals[i];
+    h += '<tr><td><i class="sw" style="background:' + rgba(wlRGB(r.nm)) + '"></i>' + r.name + '</td><td>' + r.lo + ' to ' + r.hi + ' nm</td>';
+    if (!v){ h += '<td>&nbsp;</td><td class="small">no number</td></tr>'; return; }
+    var inside = v.v >= r.lo && v.v <= r.hi;
+    h += '<td><b>' + Math.round(v.v) + '</b></td><td><span class="tag ' + (inside ? 'y' : 'n') + '">' + (inside ? 'Yes' : 'No') + '</span></td></tr>';
+    var off = Math.round(Math.abs(v.v - r.nm));
+    if (v.odd) notes.push('<b>' + r.name + ':</b> ' + Math.round(v.v) + ' nm is off the strip (400 to 700 nm). Check that number.');
+    else notes.push('<b>' + r.name + ':</b> the real line is at ' + Math.round(r.nm) + ' nm. You were ' + (off === 0 ? 'right on it.' : off + ' nm ' + (v.v > r.nm ? 'long' : 'short') + '.'));
+  });
+  h += '</table><p class="small" style="margin:10px 0 4px">How close you got:</p><ul class="small" style="margin:0;padding-left:18px">' + notes.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul>';
+  h += '<p class="note">Use these to answer 4a and 4b. Look at the drawing too: compare the pattern of your four marks to the pattern of hydrogen’s four lines.</p>';
+  $('hResult').innerHTML = h;
+}
+function drawH(){
+  var narrow = window.innerWidth < 600, HH = 190;
+  var P = prep($('cvH'), HH); if (!P) return;
+  var c = P.ctx, w = P.w, x0 = 12, x1 = w - 14;
+  var X = function(nm){ return x0 + (nm - 400)/300*(x1 - x0); };
+  geo.h = { x0:x0, x1:x1 };
+  c.clearRect(0, 0, w, HH);
+  var by = 34, bh = 46, sy = by + bh, dy = 116;
+
+  // ESSRT ranges as brackets above the spectrum (on phones the labels take turns on two rows)
+  if ($('showRanges').checked){
+    HR.slice().sort(function(a, b){ return a.lo - b.lo; }).forEach(function(r, i){
+      var a = X(r.lo), b = X(r.hi), col = wlRGB(r.nm), ly = narrow ? (i % 2 ? 19 : 9) : 15;
+      c.fillStyle = rgba(col, 0.13); c.fillRect(a, 22, b - a, by - 22);
+      c.strokeStyle = rgba(col, 1); c.lineWidth = 2;
+      c.beginPath(); c.moveTo(a + 2, 31); c.lineTo(a + 2, 23); c.lineTo(b - 2, 23); c.lineTo(b - 2, 31); c.stroke();
+      text(c, r.lo + '–' + r.hi, (a + b)/2, ly, { align:'center', size: narrow ? 9.5 : 11.5, weight:'700', color:'#1b232c' });
+    });
+  }
+  // the hydrogen spectrum (faint lines turned up a little so they are easy to find here)
+  var img = band('em-h3', x1 - x0, bh, function(cv){ paintEmission(cv, ST.h.lines.map(function(L){ return [L[0], Math.max(L[1], 0.3)]; }), null); });
+  c.fillStyle = '#05070a'; c.fillRect(x0, by, x1 - x0, bh);
+  c.drawImage(img, x0, by, x1 - x0, bh);
+  if ($('showRanges').checked){
+    c.save(); c.setLineDash([3,4]); c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1;
+    [400,430,460,490,640,670].forEach(function(n){ var x = Math.round(X(n)) + 0.5; c.beginPath(); c.moveTo(x, by); c.lineTo(x, by + bh); c.stroke(); });
+    c.restore();
+  }
+  // ESSRT-style scale: labels every 30 nm
+  c.strokeStyle = '#2a2f36'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(x0, sy + 0.5); c.lineTo(x1, sy + 0.5); c.stroke();
+  for (var n = 400; n <= 700; n += 10){
+    var x = Math.round(X(n)) + 0.5, big = (n - 400) % 30 === 0;
+    c.beginPath(); c.moveTo(x, sy); c.lineTo(x, sy + (big ? 7 : 3.5)); c.stroke();
+    if (big && (!narrow || (n - 400) % 60 === 0)) text(c, String(n), x, sy + 19, { align:'center', size:11, color:'#1b232c' });
+  }
+  text(c, 'Wavelength (nm)', x1, sy + 32, { align:'right', size:10.5, color:'#5b6774' });
+
+  // your data
+  c.fillStyle = '#f1f4f7'; c.fillRect(x0, dy, x1 - x0, 62);
+  text(c, 'Your data', x1 - 6, dy + 14, { align:'right', size:11, weight:'700', color:'#5b6774' });
+  HR.forEach(function(r, i){
+    var v = hVals[i]; if (!v || v.odd) return;
+    var vx = X(clamp(v.v, 400, 700)), rx = X(r.nm), col = wlRGB(r.nm);
+    c.save(); c.setLineDash([2,3]); c.strokeStyle = rgba(col, 0.9); c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(rx, by + bh); c.lineTo(vx, dy + 20); c.stroke(); c.restore();
+    c.fillStyle = rgba(col); c.strokeStyle = '#1b232c'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(vx, dy + 20); c.lineTo(vx - 7, dy + 34); c.lineTo(vx + 7, dy + 34); c.closePath(); c.fill(); c.stroke();
+    text(c, String(Math.round(v.v)), vx, dy + 50 + (i === 3 ? 0 : 0), { align:'center', size:11.5, weight:'700' });
+  });
+  if (ptr3 != null){
+    var hx = X(ptr3);
+    hairline(c, hx, by, dy + 62, ptr3, false);
+    tag(c, hx, by + 2, Math.round(ptr3) + ' nm', w);
+  }
+}
+['pointermove','pointerdown'].forEach(function(ev){
+  $('cvH').addEventListener(ev, function(e){ if (!geo.h) return; ptr3 = ptrNm($('cvH'), e, geo.h.x0, geo.h.x1); $('ro3').innerHTML = ptr3 == null ? 'Point at the spectrum to read the wavelength.' : readoutHTML(ptr3); touch(); });
+});
+$('cvH').addEventListener('pointerleave', function(){ ptr3 = null; $('ro3').innerHTML = 'Point at the spectrum to read the wavelength.'; touch(); });
+
+/* =========================================================
+   PARTS 4 AND 5: mystery stars and Star D
+   ========================================================= */
+var STARS = [
+  { id:'A', desc:'Hot, blue-white star', T:10000, dark:[410,434,486,656], ans:'h' },
+  { id:'B', desc:'Very hot, blue star', T:25000, dark:[447,502,588,668], ans:'he' },
+  { id:'C', desc:'Cool, orange star', T:4200, dark:[517,527], ans:'o' },
+  { id:'D', desc:'Not really a star: a whole galaxy', T:6500, dark:[422,447,501,676] }
+];
+var OV = { h:false, he:false, ne:false }, stretch = 1, stretchAnim = null;
+all('[data-ov]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var k = b.getAttribute('data-ov'); OV[k] = !OV[k]; b.classList.toggle('on', OV[k]);
+    if (k === 'h' && !OV.h && stretch !== 1){ stretch = 1; stretchAnim = null; render7c(); }
+    touch();
+  });
+});
+$('lblDark').addEventListener('change', touch);
+function ovLines(k){ return ST[k].list.map(function(L){ return L[0]; }); }
+function drawStars(){
+  var keys = ['h','he','ne'].filter(function(k){ return OV[k]; });
+  var OR = 44, SR = 76, HH = 8 + keys.length*OR + STARS.length*SR + 26;
+  var P = prep($('cvStars'), HH); if (!P) return;
+  var c = P.ctx, w = P.w, x0 = 10, x1 = w - 12;
+  var X = function(nm){ return x0 + (nm - 400)/300*(x1 - x0); };
+  geo.stars = { x0:x0, x1:x1 };
+  c.clearRect(0, 0, w, HH);
+  var y = 8, ovBands = [];
+
+  keys.forEach(function(k){
+    var st = ST[k], s = k === 'h' ? stretch : 1;
+    var lbl = st.name.replace(' gas tube', '') + ' bright lines (from your Day 1 strips)';
+    if (k === 'h' && s > 1.0005) lbl = 'Hydrogen bright lines, stretched by ' + ((s - 1)*100).toFixed(1) + '%';
+    text(c, lbl, x0, y + 12, { weight:'700', size:12.5, color:'#1b232c', halo:'#fff' });
+    var by = y + 17, bh = 20;
+    var lines = st.lines.map(function(L){ return [L[0]*s, L[1]]; });
+    var img = s === 1 ? band('ov-' + k, x1 - x0, bh, function(cv){ paintEmission(cv, st.lines, null); }) : null;
+    c.fillStyle = '#05070a'; c.fillRect(x0, by, x1 - x0, bh);
+    if (img) c.drawImage(img, x0, by, x1 - x0, bh);
+    else {
+      var tmp = document.createElement('canvas'); tmp.width = Math.round((x1 - x0)*DPR); tmp.height = Math.round(bh*DPR);
+      paintEmission(tmp, lines.filter(function(L){ return L[0] <= 705; }), null); c.drawImage(tmp, x0, by, x1 - x0, bh);
+    }
+    ovBands.push({ k:k, y:by + bh, nms: ovLines(k).map(function(n){ return n*s; }) });
+    y += OR;
+  });
+
+  var rows = STARS.map(function(S, i){ return { S:S, y:y + i*SR, by:y + i*SR + 19, bh:32 }; });
+  var lastStarBottom = rows[rows.length - 1].by + 32;
+  function guides(y0, y1, alpha){
+    ovBands.forEach(function(o){
+      o.nms.forEach(function(n){
+        if (n > 700) return;
+        var gx = Math.round(X(n)) + 0.5;
+        c.save(); c.setLineDash([4,3]); c.strokeStyle = rgba(wlRGB(n), alpha); c.lineWidth = 1.3;
+        c.beginPath(); c.moveTo(gx, y0 == null ? o.y : y0); c.lineTo(gx, y1); c.stroke(); c.restore();
+      });
+    });
+  }
+  // guide lines from the bright lines down through the stars: faint behind the labels, strong on each spectrum
+  guides(null, lastStarBottom + 2, 0.45);
+  rows.forEach(function(R){
+    var S = R.S;
+    text(c, 'Star ' + S.id, x0, R.y + 13, { weight:'800', size:13.5, color:'#1b232c', halo:'#fff' });
+    c.font = '800 13.5px ' + FONT; var sw = c.measureText('Star ' + S.id).width;
+    text(c, S.desc, x0 + sw + 8, R.y + 13, { size:12.5, color:'#5b6774', halo:'#fff' });
+    var img = band('ab-' + S.id, x1 - x0, R.bh, function(cv){ paintAbsorb(cv, S.dark, S.T); });
+    c.drawImage(img, x0, R.by, x1 - x0, R.bh);
+    guides(R.by, R.by + R.bh, 0.95);
+    if ($('lblDark').checked){
+      var lastX = -99, alt = 0;
+      S.dark.forEach(function(n){
+        var lx = X(n); alt = (lx - lastX < 28) ? 1 - alt : 0; lastX = lx;
+        text(c, String(n), lx, R.by + R.bh + 13 + alt*11, { align:'center', size:11, weight:'700', color:'#1b232c', halo:'#fff' });
+      });
+    }
+  });
+
+  // scale
+  var sy = HH - 24;
+  c.strokeStyle = '#2a2f36'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(x0, sy + 0.5); c.lineTo(x1, sy + 0.5); c.stroke();
+  for (var n = 400; n <= 700; n += 10){
+    var x = Math.round(X(n)) + 0.5, big = n % 50 === 0;
+    c.beginPath(); c.moveTo(x, sy); c.lineTo(x, sy + (big ? 7 : 3.5)); c.stroke();
+    if (big) text(c, String(n), x, sy + 19, { align: n === 700 ? 'right' : (n === 400 ? 'left' : 'center'), size:11, color:'#1b232c' });
+  }
+  if (ptr4 != null){
+    var hx = X(ptr4);
+    hairline(c, hx, 4, sy, ptr4, false);
+    tag(c, hx, 0, Math.round(ptr4) + ' nm', w);
+  }
+}
+['pointermove','pointerdown'].forEach(function(ev){
+  $('cvStars').addEventListener(ev, function(e){ if (!geo.stars) return; ptr4 = ptrNm($('cvStars'), e, geo.stars.x0, geo.stars.x1); $('ro4').innerHTML = ptr4 == null ? 'Point at a spectrum to read the wavelength.' : readoutHTML(ptr4); touch(); });
+});
+$('cvStars').addEventListener('pointerleave', function(){ ptr4 = null; $('ro4').innerHTML = 'Point at a spectrum to read the wavelength.'; touch(); });
+
+// Mystery Star Spectra check
+var EL = { h:'Hydrogen', he:'Helium', o:'Other' };
+(function(){
+  var h = '';
+  STARS.slice(0, 3).forEach(function(S){
+    h += '<div class="qrow" data-s="' + S.id + '"><div class="q">Star ' + S.id + ' <span>' + S.dark.join(', ') + ' nm</span></div><div class="seg">' +
+      ['h','he','o'].map(function(k){ return '<button type="button" data-a="' + k + '">' + EL[k] + '</button>'; }).join('') + '</div><p class="fb"></p></div>';
+  });
+  $('starQs').innerHTML = h;
+  $('starQs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var row = b.closest('.qrow'), id = row.getAttribute('data-s'), a = b.getAttribute('data-a');
+    var S = STARS.filter(function(s){ return s.id === id; })[0], ok = a === S.ans;
+    row.querySelectorAll('button').forEach(function(x){ x.classList.remove('ok','no'); });
+    b.classList.add(ok ? 'ok' : 'no');
+    var fb = row.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    var right = {
+      A:'Right. 410, 434, 486 and 656 nm are hydrogen’s four lines, the same ones you saw at Station 3.',
+      B:'Right. 447, 502, 588 and 668 nm all match helium. The bright yellow line at 588 is the giveaway.',
+      C:'Right. Neither hydrogen nor helium has lines at 517 or 527 nm, so it is something else.'
+    };
+    fb.textContent = ok ? right[id] : 'Not quite. Turn on the Hydrogen and Helium lines above and see which one lines up with every dark line in Star ' + id + '.';
+  });
+})();
+
+// Testing Star D check
+var DPAIRS = [[410,422],[434,447],[486,501],[656,676]], dOk = {};
+(function(){
+  var h = '';
+  DPAIRS.forEach(function(p, i){
+    h += '<div class="qrow" data-i="' + i + '"><div class="q">Hydrogen ' + p[0] + ' nm, Star D ' + p[1] + ' nm</div><div class="seg">' +
+      '<button type="button" data-a="L">Longer</button><button type="button" data-a="S">Shorter</button></div><p class="fb"></p></div>';
+  });
+  $('dQs').innerHTML = h;
+  $('dQs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var row = b.closest('.qrow'), i = +row.getAttribute('data-i'), p = DPAIRS[i], ok = b.getAttribute('data-a') === 'L';
+    dOk[i] = ok;
+    row.querySelectorAll('button').forEach(function(x){ x.classList.remove('ok','no'); });
+    b.classList.add(ok ? 'ok' : 'no');
+    var fb = row.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.textContent = ok ? 'Right. ' + p[1] + ' is longer than ' + p[0] + ', by ' + (p[1] - p[0]) + ' nm.' : 'Check again. Is ' + p[1] + ' a bigger or smaller number than ' + p[0] + '? Bigger means longer.';
+    render7c();
+  });
+})();
+function dDone(){ return DPAIRS.every(function(p, i){ return dOk[i]; }); }
+function render7c(){
+  var box = $('c7body');
+  if (!dDone()){
+    $('card7c').classList.add('locked');
+    box.innerHTML = '<p class="small" style="margin:0">Finish the Testing Star D check above first.</p>';
+    return;
+  }
+  $('card7c').classList.remove('locked');
+  var done = stretch > 1.029;
+  var h = '<p style="margin:0 0 8px;font-size:14px">All four Star D lines are longer. Write your answer to 7c first. Then press the button to see what happens if you stretch hydrogen’s pattern.</p>' +
+    '<div class="controls" style="margin-top:0"><button class="btn" id="btnStretch" type="button">' + (done ? 'Play it again' : 'Stretch hydrogen’s lines') + '</button>' +
+    (stretch !== 1 ? '<button class="chip" id="btnUnstretch" type="button">Reset</button>' : '') + '</div>';
+  if (done) h += '<p class="fb ok">Every dark line in Star D is one of hydrogen’s lines, moved to a longer wavelength. Each one moved by about 3% of its wavelength, so the whole pattern stretched toward the red end. Star D is mostly hydrogen, and its light got stretched. Day 2 is about why.</p>';
+  box.innerHTML = h;
+  $('btnStretch').addEventListener('click', function(){
+    OV.h = true; all('[data-ov="h"]').forEach(function(b){ b.classList.add('on'); });
+    stretch = 1; stretchAnim = { t0:performance.now() }; render7c(); touch();
+  });
+  var u = $('btnUnstretch');
+  if (u) u.addEventListener('click', function(){ stretch = 1; stretchAnim = null; render7c(); touch(); });
+}
+render7c();
+
+/* ---------- full screen ---------- */
+var fsFake = false;
+function fsNative(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function fsOn(){ return !!(fsNative() || fsFake); }
+function fsUI(){
+  var on = fsOn();
+  document.body.classList.toggle('fs-on', on);
+  all('[data-fs]').forEach(function(b){
+    b.querySelector('span').textContent = on ? 'Exit full screen' : 'Full screen';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  window.scrollTo(0, 0); touch();
+}
+function fsEnter(){
+  var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req){ fsFake = true; fsUI(); return; }
+  var r = req.call(el);
+  if (r && r.catch) r.catch(function(){ fsFake = true; fsUI(); });
+}
+function fsExit(){
+  if (fsNative()){ var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) ex.call(document); }
+  fsFake = false; fsUI();
+}
+all('[data-fs]').forEach(function(b){ b.addEventListener('click', function(){ if (fsOn()) fsExit(); else fsEnter(); }); });
+document.addEventListener('fullscreenchange', fsUI);
+document.addEventListener('webkitfullscreenchange', fsUI);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && fsFake) fsExit(); });
+window.addEventListener('resize', touch);
+
+/* ---------- main loop ---------- */
+function frame(now){
+  NOW = now;
+  var animating = false;
+  if (anim.key && now - anim.t0 < 4200) animating = true;
+  if (stretchAnim){
+    var t = (now - stretchAnim.t0)/2600;
+    stretch = 1 + 0.0300*ease(t);
+    animating = true;
+    if (t >= 1){ stretch = 1.03; stretchAnim = null; render7c(); }
+  }
+  if (dirty || animating){
+    dirty = false;
+    if (active === 'p2'){ if (mode === 'one') drawView(); drawStrips(); }
+    else if (active === 'p3') drawH();
+    else if (active === 'p4') drawStars();
+  }
+  requestAnimationFrame(frame);
+}
+refresh2();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
