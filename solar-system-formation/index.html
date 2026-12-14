@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base target="_top">
+<title>How the Solar System Formed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* How the Solar System Formed (Earth and Space Science, the nebular theory).
+   Same player as the "From Dust to Planets" Play-Doh animation: press play, follow the steps, click a step to jump.
+   The space pictures are drawn on a canvas (nebula, disk, Sun, rocks and planets are all generated when the page loads),
+   and the words sit on top as HTML. Everything is laid out in a 1920x1080 frame and scaled to fit the screen.
+   Phones: the words move below the animation. Full screen: F key or the button. Single dark theme by choice (space). */
+:root{
+  color-scheme:dark;
+  --bg:#05070d; --panel:#0c111e; --panel-2:#131a2c; --line:#26324e;
+  --fg:#eef1f7; --muted:#9ba6bf; --sun:#ffb547; --ice:#8fd3ff;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.5;overflow-x:clip;
+  background:radial-gradient(1200px 520px at 50% -160px,#111b36 0%,rgba(5,7,13,0) 70%),var(--bg)}
+.wrap{max-width:min(1180px,max(640px,calc((100vh - 150px) * 16 / 9 + 32px)));margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+.home{font-size:15px;color:var(--muted);text-decoration:none;align-self:flex-start}
+.home:hover{color:var(--fg)}
+header.top h1{font:700 clamp(28px,4.6vw,44px)/1.08 var(--display);margin:0;letter-spacing:-.01em}
+.lede{margin:6px 0 0;font-size:18px;color:#c9d0e0}
+.target{margin:10px 0 0;font-size:15.5px;color:var(--muted);border-left:3px solid var(--sun);padding:2px 0 2px 12px}
+.target b{color:var(--fg);font-weight:600}
+
+/* The animation */
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.55);cursor:pointer;user-select:none;-webkit-user-select:none}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;overflow:hidden;font-family:var(--body);color:#fff}
+.bigplay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(3,5,10,.42);border:0;cursor:pointer;color:#fff;font:700 clamp(17px,2.6vw,28px) var(--display)}
+.bigplay .circle{width:clamp(74px,12vw,130px);height:clamp(74px,12vw,130px);border-radius:50%;background:var(--sun);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(255,181,71,.16),0 10px 30px rgba(0,0,0,.5);transition:transform .15s}
+.bigplay:hover .circle,.bigplay:focus-visible .circle{transform:scale(1.06)}
+.bigplay svg{width:42%;height:42%;margin-left:8%}
+.bigplay:disabled{cursor:progress}
+.bigplay:disabled .circle{background:#323a4d;box-shadow:none}
+.bigplay:disabled svg{opacity:.35}
+.nextbtn{position:absolute;left:32.3%;bottom:6%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:12px 24px;min-height:48px;background:var(--sun);color:#1b1205;font:700 clamp(15px,1.8vw,22px) var(--display);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.nextbtn svg{width:1em;height:1em}
+
+/* Words inside the animation (1920x1080 units) */
+.card{position:absolute;left:1250px;top:60px;width:610px;bottom:60px;border-radius:30px;background:linear-gradient(180deg,rgba(10,14,26,.86),rgba(8,11,20,.8));border:2px solid rgba(255,255,255,.09);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.scene{position:absolute;inset:0;display:none}
+.scene.on{display:block}
+.words{position:absolute;left:1300px;top:116px;width:515px;display:flex;flex-direction:column;gap:24px}
+.words>*{margin:0}
+.tag{font:700 28px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--sun)}
+.line{font:700 60px/1.07 var(--display);letter-spacing:-.01em;color:#fff}
+.line.big{font-size:86px}
+.sub{font-size:34px;line-height:1.32;color:#d5dbe8}
+.note{font-size:30px;line-height:1.36;color:#f4f1ea;padding:18px 22px;border-radius:16px;background:rgba(255,181,71,.1);border-left:6px solid var(--sun)}
+.count{display:flex;flex-direction:column;gap:4px}
+.count-label{margin:0;font-size:28px;font-weight:600;color:var(--muted)}
+.count-num{margin:0;font:700 104px/1 var(--display);color:var(--sun);font-variant-numeric:tabular-nums;transform-origin:0 70%}
+.count-num .unit{font-size:40px;color:#ffd79a;margin-left:12px}
+.evlist{list-style:none;padding:0;display:flex;flex-direction:column;gap:24px}
+.evlist li{display:flex;gap:18px;align-items:flex-start;font-size:30px;line-height:1.33}
+.evlist .n{flex:none;width:50px;height:50px;border-radius:50%;background:var(--sun);color:#1b1205;font:700 28px/50px var(--display);text-align:center}
+.art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.call{position:absolute;left:0;top:0;max-width:430px;padding:10px 20px;border-radius:16px;background:rgba(7,10,18,.9);border:3px solid var(--ice);box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0}
+.call-text{margin:0;font:700 30px/1.15 var(--display);color:#fff}
+.chip{position:absolute;left:0;top:0;padding:8px 18px;border-radius:999px;background:rgba(6,9,16,.8);border:2px solid rgba(255,255,255,.22);font:600 26px var(--body);color:#fff;white-space:nowrap;opacity:0}
+.chip.hot{border-color:rgba(255,150,80,.75)}
+.chip.cold{border-color:rgba(143,211,255,.8)}
+.sizetag{position:absolute;left:56px;bottom:54px;padding:12px 22px;border-radius:14px;background:rgba(6,9,16,.82);border:2px solid rgba(255,181,71,.5);font:600 30px var(--body);opacity:0}
+.sizetag b{color:var(--sun)}
+.foot{position:absolute;left:56px;bottom:40px;font-size:24px;color:rgba(255,255,255,.62);opacity:0}
+.foot.top{top:40px;bottom:auto}
+.inset-cap{position:absolute;font-size:22px;line-height:1.28;color:#e6eaf3;width:318px;opacity:0}
+
+/* Controls */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{font:600 16px var(--body);border:0;border-radius:999px;padding:10px 18px;background:var(--sun);color:#1b1205;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--fg);border:2px solid var(--line)}
+.btn.ghost:hover{border-color:#3b4a70}
+.btn.ghost[aria-pressed="true"]{border-color:var(--ice);color:var(--ice);background:rgba(143,211,255,.08)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:18px;height:18px}
+.scrub{flex:1;min-width:140px;accent-color:var(--sun);height:28px}
+.time{font-variant-numeric:tabular-nums;font-weight:600;min-width:92px;text-align:right;color:var(--muted)}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+.step{font:600 15px var(--body);border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:8px 13px;cursor:pointer;min-height:44px}
+.step:hover{border-color:#3b4a70}
+.step.on{border-color:var(--sun);color:var(--sun)}
+.tip{margin:0;font-size:14px;color:var(--muted)}
+.tip kbd{font:600 13px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;color:var(--fg)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+
+/* Below the animation */
+.readalong{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.readalong p{margin:0 0 8px}
+.readalong .ra-tag{font:700 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--sun);margin-bottom:4px}
+.readalong .ra-line{font:700 20px/1.25 var(--display)}
+.readalong .ra-note{border-left:3px solid var(--sun);padding-left:10px;color:#e9e5dc}
+.readalong ol{margin:4px 0 0;padding-left:22px}
+.readalong li{margin-bottom:6px}
+.kw{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+.kw summary{cursor:pointer;font:700 17px var(--display);padding:10px 0;min-height:44px;display:flex;align-items:center}
+.kw dl{margin:0 0 12px;display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:8px 18px}
+.kw dt{font-weight:700;color:var(--sun)}
+.kw dd{margin:0;color:#d5dbe8}
+@media (max-width:620px){.kw dl{grid-template-columns:1fr;gap:2px}.kw dd{margin-bottom:10px}}
+@media (max-width:760px){
+  .readalong{display:block}
+  #stage .card,#stage .words{display:none}
+  .call-text{font-size:46px}
+  .chip,.sizetag{font-size:40px}
+  .foot,.inset-cap{font-size:34px}
+  .inset-cap{width:330px}
+}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 32px)}
+
+/* Full screen: the animation as big as it can be, controls and steps under it */
+.is-fs,.is-fs body{height:100%;overflow:hidden}
+.is-fs .wrap{position:fixed;inset:0;z-index:10;max-width:none;padding:10px 16px;gap:8px;justify-content:center;background:var(--bg)}
+.is-fs .home,.is-fs header.top,.is-fs .below,.is-fs .tip{display:none}
+.is-fs .player,.is-fs .bar,.is-fs .steps{width:min(100%,calc((100vh - var(--chrome,130px)) * 16 / 9));align-self:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <a class="home" href="../">&larr; All animations</a>
+  <header class="top">
+    <h1>How the Solar System Formed</h1>
+    <p class="lede">From a cloud of gas and dust to eight planets. Press play, then follow along on your worksheet.</p>
+    <p class="target"><b>Learning target:</b> We are learning how the solar system formed from a cloud of gas and dust so that we can explain the evidence for the nebular theory.</p>
+  </header>
+  <div class="player" id="player" aria-label="Animation: how the solar system formed">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div id="stage"><div class="card"></div></div>
+    <button class="bigplay" id="bigplay" type="button" aria-label="Play the animation" disabled><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" fill="#1b1205"/></svg></span><span id="biglabel">Loading space&hellip;</span></button>
+    <button class="nextbtn" id="nextbtn" type="button" hidden>Next step <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="bar" id="bar">
+    <button class="btn" id="toggle" type="button" disabled>Play</button>
+    <button class="btn ghost" id="restart" type="button">Restart</button>
+    <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation position">
+    <span class="time" id="time">0:00 / 0:00</span>
+    <button class="btn ghost" id="slow" type="button" aria-pressed="false" title="Play at half speed">Slow</button>
+    <button class="btn ghost" id="stops" type="button" aria-pressed="false" title="Pause at the end of each step">Pause after each step</button>
+    <button class="btn ghost" id="fsBtn" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t">Full screen</span></button>
+  </div>
+  <div class="steps" id="steps"></div>
+  <p class="tip">Keys: <kbd>Space</kbd> play or pause · <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous or next step · <kbd>F</kbd> full screen. Click a step to jump to it.</p>
+  <div class="below">
+    <div class="readalong" id="readalong" aria-live="polite"></div>
+    <details class="kw" style="margin-top:14px">
+      <summary>Key words</summary>
+      <dl>
+        <dt>Solar nebula</dt><dd>The cloud of gas and dust that the solar system formed from.</dd>
+        <dt>Gravity</dt><dd>The force that pulls matter together. More mass means more gravity.</dd>
+        <dt>Protosun</dt><dd>The hot, young center of the cloud before nuclear fusion started.</dd>
+        <dt>Protoplanetary disk</dt><dd>The flat, spinning disk of gas and dust around the young Sun, where planets form.</dd>
+        <dt>Nuclear fusion</dt><dd>Hydrogen nuclei joining to make helium, which releases energy. This is what powers the Sun.</dd>
+        <dt>Frost line</dt><dd>The distance from the Sun where it is cold enough for water and other ices to freeze.</dd>
+        <dt>Accretion</dt><dd>Small pieces colliding and sticking together to build bigger objects.</dd>
+        <dt>Planetesimal</dt><dd>A solid chunk of rock (and ice, past the frost line) about 1 to 100 km across. A planet building block.</dd>
+        <dt>Protoplanet</dt><dd>A large body, thousands of km across, on its way to becoming a planet.</dd>
+        <dt>Terrestrial planet</dt><dd>A small, rocky, dense planet close to the Sun: Mercury, Venus, Earth, Mars.</dd>
+        <dt>Gas giant</dt><dd>A huge planet made mostly of hydrogen and helium: Jupiter, Saturn. Uranus and Neptune are called ice giants.</dd>
+        <dt>Solar wind</dt><dd>A stream of charged particles flowing out from the Sun.</dd>
+      </dl>
+    </details>
+  </div>
+</div>
+<div class="toast" id="fsHint" role="status" hidden>Press F11 (or the full screen key on a Chromebook) to hide the browser bar too.</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------------- Basics ---------------- */
+const W = 1920, H = 1080, CX = 620, CY = 540, TAU = Math.PI * 2;
+const clamp01 = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
+const seg = (t, a, b) => b === a ? (t >= b ? 1 : 0) : clamp01((t - a) / (b - a));
+const lerp = (a, b, x) => a + (b - a) * x;
+const eo = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+const ei = (x) => Math.pow(clamp01(x), 3);
+const eio = (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eob = (x, o) => { o = o == null ? 1.4 : o; x = clamp01(x); const c = o + 1; return 1 + c * Math.pow(x - 1, 3) + o * Math.pow(x - 1, 2); };
+const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const pulse = (t, a, b, c, d) => seg(t, a, b) * (1 - seg(t, c, d));
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+function rng(seed) { let a = (seed * 2654435761) >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+/* Perlin noise (3D), used to grow clouds, disks, rocks and planet surfaces. */
+function Perlin(seed) {
+  const r = rng(seed), p = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) p[i] = i;
+  for (let i = 255; i > 0; i--) { const j = (r() * (i + 1)) | 0; const tmp = p[i]; p[i] = p[j]; p[j] = tmp; }
+  const P = new Uint8Array(512); for (let i = 0; i < 512; i++) P[i] = p[i & 255];
+  function gr(h, x, y, z) { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14 ? x : z); return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); }
+  function n3(x, y, z) {
+    let X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); x -= X; y -= Y; z -= Z; X &= 255; Y &= 255; Z &= 255;
+    const u = x * x * x * (x * (x * 6 - 15) + 10), v = y * y * y * (y * (y * 6 - 15) + 10), w = z * z * z * (z * (z * 6 - 15) + 10);
+    const A = P[X] + Y, AA = P[A] + Z, AB = P[A + 1] + Z, B = P[X + 1] + Y, BA = P[B] + Z, BB = P[B + 1] + Z;
+    const l1 = gr(P[AA], x, y, z), l2 = gr(P[BA], x - 1, y, z), l3 = gr(P[AB], x, y - 1, z), l4 = gr(P[BB], x - 1, y - 1, z);
+    const l5 = gr(P[AA + 1], x, y, z - 1), l6 = gr(P[BA + 1], x - 1, y, z - 1), l7 = gr(P[AB + 1], x, y - 1, z - 1), l8 = gr(P[BB + 1], x - 1, y - 1, z - 1);
+    const a1 = l1 + u * (l2 - l1), a2 = l3 + u * (l4 - l3), a3 = l5 + u * (l6 - l5), a4 = l7 + u * (l8 - l7);
+    const b1 = a1 + v * (a2 - a1), b2 = a3 + v * (a4 - a3);
+    return b1 + w * (b2 - b1);
+  }
+  function fbm(x, y, z, o) { let s = 0, a = 1, f = 1, n = 0; for (let i = 0; i < o; i++) { s += a * n3(x * f, y * f, z * f); n += a; a *= 0.5; f *= 2.02; } return s / n; }
+  return { n3, fbm };
+}
+
+/* ---------------- The solar system layout (not to scale) ---------------- */
+const ORB = [110, 152, 196, 242, 340, 418, 488, 552];       // orbit radius of each planet, in frame pixels
+const PR = [9, 13, 14, 10.5, 36, 30, 19, 18.5];              // planet radius on screen
+const PN = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'];
+const PTH0 = [0.7, 2.6, 1.15, 4.5, 4.0, 5.6, 2.1, 3.4];      // where each planet starts on its orbit
+const GAPS = ORB.map((r, k) => [r, k < 4 ? 11 : (k < 6 ? 24 : 18), k < 4 ? 0.55 : 0.93]); // gap each planet clears: radius, width, depth
+const DR = 600, FROST = 292;
+const om = (r) => Math.min(2.6, 0.42 * Math.pow(r / 168, -1.5)); // orbit speed (rad per second), faster close to the Sun
+const gapF = (r) => { let g = 1; for (const q of GAPS) { const d = (r - q[0]) / q[1]; g *= 1 - q[2] * Math.exp(-d * d); } return g; };
+
+/* ---------------- Pictures, made once when the page loads ---------------- */
+const A = {};
+let yieldAt = 0, progBase = 0, progSpan = 0;
+const biglabel = document.getElementById('biglabel');
+function setProgress(f) { biglabel.textContent = 'Loading space… ' + Math.round(f * 100) + '%'; }
+async function step(f) {
+  const now = performance.now();
+  if (now - yieldAt > 30) { setProgress(progBase + progSpan * f); await new Promise((r) => setTimeout(r, 0)); yieldAt = performance.now(); }
+}
+function ramp(st, x) {
+  for (let i = 1; i < st.length; i++) if (x <= st[i][0]) { const a = st[i - 1], b = st[i], t = (x - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t]; }
+  const l = st[st.length - 1]; return [l[1], l[2], l[3]];
+}
+
+// Background stars with a faint Milky Way band.
+async function makeStars() {
+  const c = cnv(W, H), g = c.getContext('2d');
+  g.fillStyle = '#020309'; g.fillRect(0, 0, W, H);
+  const lw = 384, lh = 216, N = Perlin(5), lc = cnv(lw, lh), lg = lc.getContext('2d'), id = lg.createImageData(lw, lh), d = id.data;
+  for (let y = 0; y < lh; y++) {
+    for (let x = 0; x < lw; x++) {
+      const u = x / lw, v = y / lh, i = (y * lw + x) * 4;
+      const dd = v - (0.95 - 0.8 * u), band = Math.exp(-dd * dd / 0.02);
+      const n = clamp01(0.5 + 1.1 * N.fbm(u * 5, v * 5, 0.5, 5)), lane = smooth(0.0, 0.3, N.fbm(u * 9 + 3, v * 9, 2.5, 4));
+      const val = clamp01(band * n * (1 - 0.8 * lane));
+      d[i] = 60 + 90 * val; d[i + 1] = 62 + 80 * val; d[i + 2] = 90 + 90 * val; d[i + 3] = val * 110;
+    }
+    await step(y / lh * 0.6);
+  }
+  lg.putImageData(id, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(lc, 0, 0, W, H);
+  const r = rng(7), cols = ['#9db4ff', '#c3d1ff', '#eef2ff', '#fff6ec', '#ffe2bd', '#ffc98a'];
+  for (let i = 0; i < 1900; i++) {
+    let x = r() * W, y = r() * H;
+    if (i % 3 === 0) { const u = r(); x = u * W; y = (0.95 - 0.8 * u) * H + (r() + r() + r() - 1.5) * 110; }
+    const m = Math.pow(r(), 6), s = 0.4 + m * 2.0, col = cols[(r() * cols.length) | 0];
+    g.globalAlpha = Math.min(1, 0.1 + r() * 0.42 + m * 1.3); g.fillStyle = col; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
+    if (m > 0.35) { const gr = g.createRadialGradient(x, y, 0, x, y, s * 5); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.16 + m * 0.24; g.fillStyle = gr; g.fillRect(x - s * 5, y - s * 5, s * 10, s * 10); }
+    if (m > 0.8) {
+      g.globalAlpha = 0.35;
+      for (const [dx, dy] of [[1, 0], [0, 1]]) { const L = s * 10, gr = g.createLinearGradient(x - dx * L, y - dy * L, x + dx * L, y + dy * L); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, col); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.strokeStyle = gr; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - dx * L, y - dy * L); g.lineTo(x + dx * L, y + dy * L); g.stroke(); }
+    }
+  }
+  g.globalAlpha = 1;
+  A.stars = c;
+}
+
+// The nebula: glowing gas (drawn as light) and dark dust lanes (drawn on top).
+async function makeNebula() {
+  const S = 400, N = Perlin(21), c1 = cnv(S, S), c2 = cnv(S, S), g1 = c1.getContext('2d'), g2 = c2.getContext('2d');
+  const i1 = g1.createImageData(S, S), i2 = g2.createImageData(S, S), d1 = i1.data, d2 = i2.data;
+  const G = 16, gHi = new Float32Array(G * G).fill(-1), gLo = new Float32Array(G * G).fill(-1), pHi = [], pLo = [];
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = (x / S - 0.5) * 2, v = (y / S - 0.5) * 2, r = Math.sqrt(u * u + v * v), i = (y * S + x) * 4;
+      const qx = N.fbm(u * 1.5, v * 1.5, 0.3, 3), qy = N.fbm(u * 1.5 + 5.2, v * 1.5 + 1.3, 0.3, 3);
+      const f = 0.5 + 1.3 * N.fbm(u * 2.0 + 2.2 * qx, v * 2.0 + 2.2 * qy, 1.7, 5);
+      const m = smooth(1.0, 0.2, r + 0.45 * qx), base = smooth(1.05, 0.0, r + 0.3 * qx);
+      const dens = clamp01(clamp01((f - 0.34) * 2.0) * m * 0.92 + base * 0.3 * clamp01(0.5 + 1.6 * (f - 0.45)));
+      let col;
+      if (dens < 0.45) col = mix([34, 56, 142], [206, 64, 112], dens / 0.45); else col = mix([206, 64, 112], [255, 202, 156], (dens - 0.45) / 0.55);
+      col = mix(col, [64, 176, 186], smooth(0.08, 0.4, qy) * 0.45 * (1 - dens));
+      const a = Math.pow(dens, 0.95);
+      d1[i] = col[0]; d1[i + 1] = col[1]; d1[i + 2] = col[2]; d1[i + 3] = a * 255;
+      const rd = 1 - Math.abs(N.fbm(u * 2.6 + qx * 1.6, v * 2.6 + qy * 1.6, 9.1, 4)) * 2.6;
+      const da = Math.min(0.97, smooth(0.4, 0.88, rd) * m * (0.72 + 0.3 * dens));
+      d2[i] = 24; d2[i + 1] = 14; d2[i + 2] = 14; d2[i + 3] = da * 255;
+      if (r > 0.15 && r < 0.5) { // best bright-gas spot and best dark-dust spot in each grid cell, for the callouts
+        const cI = ((y * G / S) | 0) * G + ((x * G / S) | 0), sh = a * (1 - da), sd = da > 0.85 ? da * (0.3 + a) : 0;
+        if (sh > gHi[cI]) { gHi[cI] = sh; pHi[cI] = [x / S, y / S]; }
+        if (sd > gLo[cI]) { gLo[cI] = sd; pLo[cI] = [x / S, y / S]; }
+      }
+    }
+    await step(y / S);
+  }
+  g1.putImageData(i1, 0, 0); g2.putImageData(i2, 0, 0);
+  let bi = 0; for (let i = 1; i < G * G; i++) if (gHi[i] > gHi[bi]) bi = i;
+  const hiP = pHi[bi] || [0.4, 0.4]; let bj = -1;
+  for (let i = 0; i < G * G; i++) { if (!pLo[i] || Math.hypot(pLo[i][0] - hiP[0], pLo[i][1] - hiP[1]) < 0.3) continue; if (bj < 0 || gLo[i] > gLo[bj]) bj = i; }
+  A.nebGlow = c1; A.nebDust = c2; A.nebHi = hiP; A.nebLo = bj >= 0 ? pLo[bj] : [1 - hiP[0], 1 - hiP[1]];
+}
+
+// The protoplanetary disk seen from above, plus a copy with the gaps the planets clear.
+async function makeDisk() {
+  const S = 600, h = S / 2, N = Perlin(33);
+  const c1 = cnv(S, S), c2 = cnv(S, S), g1 = c1.getContext('2d'), g2 = c2.getContext('2d');
+  const i1 = g1.createImageData(S, S), i2 = g2.createImageData(S, S), d1 = i1.data, d2 = i2.data;
+  const stops = [[0, 255, 226, 176], [0.1, 255, 194, 118], [0.25, 236, 144, 82], [0.45, 190, 100, 62], [0.7, 125, 68, 60], [1, 70, 48, 66]];
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = (x + 0.5 - h) / h, v = (y + 0.5 - h) / h, r = Math.sqrt(u * u + v * v);
+      if (r >= 1) continue;
+      const i = (y * S + x) * 4, a = Math.atan2(v, u), sp = a + 1.6 * Math.log(r + 0.05);
+      const st = N.fbm(r * 18, Math.cos(sp) * 1.4, Math.sin(sp) * 1.4, 4);
+      const cl = N.fbm(u * 6 + 3, v * 6, 2.2, 3);
+      const turb = clamp01(0.55 + 1.5 * st + 0.7 * cl);
+      const prof = smooth(0.04, 0.12, r) * smooth(1, 0.72, r) * Math.min(2.0, 0.32 / Math.pow(r + 0.06, 0.9));
+      const al = clamp01(prof * (0.45 + 0.75 * turb) * 1.25);
+      const col = ramp(stops, r), b = 0.55 + 0.6 * turb;
+      const R = Math.min(255, col[0] * b), G = Math.min(255, col[1] * b), B = Math.min(255, col[2] * b);
+      d1[i] = R; d1[i + 1] = G; d1[i + 2] = B; d1[i + 3] = al * 255;
+      const gf = gapF(r * DR), edge = 1 + 0.5 * (1 - gf) * gf * 4;
+      d2[i] = Math.min(255, R * edge); d2[i + 1] = Math.min(255, G * edge); d2[i + 2] = Math.min(255, B * edge); d2[i + 3] = al * gf * 255;
+    }
+    await step(y / S);
+  }
+  g1.putImageData(i1, 0, 0); g2.putImageData(i2, 0, 0);
+  A.disk = c1; A.diskGap = c2; A.diskOff = cnv(S, S);
+}
+
+// The Sun's surface: bright center, darker orange edge, grainy texture.
+async function makeSun() {
+  const S = 220, h = S / 2, N = Perlin(91), c = cnv(S, S), g = c.getContext('2d'), id = g.createImageData(S, S), d = id.data;
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = (x + 0.5 - h) / h, v = (y + 0.5 - h) / h, r = Math.sqrt(u * u + v * v), a = clamp01((1 - r) * h + 0.5);
+      if (a <= 0) continue;
+      const q = Math.min(r, 0.999), mu = Math.sqrt(1 - q * q), i = (y * S + x) * 4;
+      const gran = 0.86 + 0.28 * clamp01(0.5 + 1.4 * N.fbm(u * 10, v * 10, mu * 10, 3));
+      const L = 0.3 + 0.7 * Math.pow(mu, 0.5);
+      d[i] = Math.min(255, 255 * gran); d[i + 1] = Math.min(255, lerp(140, 240, L) * gran); d[i + 2] = Math.min(255, lerp(30, 200, L * L) * gran); d[i + 3] = a * 255;
+    }
+    await step(y / S);
+  }
+  g.putImageData(id, 0, 0); A.sun = c;
+}
+
+// A rock, lit from the upper left. Options: lump (how lumpy), craters, icy, molten (glowing cracks).
+async function makeRock(S, seed, o) {
+  const N = Perlin(seed), rr = rng(seed + 1), c = cnv(S, S), g = c.getContext('2d'), id = g.createImageData(S, S), d = id.data, h = S / 2, R0 = h * 0.9;
+  let L = [-0.6, -0.5, 0.62]; const ll = Math.hypot(L[0], L[1], L[2]); L = L.map((x) => x / ll);
+  const cr = [];
+  for (let i = 0; i < (o.craters || 0) * 3 && cr.length < (o.craters || 0); i++) { const x = rr() * 2 - 1, y = rr() * 2 - 1; if (x * x + y * y > 0.8) continue; cr.push([x, y, Math.sqrt(1 - x * x - y * y), 0.08 + rr() * 0.2]); }
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const px = (x + 0.5 - h) / R0, py = (y + 0.5 - h) / R0, r = Math.sqrt(px * px + py * py), an = Math.atan2(py, px);
+      const edge = 1 - o.lump * clamp01(0.5 + 0.8 * N.fbm(Math.cos(an) * 1.2, Math.sin(an) * 1.2, 0.5, 3));
+      const a = clamp01((edge - r) * R0 + 0.5); if (a <= 0) continue;
+      const q = Math.min(r / edge, 0.999); let nx = px / edge, ny = py / edge, nz = Math.sqrt(Math.max(0, 1 - q * q));
+      const sx = nx, sy = ny, sz = nz, f = o.bump || 5;
+      nx += N.n3(sx * f + 17, sy * f, sz * f) * 0.4; ny += N.n3(sx * f, sy * f + 29, sz * f) * 0.4;
+      for (const k of cr) {
+        const dx = sx - k[0], dy = sy - k[1], dz = sz - k[2], dd = Math.sqrt(dx * dx + dy * dy + dz * dz) / k[3];
+        if (dd < 1) { nx -= dx / k[3] * 0.75; ny -= dy / k[3] * 0.75; }
+        else if (dd < 1.3) { const w = (1.3 - dd) / 0.3; nx += dx / k[3] * 0.35 * w; ny += dy / k[3] * 0.35 * w; }
+      }
+      const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      const lam = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+      const shade = 0.05 + 0.95 * Math.pow(lam, 1.1);
+      const vv = 0.72 + 0.56 * clamp01(0.5 + 1.2 * N.fbm(sx * 3, sy * 3, sz * 3, 3));
+      let col = o.icy ? [200, 216, 234] : [150, 134, 120];
+      col = [col[0] * vv * shade, col[1] * vv * shade, col[2] * vv * shade];
+      if (o.icy) { const sp = Math.pow(lam, 14) * 120; col = [col[0] + sp, col[1] + sp, col[2] + sp]; }
+      if (o.molten) {
+        const ridge = 1 - Math.abs(N.fbm(sx * 3.4 + 5, sy * 3.4, sz * 3.4, 3)) * 2.6;
+        const gl = smooth(0.8, 0.98, ridge) * o.molten * (0.5 + 0.4 * (1 - shade));
+        col = [col[0] + 255 * gl, col[1] + 110 * gl, col[2] + 30 * gl];
+      }
+      const i = (y * S + x) * 4; d[i] = Math.min(255, col[0]); d[i + 1] = Math.min(255, col[1]); d[i + 2] = Math.min(255, col[2]); d[i + 3] = a * 255;
+    }
+    await step(y / S);
+  }
+  g.putImageData(id, 0, 0); return c;
+}
+
+// Planet surfaces (unlit; the shadow is added while drawing so it always faces away from the Sun).
+const PAT = [
+  (u, v, z, lat, lon, N) => { const n = N.fbm(u * 3, v * 3, z * 3, 5), rr = 1 - Math.abs(N.fbm(u * 7 + 4, v * 7, z * 7, 3)) * 2.2; const s = clamp01(0.62 + 0.8 * n + 0.18 * (rr - 0.5)); return [170 * s, 160 * s, 150 * s]; },
+  (u, v, z, lat, lon, N) => { const tw = N.fbm(u * 1.6, v * 1.6, z * 1.6, 3); const b = Math.sin(lat * 4 + tw * 3); const s = 0.88 + 0.07 * b + 0.12 * N.fbm(u * 3, v * 6, z * 3, 3); return [242 * s, 212 * s, 152 * s]; },
+  (u, v, z, lat, lon, N) => {
+    const e = N.fbm(u * 1.6 + 0.3, v * 1.6, z * 1.6, 5) * 1.5; let col;
+    if (e > 0.05) { const dry = smooth(-0.1, 0.25, N.fbm(u * 3 + 7, v * 3, z * 3, 3) + 0.25 - Math.abs(Math.abs(lat) - 0.45)); col = mix([58, 98, 46], [168, 142, 92], dry); }
+    else col = mix([14, 44, 108], [34, 88, 160], smooth(-0.35, 0.05, e));
+    if (Math.abs(lat) > 1.12 + 0.08 * N.n3(u * 4, v * 4, z * 4)) col = [236, 242, 248];
+    const cl = smooth(0.0, 0.32, N.fbm(u * 2.4 + 11, v * 4, z * 2.4, 5) * 1.4); return mix(col, [246, 248, 252], cl * 0.85);
+  },
+  (u, v, z, lat, lon, N) => { const dd = N.fbm(u * 2.2, v * 2.2, z * 2.2, 5) * 1.4; let col = mix([198, 98, 58], [118, 56, 36], smooth(0, 0.3, dd)); const s = 0.9 + 0.2 * N.fbm(u * 6, v * 6, z * 6, 3); col = [col[0] * s, col[1] * s, col[2] * s]; if (lat > 1.22 || lat < -1.3) col = mix(col, [240, 236, 230], 0.9); return col; },
+  (u, v, z, lat, lon, N) => {
+    const tw = N.fbm(u * 2.5, v * 7, z * 2.5, 4), b = lat * 9 + tw * 1.8, s1 = 0.5 + 0.5 * Math.sin(b), s2 = Math.pow(0.5 + 0.5 * Math.sin(b * 0.47 + 1.3), 3);
+    let col = mix([238, 226, 206], [196, 150, 108], s1); col = mix(col, [146, 96, 64], s2 * 0.55);
+    const dx = (lon - 0.35) / 0.34, dy = (lat + 0.38) / 0.13, dd = dx * dx + dy * dy; if (dd < 1.4) col = mix(col, [206, 104, 70], Math.pow(clamp01(1 - dd / 1.4), 0.6) * 0.9);
+    return col;
+  },
+  (u, v, z, lat, lon, N) => { const b = lat * 8 + N.fbm(u * 2, v * 5, z * 2, 3) * 0.9, s = 0.5 + 0.5 * Math.sin(b); return mix([236, 216, 168], [204, 174, 118], s * 0.75); },
+  (u, v, z, lat, lon, N) => { const s = 0.96 + 0.05 * Math.sin(lat * 7) + 0.03 * N.fbm(u * 3, v * 5, z * 3, 2); return [168 * s, 222 * s, 232 * s]; },
+  (u, v, z, lat, lon, N) => {
+    const b = lat * 6 + N.fbm(u * 2, v * 5, z * 2, 3) * 1.1; let col = mix([72, 112, 222], [44, 78, 188], 0.5 + 0.5 * Math.sin(b));
+    const dx = (lon + 0.3) / 0.26, dy = (lat + 0.35) / 0.12, dd = dx * dx + dy * dy; if (dd < 1) col = mix(col, [28, 44, 128], (1 - dd) * 0.85);
+    return mix(col, [220, 232, 255], smooth(0.25, 0.45, N.fbm(u * 3 + 5, v * 9, z * 3, 3)) * 0.6);
+  },
+];
+async function makePlanet(k, S) {
+  const N = Perlin(200 + k * 13), c = cnv(S, S), g = c.getContext('2d'), id = g.createImageData(S, S), d = id.data, h = S / 2;
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      let u = (x + 0.5 - h) / h, v = (y + 0.5 - h) / h; const r = Math.sqrt(u * u + v * v), a = clamp01((1 - r) * h + 0.5);
+      if (a <= 0) continue;
+      if (r > 0.999) { u *= 0.999 / r; v *= 0.999 / r; }
+      const z = Math.sqrt(Math.max(0, 1 - u * u - v * v)), lat = Math.asin(-v), lon = Math.atan2(u, z);
+      const col = PAT[k](u, v, z, lat, lon, N), limb = k < 4 ? 0.42 + 0.58 * Math.pow(z, 0.35) : 0.3 + 0.7 * Math.pow(z, 0.55);
+      const i = (y * S + x) * 4; d[i] = Math.min(255, col[0] * limb); d[i + 1] = Math.min(255, col[1] * limb); d[i + 2] = Math.min(255, col[2] * limb); d[i + 3] = a * 255;
+    }
+    await step(y / S);
+  }
+  g.putImageData(id, 0, 0); return c;
+}
+
+// Particles: disk dust, asteroid belt, Kuiper belt, solar wind, infalling gas, floating motes.
+const P = {};
+function makeParticles() {
+  const r = rng(42), gauss = () => (r() + r() + r() + r() - 2) * 0.85;
+  P.dust = { inner: [[], [], [], []], outer: [[], [], [], []] };
+  for (let i = 0; i < 1150; i++) {
+    const rD = 48 + 552 * Math.pow(r(), 1.2), rc = rD * 0.43, zc = (r() * 2 - 1) * Math.sqrt(Math.max(0, 262 * 262 - rc * rc));
+    const p = { rD, rc, zc, th0: r() * TAU, zD: gauss() * 7 * (rD / 300), s: 1.3 + r() * 2.1, om: om(rD), q: r(), gf: gapF(rD) };
+    const lvl = Math.min(3, (Math.pow(r(), 1.6) * 4) | 0);
+    (rD < FROST ? P.dust.inner : P.dust.outer)[lvl].push(p);
+  }
+  P.belt = []; for (let i = 0; i < 320; i++) { const rr = 266 + r() * 36; P.belt.push({ r: rr, th0: r() * TAU, s: 1.4 + r() * 2, om: om(rr), q: r() }); }
+  P.kuip = []; for (let i = 0; i < 160; i++) { const rr = 574 + r() * 34; P.kuip.push({ r: rr, th0: r() * TAU, s: 1.2 + r() * 1.8, om: om(rr), q: r() }); }
+  P.wind = []; for (let i = 0; i < 120; i++) P.wind.push({ a: r() * TAU, v: 0.22 + r() * 0.22, p: r(), l: r(), b: 0.35 + r() * 0.65 });
+  P.inf = []; for (let i = 0; i < 180; i++) P.inf.push({ a: r() * TAU, p: r(), v: 0.08 + r() * 0.08, l: 18 + r() * 40, r0: 300 + r() * 280, b: 0.4 + r() * 0.6 });
+  P.motes = []; for (let i = 0; i < 230; i++) { const dpt = r(); P.motes.push({ x0: r() * 2000, y0: r() * H, v: 14 + dpt * 80, s: 1 + dpt * 3.6, b: 0.25 + dpt * 0.6, ph: r() * TAU }); }
+}
+
+async function buildAssets() {
+  const jobs = [
+    [0.06, makeStars], [0.24, makeNebula], [0.3, makeDisk], [0.05, makeSun],
+    [0.12, async () => {
+      A.rk0 = []; A.rk1 = []; A.rk2 = [];
+      for (let i = 0; i < 4; i++) A.rk0.push(await makeRock(44, 300 + i, { lump: 0.3, bump: 6 }));
+      for (let i = 0; i < 3; i++) A.rk1.push(await makeRock(72, 320 + i, { lump: 0.22, craters: 3, bump: 5 }));
+      for (let i = 0; i < 2; i++) A.rk2.push(await makeRock(140, 340 + i, { lump: 0.15, craters: 6, bump: 5 }));
+      A.molten = await makeRock(240, 361, { lump: 0.03, craters: 9, bump: 4, molten: 1 });
+      A.icy = await makeRock(64, 371, { lump: 0.12, icy: true, bump: 5 });
+    }],
+    [0.23, async () => { A.pl = []; for (let k = 0; k < 8; k++) A.pl.push(await makePlanet(k, k < 4 ? 112 : 160)); }],
+  ];
+  let done = 0;
+  for (const [w, fn] of jobs) { progBase = done; progSpan = w; await fn(); done += w; setProgress(done); }
+  makeParticles();
+}
+
+/* ---------------- Drawing helpers (all in 1920x1080 frame units) ---------------- */
+function glow(ctx, x, y, r, stops, a) {
+  if (a <= 0.003 || r <= 0) return;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r); for (const s of stops) g.addColorStop(s[0], s[1]);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+function stars(ctx, gt, a) {
+  ctx.globalAlpha = a == null ? 1 : a;
+  ctx.drawImage(A.stars, -40 + Math.sin(gt * 0.025) * 18, -24 + Math.cos(gt * 0.02) * 10, 2000, 1125);
+  ctx.globalAlpha = 1;
+}
+const nebRot = (gt) => 0.012 * gt;
+function drawNebula(ctx, size, rot, ga, da) {
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(rot);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.min(1, ga); ctx.drawImage(A.nebGlow, -size / 2, -size / 2, size, size);
+  ctx.rotate(2.1); ctx.globalAlpha = Math.min(1, ga) * 0.35; ctx.drawImage(A.nebGlow, -size * 0.42, -size * 0.42, size * 0.84, size * 0.84); ctx.rotate(-2.1);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = da; ctx.drawImage(A.nebDust, -size / 2, -size / 2, size, size);
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function nebPoint(uv, size, rot) {
+  const dx = (uv[0] - 0.5) * size, dy = (uv[1] - 0.5) * size, c = Math.cos(rot), s = Math.sin(rot);
+  return [CX + dx * c - dy * s, CY + dx * s + dy * c];
+}
+function drawSun(ctx, x, y, R, p, gt) {
+  if (p <= 0.01) return;
+  glow(ctx, x, y, R * 10, [[0, 'rgba(255,190,110,.5)'], [0.1, 'rgba(255,160,80,.24)'], [0.35, 'rgba(255,120,50,.07)'], [1, 'rgba(255,100,40,0)']], p);
+  ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = p;
+  for (let k = 0; k < 14; k++) {
+    const a = k / 14 * TAU + gt * 0.02 + ((k * 37) % 7) * 0.05, L = R * (2.4 + 1.1 * Math.sin(k * 2.3 + gt * 0.7)), wd = R * 0.13;
+    ctx.rotate(a);
+    const gr = ctx.createLinearGradient(R * 0.6, 0, L, 0); gr.addColorStop(0, 'rgba(255,230,180,.16)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(R * 0.6, -wd); ctx.lineTo(L, 0); ctx.lineTo(R * 0.6, wd); ctx.closePath(); ctx.fill();
+    ctx.rotate(-a);
+  }
+  ctx.restore();
+  ctx.globalAlpha = p; ctx.drawImage(A.sun, x - R, y - R, 2 * R, 2 * R); ctx.globalAlpha = 1;
+  glow(ctx, x, y, R * 2.3, [[0, 'rgba(255,250,230,.55)'], [0.42, 'rgba(255,225,160,.3)'], [1, 'rgba(255,190,110,0)']], p);
+}
+function protoGlow(ctx, p) {
+  if (p <= 0.01) return;
+  glow(ctx, CX, CY, 260, [[0, 'rgba(255,150,70,.85)'], [0.16, 'rgba(230,90,40,.5)'], [0.5, 'rgba(150,40,30,.14)'], [1, 'rgba(80,20,20,0)']], p);
+  glow(ctx, CX, CY, 46, [[0, 'rgba(255,225,180,1)'], [1, 'rgba(255,120,60,0)']], p);
+}
+// The disk, tilted (cosI squashes it) and turning. gap 0..1 crossfades to the version with gaps; hole clears it from the middle out.
+function drawDisk(ctx, cosI, rot, o) {
+  let img = A.disk;
+  const dr = o.dr || DR;
+  if ((o.gap || 0) > 0 || (o.hole || 0) > 0 || (o.temp || 0) > 0) {
+    const off = A.diskOff, g = off.getContext('2d'), S = off.width;
+    g.globalCompositeOperation = 'copy'; g.globalAlpha = 1 - (o.gap || 0); g.drawImage(A.disk, 0, 0);
+    if (o.gap > 0) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = o.gap; g.drawImage(A.diskGap, 0, 0); }
+    if (o.temp > 0) { // warm tint inside the frost line, cold blue outside, only where there is disk
+      const f = FROST / DR, gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+      gr.addColorStop(0, 'rgba(255,120,50,.5)'); gr.addColorStop(f - 0.03, 'rgba(255,140,60,.32)'); gr.addColorStop(f + 0.03, 'rgba(80,160,255,.55)'); gr.addColorStop(1, 'rgba(70,130,255,.62)');
+      g.globalCompositeOperation = 'source-atop'; g.globalAlpha = o.temp; g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    }
+    if (o.hole > 0) {
+      const r0 = o.hole / DR * S / 2, gr = g.createRadialGradient(S / 2, S / 2, Math.max(0, r0 - S * 0.06), S / 2, S / 2, r0 + S * 0.1);
+      gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; img = off;
+  }
+  ctx.save(); ctx.translate(CX, CY); ctx.scale(1, cosI); ctx.rotate(rot);
+  ctx.globalAlpha = o.disk; ctx.drawImage(img, -dr, -dr, 2 * dr, 2 * dr);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = o.disk * 0.2; ctx.drawImage(img, -dr, -dr, 2 * dr, 2 * dr);
+  ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+function inPlane(ctx, cosI, fn) { ctx.save(); ctx.translate(CX, CY); ctx.scale(1, cosI); fn(); ctx.restore(); }
+function dustPass(ctx, list, col, alpha, T, cosI, sinI, f, gap, hole) {
+  if (alpha <= 0.01) return;
+  ctx.fillStyle = col; ctx.globalAlpha = Math.min(1, alpha);
+  for (const p of list) {
+    if (gap > 0 && p.gf < gap * p.q) continue;
+    if (hole > 0 && p.rD < hole + 90 * p.q) continue;
+    const r = p.rc + (p.rD - p.rc) * f, z = p.zc + (p.zD - p.zc) * f, th = p.th0 - p.om * T;
+    const x = CX + r * Math.cos(th), y = CY + r * Math.sin(th) * cosI - z * sinI;
+    ctx.fillRect(x - p.s * 0.5, y - p.s * 0.5, p.s, p.s);
+  }
+}
+const DUSTA = [0.2, 0.36, 0.56, 0.85];
+function drawDust(ctx, T, cosI, sinI, o) {
+  const f = o.flat == null ? 1 : o.flat, ice = o.ice || 0, a = o.dust;
+  ctx.globalCompositeOperation = 'lighter';
+  for (let l = 0; l < 4; l++) {
+    dustPass(ctx, P.dust.inner[l], 'rgb(255,196,140)', DUSTA[l] * a, T, cosI, sinI, f, o.gap || 0, o.hole || 0);
+    dustPass(ctx, P.dust.outer[l], 'rgb(255,196,140)', DUSTA[l] * a * (1 - ice), T, cosI, sinI, f, o.gap || 0, o.hole || 0);
+    dustPass(ctx, P.dust.outer[l], 'rgb(178,222,255)', DUSTA[l] * a * ice * 1.1, T, cosI, sinI, f, o.gap || 0, o.hole || 0);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+function drawRing(ctx, list, col, a, T, cosI) {
+  if (a <= 0.01) return;
+  ctx.fillStyle = col; ctx.globalAlpha = a;
+  for (const p of list) { const th = p.th0 - p.om * T, x = CX + p.r * Math.cos(th), y = CY + p.r * Math.sin(th) * cosI; ctx.fillRect(x - p.s / 2, y - p.s / 2, p.s, p.s); }
+  ctx.globalAlpha = 1;
+}
+let T3 = 0, T7 = 0, T8 = 0, S3L = 8;
+// Spin clock for the disk: starts slow in step 3 and speeds up, like a skater pulling in their arms.
+function spinT(gt) { const x = gt - T3, L = S3L; if (x <= 0) return 0.15 * x; if (x < L) return 0.15 * x + 0.425 * x * x / L; return 0.575 * L + (x - L); }
+function planetPos(k, gt, cosI) {
+  const r = ORB[k], th = PTH0[k] - om(r) * (gt - T7);
+  return { k, r, th, x: CX + r * Math.cos(th), y: CY + r * Math.sin(th) * cosI, far: Math.sin(th) < 0 };
+}
+function shadePlanet(ctx, x, y, rad, a) {
+  const dx = x - CX, dy = y - CY, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const g = ctx.createLinearGradient(x - ux * rad, y - uy * rad, x + ux * rad, y + uy * rad);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.42, 'rgba(0,0,0,.04)'); g.addColorStop(0.6, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,.9)');
+  ctx.globalAlpha = a; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad + 0.5, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+}
+function sprite(ctx, img, x, y, r, a) { if (a <= 0.01) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(img, x - r, y - r, 2 * r, 2 * r); ctx.globalAlpha = 1; }
+function satRings(ctx, x, y, rad, a, front, cosI) {
+  if (a <= 0.01) return;
+  const tilt = Math.max(0.12, Math.min(0.45, cosI * 0.75));
+  const bands = [[1.22, 1.5, '170,150,120', 0.35], [1.53, 1.95, '226,206,166', 0.85], [2.02, 2.3, '204,188,152', 0.6]];
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.12); ctx.scale(1, tilt);
+  for (const b of bands) {
+    ctx.beginPath(); ctx.lineWidth = (b[1] - b[0]) * rad; ctx.strokeStyle = 'rgba(' + b[2] + ',' + (b[3] * a) + ')';
+    const rm = (b[0] + b[1]) / 2 * rad; if (front) ctx.arc(0, 0, rm, 0, Math.PI); else ctx.arc(0, 0, rm, Math.PI, TAU); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawPlanet(ctx, p, o, cosI) {
+  const k = p.k, pa = o.pa == null ? 1 : o.pa, q = o.final == null ? 1 : o.final;
+  if (k < 4) {
+    const rad = PR[k] * lerp(0.55, 1, o.grow ? o.grow[k] : 1);
+    if (q < 1) { glow(ctx, p.x, p.y, rad * 2.2, [[0, 'rgba(255,130,60,.35)'], [1, 'rgba(255,90,30,0)']], (1 - q) * pa); sprite(ctx, A.molten, p.x, p.y, rad * 1.12, (1 - q) * pa); }
+    if (q > 0) { sprite(ctx, A.pl[k], p.x, p.y, rad, q * pa); shadePlanet(ctx, p.x, p.y, rad, q * pa); }
+    p.rad = rad;
+  } else {
+    const G = o.grow ? o.grow[k] : 1, rad = lerp(9, PR[k], G);
+    if (G < 1) sprite(ctx, A.icy, p.x, p.y, 10, (1 - G) * pa);
+    if (G > 0) {
+      const warm = k < 6;
+      glow(ctx, p.x, p.y, rad * 2.6, [[0, warm ? 'rgba(255,214,170,.4)' : 'rgba(170,215,255,.4)'], [1, 'rgba(0,0,0,0)']], pa * (G * (1 - G) * 3.2 + 0.06));
+      if (k === 5) satRings(ctx, p.x, p.y, rad, (o.rings || 0) * G * pa, false, cosI);
+      sprite(ctx, A.pl[k], p.x, p.y, rad, G * pa); shadePlanet(ctx, p.x, p.y, rad, G * pa);
+      if (k === 5) satRings(ctx, p.x, p.y, rad, (o.rings || 0) * G * pa, true, cosI);
+    }
+    p.rad = Math.max(rad, 10);
+  }
+}
+function chevron(ctx, x, y, dx, dy, s) {
+  const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L; const px = -dy, py = dx;
+  ctx.beginPath(); ctx.moveTo(x - dx * s + px * s * 0.75, y - dy * s + py * s * 0.75); ctx.lineTo(x, y); ctx.lineTo(x - dx * s - px * s * 0.75, y - dy * s - py * s * 0.75); ctx.stroke();
+}
+function cometPos(gt, cosI) {
+  const nu = 2.35 + 0.012 * (gt - T8), e = 0.45, a = 430, r = a * (1 - e * e) / (1 + e * Math.cos(nu)), ang = nu + 0.95;
+  return [CX + r * Math.cos(ang), CY + r * Math.sin(ang) * cosI];
+}
+function drawComet(ctx, gt, cosI, a) {
+  if (a <= 0.01) return;
+  const [x, y] = cometPos(gt, cosI), dx = x - CX, dy = y - CY, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, len = 110;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(x, y, x + ux * len, y + uy * len); g.addColorStop(0, 'rgba(200,230,255,' + (0.7 * a) + ')'); g.addColorStop(1, 'rgba(200,230,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - uy * 5, y + ux * 5); ctx.lineTo(x + ux * len - uy * 16, y + uy * len + ux * 16); ctx.lineTo(x + ux * len + uy * 16, y + uy * len - ux * 16); ctx.lineTo(x + uy * 5, y - ux * 5); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  glow(ctx, x, y, 16, [[0, 'rgba(235,248,255,1)'], [0.3, 'rgba(180,220,255,.5)'], [1, 'rgba(150,200,255,0)']], a);
+}
+function drawWind(ctx, gt, cosI, a) {
+  if (a <= 0.01) return;
+  const ys = 0.45 + 0.55 * cosI;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgb(255,232,190)'; ctx.lineCap = 'round'; ctx.lineWidth = 2.4;
+  for (const w of P.wind) {
+    const ph = (gt * w.v + w.p) % 1, r = 70 + ph * 760, len = 40 + w.l * 90, ca = Math.cos(w.a), sa = Math.sin(w.a) * ys;
+    ctx.globalAlpha = a * Math.sin(Math.PI * ph) * w.b * 0.36;
+    ctx.beginPath(); ctx.moveTo(CX + ca * r, CY + sa * r); ctx.lineTo(CX + ca * (r + len), CY + sa * (r + len)); ctx.stroke();
+  }
+  ctx.restore();
+}
+function label(ctx, text, x, y, a, size) {
+  if (a <= 0.01) return;
+  ctx.font = '600 ' + (size || 24) + 'px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = a;
+  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineJoin = 'round'; ctx.strokeText(text, x, y);
+  ctx.fillStyle = '#fff'; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
+}
+
+/* One drawing of the disk / solar system, used by steps 3 to 10. Options say what to show. */
+function drawWide(ctx, gt, o) {
+  const cosI = o.cosI, sinI = Math.sqrt(Math.max(0, 1 - cosI * cosI)), T = spinT(gt);
+  if (o.disk > 0.01) drawDisk(ctx, cosI, -0.08 * T, o);
+  if (o.lit > 0) inPlane(ctx, cosI, () => glow(ctx, 0, 0, 620, [[0, 'rgba(255,220,160,.22)'], [0.3, 'rgba(255,170,90,.08)'], [1, 'rgba(0,0,0,0)']], o.lit));
+  if (o.frost > 0) {
+    ctx.save(); ctx.globalAlpha = o.frost; ctx.strokeStyle = 'rgba(190,232,255,.95)'; ctx.lineWidth = 4; ctx.setLineDash([16, 12]); ctx.lineDashOffset = -gt * 14;
+    ctx.beginPath(); ctx.ellipse(CX, CY, FROST, FROST * cosI, 0, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  if (o.orbits > 0) {
+    ctx.save(); ctx.globalAlpha = o.orbits; ctx.strokeStyle = 'rgba(200,215,255,.22)'; ctx.lineWidth = 2;
+    for (const r of ORB) { ctx.beginPath(); ctx.ellipse(CX, CY, r, Math.max(0.5, r * cosI), 0, 0, TAU); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (o.dust > 0) drawDust(ctx, T, cosI, sinI, o);
+  if (o.belt > 0) drawRing(ctx, P.belt, 'rgb(186,172,156)', o.belt * 0.85, gt - T7, cosI);
+  if (o.kuiper > 0) drawRing(ctx, P.kuip, 'rgb(176,214,255)', o.kuiper * 0.7, gt - T7, cosI);
+  let pl = null;
+  if (o.planets) { pl = []; for (let k = 0; k < 8; k++) pl.push(planetPos(k, gt, cosI)); }
+  if (pl) for (const p of pl) if (p.far) drawPlanet(ctx, p, o, cosI);
+  if (o.proto > 0) protoGlow(ctx, o.proto);
+  if (o.sun > 0) drawSun(ctx, CX, CY, o.sunR || 44, o.sun, gt);
+  if (pl) for (const p of pl) if (!p.far) drawPlanet(ctx, p, o, cosI);
+  if (o.comet > 0) drawComet(ctx, gt, cosI, o.comet);
+  if (o.wind > 0) drawWind(ctx, gt, cosI, o.wind);
+  if (pl && o.chev > 0) {
+    ctx.save(); ctx.strokeStyle = '#8fd3ff'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = o.chev * 0.9;
+    for (const p of pl) {
+      const th = p.th + (30 + p.rad * (p.k === 5 ? 2.3 : 1)) / p.r, x = CX + p.r * Math.cos(th), y = CY + p.r * Math.sin(th) * cosI;
+      chevron(ctx, x, y, p.r * Math.sin(th), -p.r * Math.cos(th) * cosI, 10);
+      if (p.k === 2) p.chev = [x, y];
+    }
+    ctx.restore();
+  }
+  if (pl && o.labels > 0) placeLabels(ctx, pl, o.labels);
+  return pl;
+}
+// Planet names: try below, above, right, then left, so names do not land on each other or on a planet.
+function placeLabels(ctx, pl, a) {
+  ctx.font = '600 23px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif';
+  const placed = [], hit = (b, c) => !(b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3]);
+  const discs = pl.map((p) => { const r = p.rad * (p.k === 5 ? 2.3 : 1); return [p.x - r, p.y - p.rad, p.x + r, p.y + p.rad]; }).concat([[CX - 50, CY - 50, CX + 50, CY + 50]]);
+  for (const p of pl) {
+    const w = ctx.measureText(PN[p.k]).width + 10, h = 26, rx = p.rad * (p.k === 5 ? 2.3 : 1);
+    const cands = [[p.x, p.y + p.rad + 20], [p.x, p.y - p.rad - 18], [p.x + rx + w / 2 + 6, p.y], [p.x - rx - w / 2 - 6, p.y]];
+    let pick = cands[0];
+    for (const c of cands) { const b = [c[0] - w / 2, c[1] - h / 2, c[0] + w / 2, c[1] + h / 2]; if (!placed.some((q) => hit(b, q)) && !discs.some((q) => hit(b, q))) { pick = c; break; } }
+    placed.push([pick[0] - w / 2, pick[1] - h / 2, pick[0] + w / 2, pick[1] + h / 2]);
+    label(ctx, PN[p.k], pick[0], pick[1], a, 23);
+  }
+}
+
+/* ---------------- Callouts (from the Play-Doh animation): a bubble, a dotted line and a ring ---------------- */
+function callPtr(cls) {
+  return '<g class="' + cls + '" style="opacity:0"><path class="' + cls + '-line" style="fill:none;stroke:#8fd3ff;stroke-width:6;stroke-linecap:round;stroke-dasharray:2 13"/>' +
+    '<circle class="' + cls + '-ring" r="24" vector-effect="non-scaling-stroke" style="fill:none;stroke:#8fd3ff;stroke-width:5"/></g>';
+}
+function clampB(x, y) { return [Math.max(260, Math.min(1010, x)), Math.max(70, Math.min(1010, y))]; }
+function bubbleFor(p, d) { let vx = p[0] - CX, vy = p[1] - CY, L = Math.hypot(vx, vy); if (L < 30) { vx = 0.3; vy = -1; L = Math.hypot(vx, vy); } return clampB(p[0] + vx / L * d, p[1] + vy / L * d); }
+function showCall(c, t, t0, t1, b, p, R) {
+  const d = eo(seg(t, t0 + 0.15, t0 + 0.6)), o = eo(seg(t, t0, t0 + 0.25)) * (1 - ei(seg(t, t1 - 0.35, t1)));
+  const s = 0.7 + 0.3 * eob(seg(t, t0, t0 + 0.45), 1.7);
+  c.box.style.transform = 'translate(' + b[0].toFixed(1) + 'px,' + b[1].toFixed(1) + 'px) translate(-50%,-50%) scale(' + s.toFixed(3) + ')';
+  c.box.style.opacity = o;
+  const dx = p[0] - b[0], dy = p[1] - b[1], L = Math.hypot(dx, dy) || 1, ex = p[0] - dx / L * (R + 6), ey = p[1] - dy / L * (R + 6);
+  c.line.setAttribute('d', 'M' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ' L' + (b[0] + (ex - b[0]) * d).toFixed(1) + ' ' + (b[1] + (ey - b[1]) * d).toFixed(1));
+  c.ring.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') scale(' + (R / 24 * Math.max(0.01, d) * (1 + 0.06 * Math.sin(t * 4))).toFixed(3) + ')');
+  c.g.style.opacity = o;
+}
+function place(el, x, y, a) { el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)'; el.style.opacity = a; }
+function fadeIn(el, t, t0) { if (!el) return; const a = eo(seg(t, t0, t0 + 0.6)); el.style.opacity = a; el.style.transform = 'translateX(' + lerp(28, 0, a).toFixed(1) + 'px)'; }
+function fadeFromRight(el, t, t0) {
+  if (!el._words) {
+    const words = el.textContent.split(' '); el.textContent = '';
+    el._words = words.map((w, i) => { const s = document.createElement('span'); s.textContent = w; s.style.display = 'inline-block'; el.appendChild(s); if (i < words.length - 1) el.appendChild(document.createTextNode(' ')); return s; });
+  }
+  el._words.forEach((s, i) => { const q = eo(seg(t, t0 + i * 0.09, t0 + i * 0.09 + 0.5)); s.style.opacity = q; s.style.transform = 'translateX(' + ((1 - q) * 30).toFixed(1) + 'px)'; });
+}
+
+/* ---------------- The steps ---------------- */
+const SC = [];
+function scene(o) { SC.push(o); }
+
+scene({
+  id: 'open', label: 'Start', dur: 6,
+  words: { big: true, line: 'How the Solar System Formed', sub: 'The nebular theory', note: 'About 4.6 billion years ago, there was no Sun and no planets. Just a huge cloud of gas and dust.' },
+  subT: 0.9, noteT: 2.0,
+  draw(ctx, t, gt) { stars(ctx, gt); drawNebula(ctx, lerp(760, 900, eio(t / 6)), nebRot(gt), 0.95, 0.95); },
+});
+
+scene({
+  id: 'nebula', label: '1. The nebula', dur: 10,
+  words: { tag: 'Step 1', line: 'It starts as a giant cloud of gas and dust.', sub: 'Scientists call it the solar nebula.', note: 'The gas is mostly hydrogen and helium. The dust has heavier elements, like iron, silicon, and carbon, made inside older stars.' },
+  subT: 1.6, noteT: 5.0,
+  calls: ['Gas: hydrogen and helium', 'Dust: heavier elements'],
+  draw(ctx, t, gt) { stars(ctx, gt); this.sz = lerp(900, 1100, eio(t / 10)); this.rot = nebRot(gt); drawNebula(ctx, this.sz, this.rot, 0.95, 0.95); },
+  dom(t) {
+    const a = nebPoint(A.nebHi, this.sz, this.rot), b = nebPoint(A.nebLo, this.sz, this.rot);
+    showCall(this.c[0], t, 2.4, 9.8, bubbleFor(a, 240), a, 34);
+    showCall(this.c[1], t, 4.6, 9.8, bubbleFor(b, 240), b, 34);
+  },
+});
+
+const SHOCK = [1500, -250];
+const shockR = (t) => lerp(150, 2300, seg(t, 0.3, 6.0));
+scene({
+  id: 'collapse', label: '2. Collapse', dur: 10,
+  words: { tag: 'Step 2', line: 'Gravity pulls the cloud inward.', sub: 'A shock wave from a nearby exploding star (a supernova) may have started the collapse.', note: 'As the cloud shrinks, matter piles up in the middle and the center heats up.' },
+  subT: 1.2, noteT: 5.4,
+  calls: ['Shock wave', 'Center heats up'],
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    const comp = eio(seg(t, 2.8, 9.6)), Rs = shockR(t), fade = 1 - seg(t, 4.6, 6.0);
+    if (fade > 0) {
+      const g = ctx.createRadialGradient(SHOCK[0], SHOCK[1], Math.max(0, Rs - 150), SHOCK[0], SHOCK[1], Rs + 30);
+      g.addColorStop(0, 'rgba(120,200,255,0)'); g.addColorStop(0.7, 'rgba(120,200,255,.08)'); g.addColorStop(0.93, 'rgba(215,240,255,.5)'); g.addColorStop(1, 'rgba(215,240,255,0)');
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * seg(t, 0.3, 1.0); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    drawNebula(ctx, lerp(1100, 540, comp), nebRot(gt), 0.95 + 0.35 * comp, 0.95);
+    const ia = seg(t, 3, 4.5);
+    if (ia > 0) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgb(255,205,160)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      for (const p of P.inf) {
+        const ph = (t * p.v + p.p) % 1, rr = lerp(p.r0 * lerp(1, 0.6, comp), 30, ph), a = p.a + 0.5 * ph;
+        ctx.globalAlpha = ia * p.b * Math.sin(Math.PI * ph) * 0.42;
+        ctx.beginPath(); ctx.moveTo(CX + Math.cos(a) * (rr + p.l), CY + Math.sin(a) * (rr + p.l)); ctx.lineTo(CX + Math.cos(a + 0.04) * rr, CY + Math.sin(a + 0.04) * rr); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    glow(ctx, CX, CY, lerp(40, 190, comp), [[0, 'rgba(255,170,90,.95)'], [0.25, 'rgba(240,100,50,.5)'], [1, 'rgba(120,30,20,0)']], comp);
+  },
+  dom(t) {
+    const d = [-0.9, 0.44], L = Math.hypot(d[0], d[1]), Rs = shockR(t), p = [SHOCK[0] + d[0] / L * Rs, SHOCK[1] + d[1] / L * Rs];
+    showCall(this.c[0], t, 1.9, 4.2, [900, 360], p, 30);
+    showCall(this.c[1], t, 6.0, 9.8, [880, 840], [CX, CY], 60);
+  },
+});
+
+scene({
+  id: 'spin', label: '3. Spin and flatten', dur: 11,
+  words: { tag: 'Step 3', size: 56, line: 'It spins faster and flattens into a disk.', sub: 'Like a figure skater pulling in their arms, a shrinking cloud spins faster.', note: 'The hot center is the protosun. The flat, spinning cloud around it is the protoplanetary disk.' },
+  subT: 1.6, noteT: 6.4,
+  calls: ['Spinning faster', 'Protosun'],
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    const f = eio(seg(t, 1, 8)), sp = spinT(gt), cosI = 0.31;
+    drawNebula(ctx, lerp(540, 400, f), nebRot(gt) + 0.3 * Math.max(0, sp), 1.3 * (1 - eo(seg(t, 0.4, 6))), 0.95 * (1 - eo(seg(t, 0.4, 5))));
+    const rx = lerp(260, 560, f), ry = lerp(260, 60, f);
+    ctx.save(); ctx.translate(CX, CY); ctx.scale(1, ry / rx); glow(ctx, 0, 0, rx, [[0, 'rgba(255,170,110,.32)'], [0.5, 'rgba(200,110,80,.1)'], [1, 'rgba(0,0,0,0)']], 1 - 0.5 * f); ctx.restore();
+    drawWide(ctx, gt, { cosI, disk: eo(seg(t, 1.2, 7)) * 0.95, dr: lerp(260, DR, f), flat: f, dust: eo(seg(t, 0, 1)), proto: lerp(0.55, 0.85, f) });
+    const aa = pulse(t, 2.0, 2.6, 9.8, 10.8);
+    if (aa > 0) {
+      const R = 560;
+      ctx.save(); ctx.globalAlpha = aa; ctx.strokeStyle = '#8fd3ff'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.setLineDash([24, 18]); ctx.lineDashOffset = -sp * 70;
+      ctx.beginPath(); ctx.ellipse(CX, CY, R, R * cosI, 0, 2.62, 0.5, true); ctx.stroke(); ctx.setLineDash([]);
+      const ea = 0.5, x = CX + R * Math.cos(ea), y = CY + R * Math.sin(ea) * cosI, dx = Math.sin(ea), dy = -Math.cos(ea) * cosI, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      ctx.fillStyle = '#8fd3ff'; ctx.beginPath(); ctx.moveTo(x + ux * 30, y + uy * 30); ctx.lineTo(x - uy * 18 - ux * 6, y + ux * 18 - uy * 6); ctx.lineTo(x + uy * 18 - ux * 6, y - ux * 18 - uy * 6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  },
+  dom(t) {
+    showCall(this.c[0], t, 2.6, 6.4, [CX + 120, CY + 400], [CX, CY + 560 * 0.31], 30);
+    showCall(this.c[1], t, 7.2, 10.8, [CX - 60, CY - 300], [CX, CY], 50);
+  },
+});
+
+scene({
+  id: 'ignite', label: '4. The Sun ignites', dur: 9,
+  words: { tag: 'Step 4', size: 56, line: 'The center gets hot enough for nuclear fusion.', sub: 'Hydrogen fuses into helium and releases huge amounts of energy. The Sun becomes a star.', count: { label: 'Core temperature', num: '10', unit: 'million °C' }, note: 'The Sun ends up with about 99.8% of all the mass in the solar system.' },
+  subT: 4.2, countT: 0.4, noteT: 5.8,
+  calls: ['A star is born'],
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    const ign = 3.6, pw = eo(seg(t, ign, ign + 1.0));
+    drawWide(ctx, gt, { cosI: 0.31, disk: 0.95, dust: 1, proto: (0.85 + 0.5 * seg(t, 0, ign)) * (1 - seg(t, ign, ign + 0.8)), sun: pw, sunR: 48, lit: pw });
+    const fl = seg(t, ign - 0.1, ign + 1.7);
+    if (fl > 0 && fl < 1) {
+      glow(ctx, CX, CY, lerp(80, 1300, eo(fl)), [[0, 'rgba(255,255,245,.95)'], [0.2, 'rgba(255,230,180,.45)'], [1, 'rgba(255,200,140,0)']], Math.pow(1 - fl, 1.5));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - fl) * 0.6; ctx.strokeStyle = 'rgb(255,240,210)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(CX, CY, lerp(50, 1000, eo(fl)), 0, TAU); ctx.stroke(); ctx.restore();
+    }
+  },
+  dom(t) {
+    const n = this.el.num;
+    n.textContent = String(Math.round(lerp(1, 10, eio(seg(t, 0.6, 3.6)))));
+    showCall(this.c[0], t, 4.8, 8.8, [CX + 200, CY - 290], [CX, CY], 64);
+  },
+});
+
+scene({
+  id: 'frost', label: '5. The frost line', dur: 11,
+  words: { tag: 'Step 5', line: 'Hot near the Sun. Cold far away.', sub: 'Past the frost line, it is cold enough for water and other ices to freeze.', note: 'Inside the line, only rock and metal stay solid. Outside, ice adds a lot more solid material to build planets with.' },
+  subT: 1.6, noteT: 6.0,
+  calls: ['Frost line'],
+  chips: [['Rock and metal', 'hot'], ['Rock, metal, and ice', 'cold']],
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    this.ci = lerp(0.31, 0.5, eio(seg(t, 0, 3)));
+    drawWide(ctx, gt, { cosI: this.ci, disk: 0.95, dust: 1, sun: 1, sunR: 48, lit: 1, temp: eo(seg(t, 2.6, 4.2)), frost: eo(seg(t, 3, 4)), ice: eo(seg(t, 4.6, 6.6)) });
+  },
+  dom(t) {
+    const ci = this.ci, a = eo(seg(t, 5.2, 5.8));
+    place(this.ch[0], CX, CY + 175 * ci + 6, a);
+    place(this.ch[1], CX, CY + 445 * ci, eo(seg(t, 5.6, 6.2)));
+    const fa = 3.49, p = [CX + FROST * Math.cos(fa), CY + FROST * Math.sin(fa) * ci];
+    showCall(this.c[0], t, 3.2, 10.8, [330, 250], p, 26);
+  },
+});
+
+scene({
+  id: 'accrete', label: '6. Accretion', dur: 12,
+  words: { tag: 'Step 6', line: 'Dust sticks together and grows.', sub: 'Dust → pebbles → planetesimals → protoplanets', count: { label: 'Objects', num: '64' }, note: 'This is accretion, like your Play-Doh model. Bigger objects have more gravity, so they pull in even more.' },
+  subT: 1.4, countT: 1.8, noteT: 6.2,
+  calls: ['Pieces stick together', 'Protoplanet'],
+  sizetag: true,
+  init() {
+    const R = rng(61), C = [600, 545];
+    this.C = C; this.L2 = []; this.L1 = []; this.L0 = [];
+    for (let j = 0; j < 4; j++) {
+      const a = 0.5 + j * TAU / 4 + (R() - 0.5) * 0.6, d = 175 + R() * 40;
+      const p2 = { x: C[0] + Math.cos(a) * d * 1.15, y: C[1] + Math.sin(a) * d * 0.85, img: A.rk2[j % 2], s: 0.9 + R() * 0.2 }; this.L2.push(p2);
+      for (let k = 0; k < 4; k++) {
+        const b = a + (k - 1.5) * 1.25 + (R() - 0.5) * 0.5, e = 74 + R() * 22;
+        const p1 = { x: p2.x + Math.cos(b) * e, y: p2.y + Math.sin(b) * e, par: p2, img: A.rk1[(j * 4 + k) % 3], s: 0.85 + R() * 0.3 }; this.L1.push(p1);
+        for (let l = 0; l < 4; l++) { const c = R() * TAU, f = 46 + R() * 44; this.L0.push({ x: p1.x + Math.cos(c) * f, y: p1.y + Math.sin(c) * f * 0.85, par: p1, img: A.rk0[(R() * 4) | 0], s: 0.75 + R() * 0.5 }); }
+      }
+    }
+    this.pin = this.L1.reduce((a, b) => b.y < a.y ? b : a);
+  },
+  gp(x, y, t) { const a = -0.03 * t, Z = lerp(1, 1.1, t / 12), C = this.C, dx = (x - C[0]) * Z, dy = (y - C[1]) * Z; return [C[0] + dx * Math.cos(a) - dy * Math.sin(a), C[1] + dx * Math.sin(a) + dy * Math.cos(a)]; },
+  conv(o, tx, ty, m) { const sw = -0.9 * (1 - m), dx = (o.x - tx) * (1 - m), dy = (o.y - ty) * (1 - m); return [tx + dx * Math.cos(sw) - dy * Math.sin(sw), ty + dx * Math.sin(sw) + dy * Math.cos(sw)]; },
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    const zt = eio(seg(t, 0, 1.6));
+    if (t < 1.7) {
+      const Z = Math.pow(8, zt);
+      ctx.save(); ctx.translate(620, 540); ctx.scale(Z, Z); ctx.translate(-CX, -(CY + 196 * 0.5));
+      drawWide(ctx, gt, { cosI: 0.5, disk: 0.95, dust: 1 - seg(t, 0, 0.45), sun: 1, sunR: 48, lit: 1, temp: 1 - seg(t, 0, 0.8), frost: 1 - seg(t, 0, 0.6), ice: 1 });
+      ctx.restore();
+    }
+    const ca = seg(t, 0.8, 1.7);
+    if (ca > 0) {
+      const S = A.disk.width, sw = S * 0.07, sh = sw * 9 / 16, sx = S / 2 - sw / 2 + t * S * 0.0012, sy = S / 2 + S * 0.14 - sh / 2;
+      ctx.globalAlpha = ca; ctx.fillStyle = '#07050a'; ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = ca * 0.75; ctx.imageSmoothingEnabled = true; ctx.drawImage(A.disk, sx, sy, sw, sh, 0, 0, W, H);
+      ctx.globalAlpha = ca; ctx.fillStyle = 'rgba(5,3,9,.68)'; ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = ca * 0.55; ctx.drawImage(A.nebDust, -300 + t * 14, -260, 1800, 1600); ctx.globalAlpha = 1;
+      glow(ctx, -260, 380, 1500, [[0, 'rgba(255,190,120,.22)'], [1, 'rgba(255,150,80,0)']], ca);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgb(255,214,170)';
+      for (const m of P.motes) { const x = ((m.x0 + m.v * t) % 2040) - 60, y = m.y0 + 8 * Math.sin(t * 0.5 + m.ph); ctx.globalAlpha = ca * m.b * 0.6; ctx.fillRect(x, y, m.s, m.s); }
+      ctx.restore(); ctx.globalAlpha = 1;
+      const m1 = eio(seg(t, 2.0, 4.4)), m2 = eio(seg(t, 5.2, 7.4)), m3 = eio(seg(t, 8.2, 10.2));
+      const a0 = ca * seg(t, 0.9, 1.8) * (1 - seg(t, 4.15, 4.55)), a1 = seg(t, 4.1, 4.5) * (1 - seg(t, 7.15, 7.55)), a2 = seg(t, 7.1, 7.5) * (1 - seg(t, 9.95, 10.35)), a3 = seg(t, 9.9, 10.4);
+      if (a0 > 0) for (const o of this.L0) { const q = this.conv(o, o.par.x, o.par.y, m1), p = this.gp(q[0], q[1], t); sprite(ctx, o.img, p[0], p[1], 11 * o.s, a0); }
+      if (a1 > 0) for (const o of this.L1) { const q = this.conv(o, o.par.x, o.par.y, m2), p = this.gp(q[0], q[1], t); sprite(ctx, o.img, p[0], p[1], 25 * o.s, a1); }
+      if (a2 > 0) for (const o of this.L2) { const q = this.conv(o, this.C[0], this.C[1], m3), p = this.gp(q[0], q[1], t); sprite(ctx, o.img, p[0], p[1], 52 * o.s, a2); }
+      const fl = (tm) => Math.exp(-Math.pow((t - tm) / 0.2, 2));
+      const f1 = fl(4.3), f2 = fl(7.35), f3 = fl(10.15);
+      if (f1 > 0.01) for (const o of this.L1) { const p = this.gp(o.x, o.y, t); glow(ctx, p[0], p[1], 70, [[0, 'rgba(255,220,170,.9)'], [1, 'rgba(255,140,60,0)']], f1); }
+      if (f2 > 0.01) for (const o of this.L2) { const p = this.gp(o.x, o.y, t); glow(ctx, p[0], p[1], 150, [[0, 'rgba(255,220,170,.9)'], [1, 'rgba(255,140,60,0)']], f2); }
+      if (a3 > 0) {
+        const r = 132 * eob(seg(t, 9.9, 10.8), 1.2);
+        glow(ctx, this.C[0], this.C[1], r * 2.1, [[0, 'rgba(255,140,60,.4)'], [0.5, 'rgba(255,100,40,.12)'], [1, 'rgba(255,80,30,0)']], a3);
+        sprite(ctx, A.molten, this.C[0], this.C[1], r, a3);
+      }
+      if (f3 > 0.01) glow(ctx, this.C[0], this.C[1], 340, [[0, 'rgba(255,230,190,.95)'], [1, 'rgba(255,150,70,0)']], f3);
+    }
+  },
+  dom(t) {
+    const n = t < 4.3 ? 64 : t < 7.35 ? 16 : t < 10.15 ? 4 : 1, tm = t < 4.3 ? -9 : t < 7.35 ? 4.3 : t < 10.15 ? 7.35 : 10.15;
+    if (this.el.num.textContent !== String(n)) this.el.num.textContent = String(n);
+    this.el.numBox.style.transform = 'scale(' + (1 + 0.22 * Math.exp(-Math.pow((t - tm) / 0.18, 2))).toFixed(3) + ')';
+    const lvl = t < 4.3 ? 0 : t < 7.35 ? 1 : t < 10.15 ? 2 : 3;
+    if (this.sizeLvl !== lvl) { this.sizeLvl = lvl; this.st.innerHTML = ['Now: <b>dust and pebbles</b> (up to a few cm)', 'Now: <b>planetesimals</b> (about 1 to 100 km)', 'Now: <b>large planetesimals</b> (hundreds of km)', 'Now: <b>a protoplanet</b> (thousands of km)'][lvl]; }
+    this.st.style.opacity = eo(seg(t, 1.4, 2.0));
+    const m1 = eio(seg(t, 2.0, 4.4)), q = this.pin, pp = this.gp(q.x, q.y, t);
+    showCall(this.c[0], t, 2.6, 4.9, clampB(pp[0], pp[1] - 190), pp, 30 + 10 * m1);
+    showCall(this.c[1], t, 10.5, 11.95, [this.C[0] + 40, this.C[1] + 340], this.C, 138);
+  },
+});
+
+scene({
+  id: 'grow', label: '7. Planets grow', dur: 12,
+  words: { tag: 'Step 7', size: 56, line: 'Each planet sweeps its path clear.', sub: 'Inside the frost line: small, rocky planets. Outside: big cores of rock and ice.', note: 'The biggest cores got so massive that their gravity pulled in huge amounts of hydrogen and helium gas. They became gas giants.' },
+  subT: 1.8, noteT: 6.8,
+  calls: ['Gap: path swept clear', 'Gas giant forming'],
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    const Z = lerp(4.5, 1, eio(seg(t, 0, 1.8))), e = planetPos(2, gt, 0.47), s = eio(seg(t, 0.5, 5));
+    const grow = [s, s, s, s, eio(seg(t, 3, 9.5)), eio(seg(t, 3.6, 10)), eio(seg(t, 4.4, 10.5)), eio(seg(t, 4.8, 10.8))];
+    ctx.save(); if (Z > 1.001) { ctx.translate(e.x, e.y); ctx.scale(Z, Z); ctx.translate(-e.x, -e.y); }
+    this.pl = drawWide(ctx, gt, { cosI: 0.47, disk: 0.95, gap: eio(seg(t, 1.5, 7.5)), dust: seg(t, 1.3, 2.2), sun: 1, sunR: 48, lit: 1, planets: true, grow, final: 0, rings: 0 });
+    ctx.restore();
+    const fa = 1 - seg(t, 0, 0.7); if (fa > 0) { ctx.globalAlpha = fa; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  },
+  dom(t, gt) {
+    const J = this.pl[4], th = J.th + 2.3, gp = [CX + J.r * Math.cos(th), CY + J.r * Math.sin(th) * 0.47];
+    showCall(this.c[0], t, 4.0, 7.8, bubbleFor(gp, 200), gp, 28);
+    showCall(this.c[1], t, 7.8, 11.9, bubbleFor([J.x, J.y], 230), [J.x, J.y], J.rad + 16);
+  },
+});
+
+scene({
+  id: 'clear', label: '8. Clearing out', dur: 10,
+  words: { tag: 'Step 8', size: 56, line: 'The young Sun blows the leftover gas away.', sub: 'The solar wind, a stream of particles from the Sun, pushes the gas out into space.', note: 'Leftover rocky pieces became asteroids. Leftover icy pieces became comets.' },
+  subT: 1.4, noteT: 5.0,
+  calls: ['Solar wind', 'Asteroid belt', 'Comet'],
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    const hole = lerp(0, 720, eio(seg(t, 1, 8.5))), fade = 1 - 0.8 * eio(seg(t, 1, 9));
+    this.pl = drawWide(ctx, gt, { cosI: 0.47, disk: 0.95 * fade, gap: 1, hole, dust: 1, sun: 1, sunR: 48, lit: fade, planets: true, final: eio(seg(t, 3, 7)), rings: eio(seg(t, 4, 7.5)), belt: eo(seg(t, 3.5, 6.5)), kuiper: eo(seg(t, 5, 8)), comet: eo(seg(t, 6, 7.5)), wind: pulse(t, 0.4, 1.4, 8.6, 9.9) });
+  },
+  dom(t, gt) {
+    showCall(this.c[0], t, 1.2, 4.2, [CX + 280, CY - 330], [CX + 170, CY - 110], 30);
+    const ba = 2.05, bp = [CX + 284 * Math.cos(ba), CY + 284 * Math.sin(ba) * 0.47];
+    showCall(this.c[1], t, 4.4, 7.2, clampB(bp[0] - 120, bp[1] + 300), bp, 26);
+    const cp = cometPos(gt, 0.47);
+    showCall(this.c[2], t, 7.3, 9.95, clampB(cp[0] + 60, cp[1] - 230), cp, 26);
+  },
+});
+
+scene({
+  id: 'today', label: '9. Today', dur: 12,
+  words: { tag: 'Step 9', line: 'The solar system today.', sub: 'Eight planets, all orbiting the Sun in the same direction, in nearly the same flat plane.', note: 'Small rocky planets close to the Sun. Gas and ice giants farther out. That is what the nebular theory predicts.' },
+  subT: 1.4, noteT: 5.2,
+  calls: ['Same direction'],
+  foot: 'Sizes and distances are not to scale.',
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    this.pl = drawWide(ctx, gt, { cosI: 0.47, disk: 0, dust: 0, sun: 1, sunR: 48, planets: true, final: 1, rings: 1, belt: 1, kuiper: 1, comet: 1, orbits: eo(seg(t, 0.4, 1.8)), labels: eo(seg(t, 1.2, 2.6)), chev: eo(seg(t, 3, 4)) });
+  },
+  dom(t) {
+    this.ft.style.opacity = eo(seg(t, 1.5, 2.2));
+    const E = this.pl[2], p = E.chev || [E.x, E.y];
+    showCall(this.c[0], t, 3.4, 8.2, bubbleFor(p, 230), p, 22);
+  },
+});
+
+scene({
+  id: 'evidence', label: 'The evidence', dur: 14,
+  words: { tag: 'The evidence', line: 'How do we know?', list: ['All the planets orbit in the same direction the Sun spins.', 'The orbits are almost flat, like the disk they formed from.', 'Telescopes see flat, dusty disks around young stars today.', 'The oldest meteorites are about 4.6 billion years old, the same age as the solar system.'] },
+  listT: [1.0, 3.6, 7.0, 10.0],
+  foot: 'Sizes and distances are not to scale.', footTop: true,
+  insets: ['Young stars today have disks like this one, with gaps where planets are forming. (Drawing based on telescope images.)', 'Meteorites are leftover pieces from when the planets formed.'],
+  draw(ctx, t, gt) {
+    stars(ctx, gt);
+    const e = eio(seg(t, 3.8, 5.4)) * (1 - eio(seg(t, 6.6, 8.2))), ci = lerp(0.47, 0.05, e);
+    const lab = 1 - eo(seg(t, 3.6, 4.2)) * (1 - eo(seg(t, 7.6, 8.2)));
+    drawWide(ctx, gt, { cosI: ci, disk: 0, dust: 0, sun: 1, sunR: 48, planets: true, final: 1, rings: 1, belt: 1, kuiper: 1, comet: 1, orbits: 1, labels: lab, chev: 1 - e });
+    const boxes = [[40, 790, 350, 262, seg(t, 7.1, 7.7)], [410, 790, 350, 262, seg(t, 10.1, 10.7)]];
+    boxes.forEach((b, i) => {
+      const [x, y, w, h, a] = b; if (a <= 0.01) return;
+      ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 18); else ctx.rect(x, y, w, h);
+      ctx.fillStyle = 'rgba(5,8,15,.94)'; ctx.fill(); ctx.strokeStyle = 'rgba(143,211,255,.45)'; ctx.lineWidth = 2; ctx.stroke(); ctx.clip();
+      ctx.drawImage(A.stars, 0, 0, 420, 315, x, y, w, h * 1.2);
+      if (i === 0) {
+        ctx.translate(x + w / 2, y + 86); ctx.scale(1, 0.62); ctx.rotate(-gt * 0.05); ctx.globalAlpha = a; ctx.drawImage(A.diskGap, -118, -118, 236, 236);
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * 0.35; ctx.drawImage(A.diskGap, -118, -118, 236, 236);
+      } else {
+        ctx.drawImage(A.rk2[0], x + w / 2 - 70, y + 86 - 70, 140, 140);
+      }
+      ctx.restore();
+      if (i === 0) glow(ctx, x + w / 2, y + 86, 34, [[0, 'rgba(255,240,210,1)'], [0.4, 'rgba(255,200,140,.4)'], [1, 'rgba(255,170,100,0)']], a);
+    });
+  },
+  dom(t) {
+    this.ft.style.opacity = eo(seg(t, 0.3, 1));
+    const lt = this.listT; let cur = -1; for (let i = 0; i < 4; i++) if (t >= lt[i]) cur = i;
+    this.el.items.forEach((li, i) => { const a = eo(seg(t, lt[i], lt[i] + 0.6)); li.style.opacity = a * (i === cur ? 1 : 0.55); li.style.transform = 'translateX(' + lerp(28, 0, a).toFixed(1) + 'px)'; });
+    place(this.ins[0], 40 + 175, 790 + 214, seg(t, 7.3, 7.9));
+    place(this.ins[1], 410 + 175, 790 + 214, seg(t, 10.3, 10.9));
+  },
+});
+
+/* ---------------- Build the step pages (words, callouts, labels) ---------------- */
+const stage = document.getElementById('stage');
+let start = 0;
+SC.forEach((s) => {
+  s.start = start; start += s.dur;
+  const box = document.createElement('div'); box.className = 'scene'; stage.appendChild(box); s.box = box;
+  const w = s.words; let h = '<div class="words">';
+  if (w.tag) h += '<p class="tag">' + w.tag + '</p>';
+  h += '<h2 class="line' + (w.big ? ' big' : '') + '"' + (w.size ? ' style="font-size:' + w.size + 'px"' : '') + '>' + w.line + '</h2>';
+  if (w.sub) h += '<p class="sub">' + w.sub + '</p>';
+  if (w.count) h += '<div class="count"><p class="count-label">' + w.count.label + '</p><p class="count-num"><span class="num">' + w.count.num + '</span>' + (w.count.unit ? '<span class="unit">' + w.count.unit + '</span>' : '') + '</p></div>';
+  if (w.list) h += '<ol class="evlist">' + w.list.map((x, i) => '<li><b class="n">' + (i + 1) + '</b><span>' + x + '</span></li>').join('') + '</ol>';
+  if (w.note) h += '<p class="note">' + w.note + '</p>';
+  h += '</div>';
+  if (s.calls) h += '<svg class="art" viewBox="0 0 1920 1080">' + s.calls.map((_, i) => callPtr(s.id + '-c' + i)).join('') + '</svg>' + s.calls.map((c, i) => '<div class="call ' + s.id + '-c' + i + '-box"><p class="call-text">' + c + '</p></div>').join('');
+  if (s.chips) h += s.chips.map((c) => '<div class="chip ' + c[1] + '">' + c[0] + '</div>').join('');
+  if (s.sizetag) h += '<div class="sizetag"></div>';
+  if (s.foot) h += '<div class="foot' + (s.footTop ? ' top' : '') + '">' + s.foot + '</div>';
+  if (s.insets) h += s.insets.map((c) => '<div class="inset-cap">' + c + '</div>').join('');
+  box.innerHTML = h;
+  const q = (sel) => box.querySelector(sel);
+  s.el = { tag: q('.tag'), line: q('.line'), sub: q('.sub'), note: q('.note'), count: q('.count'), num: q('.num'), numBox: q('.count-num'), items: Array.from(box.querySelectorAll('.evlist li')) };
+  s.c = (s.calls || []).map((_, i) => { const c = s.id + '-c' + i; return { box: q('.' + c + '-box'), g: q('.' + c), line: q('.' + c + '-line'), ring: q('.' + c + '-ring') }; });
+  s.ch = Array.from(box.querySelectorAll('.chip'));
+  s.st = q('.sizetag'); s.ft = q('.foot'); s.ins = Array.from(box.querySelectorAll('.inset-cap'));
+  // Text for the read-along box under the animation (phones)
+  s.ra = (w.tag ? '<p class="ra-tag">' + w.tag + '</p>' : '') + '<p class="ra-line">' + w.line + '</p>' + (w.sub ? '<p>' + w.sub + '</p>' : '') +
+    (w.list ? '<ol>' + w.list.map((x) => '<li>' + x + '</li>').join('') + '</ol>' : '') + (w.note ? '<p class="ra-note">' + w.note + '</p>' : '');
+});
+const END = start;
+T3 = SC[3].start; S3L = SC[3].dur * 0.8; T7 = SC[7].start; T8 = SC[8].start;
+
+function domWords(s, t) {
+  if (s.el.tag) s.el.tag.style.opacity = eo(seg(t, 0, 0.4));
+  fadeFromRight(s.el.line, t, s.id === 'open' ? -1.6 : 0.1);
+  fadeIn(s.el.sub, t, s.subT || 1.4);
+  if (s.el.note) fadeIn(s.el.note, t, s.noteT || 4);
+  if (s.el.count) fadeIn(s.el.count, t, s.countT || 1);
+}
+
+/* ---------------- Player ---------------- */
+const player = document.getElementById('player'), canvas = document.getElementById('sky'), ctx = canvas.getContext('2d');
+const big = document.getElementById('bigplay'), nextBtn = document.getElementById('nextbtn');
+const toggle = document.getElementById('toggle'), restart = document.getElementById('restart'), scrub = document.getElementById('scrub'), time = document.getElementById('time');
+const slowBtn = document.getElementById('slow'), stopsBtn = document.getElementById('stops'), stepsEl = document.getElementById('steps'), readalong = document.getElementById('readalong');
+let t = 0, playing = false, last = 0, cur = -1, ready = false, speed = 1, autoStop = false, k = 1, cap = 1920, avg = 16, sinceCap = 0, gap = 16;
+const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+function fit() {
+  const w = player.clientWidth || 1;
+  stage.style.transform = 'scale(' + (w / 1920) + ')';
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = Math.max(320, Math.round(Math.min(cap, w * dpr)));
+  if (canvas.width !== cw) { canvas.width = cw; canvas.height = Math.round(cw * 9 / 16); }
+  k = canvas.width / 1920;
+  render();
+}
+if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(player); else window.addEventListener('resize', fit);
+
+const stepBtns = SC.map((s, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'step'; b.textContent = s.label;
+  b.addEventListener('click', (e) => { e.stopPropagation(); if (!ready) return; seek(s.start + 0.01); play(); });
+  stepsEl.appendChild(b); return b;
+});
+
+function render() {
+  let i = SC.findIndex((s) => t < s.start + s.dur); if (i < 0) i = SC.length - 1;
+  const s = SC[i];
+  if (i !== cur) {
+    SC.forEach((x, j) => x.box.classList.toggle('on', j === i));
+    stepBtns.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-current', j === i ? 'step' : 'false'); });
+    readalong.innerHTML = s.ra;
+    cur = i;
+  }
+  const lt = Math.min(t - s.start, s.dur);
+  ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (ready) {
+    const t0 = performance.now();
+    s.draw(ctx, lt, t);
+    domWords(s, lt);
+    if (s.dom) s.dom(lt, t);
+    avg = avg * 0.92 + (performance.now() - t0) * 0.08;
+  }
+  scrub.value = Math.round(t / END * 1000);
+  time.textContent = fmt(t) + ' / ' + fmt(END);
+}
+function frame(now) {
+  if (!playing) return;
+  const dms = now - last, nt = t + Math.min(0.1, dms / 1000) * speed; last = now;
+  gap = gap * 0.9 + Math.min(200, dms) * 0.1;
+  if (autoStop && cur >= 0 && cur < SC.length - 1) {
+    const end = SC[cur].start + SC[cur].dur;
+    if (t < end - 0.002 && nt >= end - 0.002) { t = end - 0.002; render(); pause('step'); return; }
+  }
+  if (nt >= END) { t = END; render(); pause('end'); return; }
+  t = nt; render();
+  // Slower computers: if frames come slower than about 22 per second, draw at a lower resolution.
+  if (++sinceCap > 60 && gap > 45 && cap > 800) { cap = Math.round(cap * 0.8); sinceCap = 0; gap = 30; fit(); }
+  requestAnimationFrame(frame);
+}
+function play() {
+  if (!ready) return;
+  if (t >= END) t = 0;
+  playing = true; big.hidden = true; nextBtn.hidden = true; toggle.textContent = 'Pause';
+  last = performance.now(); requestAnimationFrame(frame);
+}
+function pause(why) {
+  playing = false; toggle.textContent = 'Play';
+  document.getElementById('biglabel').textContent = why === 'end' ? 'Watch again' : 'Press play';
+  big.hidden = !(why === 'end' || t === 0);
+  nextBtn.hidden = why !== 'step';
+}
+function seek(x) { t = Math.max(0, Math.min(END, x)); if (!playing) { big.hidden = t > 0; nextBtn.hidden = true; } render(); }
+function jump(d) { if (!ready) return; const i = Math.max(0, Math.min(SC.length - 1, cur + d)); seek(SC[i].start + 0.01); if (!playing) play(); }
+const togglePlay = () => playing ? pause() : play();
+
+big.addEventListener('click', (e) => { e.stopPropagation(); play(); });
+nextBtn.addEventListener('click', (e) => { e.stopPropagation(); play(); });
+player.addEventListener('click', togglePlay);
+toggle.addEventListener('click', togglePlay);
+restart.addEventListener('click', () => { if (!ready) return; seek(0); play(); });
+scrub.addEventListener('input', () => { if (!ready) return; seek(scrub.value / 1000 * END); });
+slowBtn.addEventListener('click', () => { speed = speed === 1 ? 0.5 : 1; slowBtn.setAttribute('aria-pressed', String(speed !== 1)); });
+stopsBtn.addEventListener('click', () => { autoStop = !autoStop; stopsBtn.setAttribute('aria-pressed', String(autoStop)); });
+
+/* ---------------- Full screen: the browser's real full screen when allowed; otherwise the page fills the window ---------------- */
+const root = document.documentElement, wrap = document.getElementById('wrap');
+function setChrome() { const bar = document.getElementById('bar'); root.style.setProperty('--chrome', (bar.offsetHeight + stepsEl.offsetHeight + 8 * 2 + 20 + 4) + 'px'); }
+const FS = (() => {
+  let pseudo = false, hintTimer = 0;
+  const btn = document.getElementById('fsBtn'), hint = document.getElementById('fsHint');
+  const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const canNative = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function sync() {
+    const on = !!nativeEl() || pseudo;
+    root.classList.toggle('is-fs', on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.querySelector('.t').textContent = on ? 'Exit full screen' : 'Full screen';
+    btn.title = on ? 'Exit full screen (F or Esc)' : 'Full screen (F)';
+    btn.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    if (!on) hint.hidden = true;
+    setChrome(); requestAnimationFrame(() => { setChrome(); fit(); });
+  }
+  function showHint() { if (window.matchMedia('(pointer: coarse)').matches) return; hint.hidden = false; clearTimeout(hintTimer); hintTimer = setTimeout(() => { hint.hidden = true; }, 6000); }
+  function usePseudo() { pseudo = true; sync(); showHint(); }
+  function enter() {
+    const req = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!req || !canNative()) { usePseudo(); return; }
+    try { const p = req.call(root); if (p && p.catch) p.catch(usePseudo); } catch (e) { usePseudo(); }
+  }
+  function exit() {
+    if (nativeEl()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    pseudo = false; sync();
+  }
+  const tog = () => root.classList.contains('is-fs') ? exit() : enter();
+  btn.addEventListener('click', tog);
+  document.addEventListener('pointerdown', (e) => { if (!btn.contains(e.target)) hint.hidden = true; });
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  window.addEventListener('resize', () => { if (root.classList.contains('is-fs')) setChrome(); });
+  return { toggle: tog, exit, isPseudo: () => pseudo };
+})();
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = e.target.tagName;
+  if (e.key === 'f' || e.key === 'F') { if (tag === 'TEXTAREA' || (tag === 'INPUT' && e.target.type !== 'range')) return; e.preventDefault(); FS.toggle(); }
+  else if (e.code === 'Space' && tag !== 'BUTTON' && tag !== 'INPUT' && tag !== 'SUMMARY') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowRight' && tag !== 'INPUT') { e.preventDefault(); jump(1); }
+  else if (e.key === 'ArrowLeft' && tag !== 'INPUT') { e.preventDefault(); jump(-1); }
+  else if (e.key === 'Escape' && FS.isPseudo()) FS.exit();
+});
+
+/* ---------------- Start up ---------------- */
+async function boot() {
+  fit();
+  try { await buildAssets(); } catch (err) { biglabel.textContent = 'Could not load. Try refreshing.'; throw err; }
+  SC.forEach((s) => { if (s.init) s.init(); });
+  ready = true; big.disabled = false; toggle.disabled = false;
+  biglabel.textContent = 'Press play';
+  render();
+}
+window.__player = { seek: (x) => { seek(x); }, total: () => END, scenes: () => SC.map((s) => [s.label, s.start, s.dur]), ready: () => ready, avg: () => avg, cap: () => cap };
+(document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve()).then(boot);
+})();
+</script>
+</body>
+</html>
