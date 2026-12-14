@@ -13,6 +13,7 @@ Mr. Carr's science animations for Earth & Space Science and Environmental Scienc
 | Lab 12/13 Day 2: Angle of the Sun (Unit 3, distance problem, flashlight angle test, 40° tilt what-if, CER helper, Post Lab Earth vs. Mars orbits) | Earth & Space Science | `angle-of-the-sun-day-2/` |
 | Moon Phases, Eclipses, and Tides (Unit 3, LG3 The Earth-Moon System, with quiz mode and full screen) | Earth & Space Science | `moon-phases-eclipses-tides/` |
 | Phase or Fake? Fact-Check the Feed (Unit 3, LG3, six Moon posts to judge as real or fake, then animations that show why, with full screen) | Earth & Space Science | `phase-or-fake/` |
+| How the Solar System Formed (nebular theory: nebula, collapse, disk, the Sun ignites, frost line, accretion, planets, solar wind, evidence; same player as the "From Dust to Planets" Play-Doh animation, with Slow, Pause after each step, and full screen) | Earth & Space Science | `solar-system-formation/` |
 | Oil Spill Clean Up Simulation | Environmental Science | `oil-spill-cleanup/` |
 | How Fracking Works | Environmental Science | `how-fracking-works/` |
 
