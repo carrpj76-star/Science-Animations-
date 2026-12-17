@@ -12,7 +12,7 @@ Mr. Carr's science animations for Earth & Space Science and Environmental Scienc
 | Earth's Tilt and New York's Seasons (Unit 3, what happens to NY's seasons if the tilt changes) | Earth & Space Science | `earth-tilt-seasons/` |
 | Lab 12/13 Day 2: Angle of the Sun (Unit 3, distance problem, flashlight angle test, 40° tilt what-if, CER helper, Post Lab Earth vs. Mars orbits) | Earth & Space Science | `angle-of-the-sun-day-2/` |
 | Moon Phases, Eclipses, and Tides (Unit 3, LG3 The Earth-Moon System, with quiz mode and full screen) | Earth & Space Science | `moon-phases-eclipses-tides/` |
-| Why Is High Tide 50 Minutes Later Each Day? (Unit 3, LG3, top-down Earth-Moon tide model with an 8-step walkthrough, week-long tide record, Freeze the Moon what-if, and a check question) | Earth & Space Science | `high-tide-50-minutes/` |
+| Why Is High Tide 50 Minutes Later Each Day? (Unit 3, LG3, top-down Earth-Moon tide model with an 8-step walkthrough, week-long tide record, Freeze the Moon what-if, a check question, and full screen) | Earth & Space Science | `high-tide-50-minutes/` |
 | Phase or Fake? Fact-Check the Feed (Unit 3, LG3, six Moon posts to judge as real or fake, then animations that show why, with full screen) | Earth & Space Science | `phase-or-fake/` |
 | How the Solar System Formed (nebular theory: nebula, collapse, disk, the Sun ignites, frost line, accretion, planets, solar wind, evidence; same player as the "From Dust to Planets" Play-Doh animation, with Slow, Pause after each step, and full screen) | Earth & Space Science | `solar-system-formation/` |
 | Oil Spill Clean Up Simulation | Environmental Science | `oil-spill-cleanup/` |
