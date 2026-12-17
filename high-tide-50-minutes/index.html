@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why is high tide about 50 minutes later each day?</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
+<style>
+  :root{
+    --paper:#eef2f1;
+    --ink:#15212c;
+    --ink-2:#4a5866;
+    --line:#cfd8dd;
+    --space:#0d1c2e;
+    --space-2:#16293f;
+    --water:#3f8fd2;
+    --water-light:#cfe3f4;
+    --beach:#f28a1e;
+    --beach-dark:#b45f08;
+    --sun:#ffd27a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",Verdana,sans-serif}
+  .wrap{max-width:1300px;margin:0 auto;padding:14px 18px 22px}
+  header{margin-bottom:12px}
+  h1{font-size:clamp(22px,2.3vw,30px);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+  .target{margin:0;font-size:15.5px;max-width:80ch}
+  .words{margin:2px 0 0;font-size:14.5px;color:var(--ink-2)}
+  .words b{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(340px,.82fr);gap:16px;align-items:start}
+
+  /* Diagram panel */
+  .stage{background:var(--space);border-radius:14px;padding:6px 6px 12px;color:#e8eef5}
+  #diagram{display:block;width:100%;height:auto;max-height:calc(100vh - 250px);min-height:420px}
+  #diagram text{font-family:inherit;paint-order:stroke;stroke:var(--space);stroke-width:4px;stroke-linejoin:round}
+  .lab{font-size:15px;fill:#e8eef5}
+  .lab-small{font-size:12.5px;fill:#a9b8c9}
+  .lab-beach{font-size:15.5px;font-weight:700;fill:#ffc27a}
+  .lab-bulge{font-size:13px;fill:#a9d3f5}
+  .lab-ghost{font-size:13px;fill:#a9b8c9}
+  .lab-arc{font-size:13px;fill:#ffc27a}
+  .lab-arc.focus{font-size:16px;font-weight:700}
+  #arc{fill:none;stroke:var(--beach);stroke-width:2.5}
+  #arc.focus{stroke-width:4}
+  .ring{fill:none;stroke:var(--beach);stroke-width:3;opacity:0}
+  .ring.on{opacity:1;animation:pulse 1.2s ease-out infinite}
+  @keyframes pulse{0%{stroke-opacity:1;r:10}100%{stroke-opacity:0;r:24}}
+
+  .controls{display:grid;gap:10px;padding:4px 10px 0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .stage button{font:inherit;font-size:15px;border-radius:8px;padding:7px 14px;cursor:pointer;border:1.5px solid #5c7590;background:transparent;color:#e8eef5}
+  .stage button:hover{background:var(--space-2)}
+  .stage button.primary{background:#e8eef5;color:var(--space);border-color:#e8eef5;font-weight:700;min-width:84px}
+  .stage button.primary:hover{background:#fff}
+  .stage select{font:inherit;font-size:15px;border-radius:8px;padding:6px 8px;background:var(--space-2);color:#e8eef5;border:1.5px solid #5c7590}
+  .stage label{display:inline-flex;gap:7px;align-items:center;font-size:15px;cursor:pointer;padding:4px 8px;border-radius:8px;border:1.5px solid transparent}
+  .stage label.callout{border-color:var(--beach);background:rgba(242,138,30,.14)}
+  .stage input[type=checkbox]{width:18px;height:18px;accent-color:var(--beach)}
+  .slider-row{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:14px;color:#a9b8c9}
+  #slider{width:100%;accent-color:var(--beach)}
+  .spacer{flex:1}
+
+  /* Side column */
+  .side{background:#fff;border:1px solid var(--line);border-radius:14px}
+  .side section{padding:14px 16px}
+  .side section + section{border-top:1px solid var(--line)}
+  .walk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  #stepNum{font-weight:700;font-size:15px;color:var(--beach-dark)}
+  .dots{display:flex;gap:5px}
+  .side .dots button{width:14px;height:14px;border-radius:50%;border:1.5px solid #8a99a6;background:#fff;padding:0;cursor:pointer}
+  .side .dots button.done{background:#8a99a6}
+  .side .dots button.cur{background:var(--beach);border-color:var(--beach-dark)}
+  #stepText{font-size:17px;line-height:1.5;margin:0;min-height:6em}
+  #stepText strong{color:var(--ink)}
+  .aside{display:block;margin-top:8px;font-size:15px;color:var(--ink-2)}
+  .walk-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+  .side button{font:inherit;font-size:15px;border-radius:8px;padding:7px 16px;cursor:pointer;border:1.5px solid var(--ink);background:#fff;color:var(--ink)}
+  .side button.primary{background:var(--ink);color:#fff}
+  .side button:disabled{opacity:.4;cursor:default}
+  .quiz{display:grid;gap:6px;margin-top:10px}
+  .quiz[hidden]{display:none}
+  .quiz button{text-align:left}
+  .quiz button.right{border-color:#2f7d4f;background:#e6f4ec}
+  .quiz button.wrong{border-color:#b23b2a;background:#fbeae7}
+  #quizFeedback{margin:4px 0 0;font-size:15.5px;min-height:1.5em}
+
+  .now{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+  #clockDay{font-size:15px;color:var(--ink-2)}
+  #clockTime{font-size:34px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+  #elapsed,#moonMoved{font-size:14.5px;color:var(--ink-2)}
+  .gauge-wrap{display:grid;grid-template-columns:auto auto;gap:6px;align-items:stretch}
+  .gauge-scale{display:flex;flex-direction:column;justify-content:space-between;font-size:12.5px;color:var(--ink-2);text-align:right;padding:2px 0}
+  .gauge{width:34px;height:92px;border:2px solid var(--ink);border-radius:6px;position:relative;overflow:hidden;background:#fff}
+  #gFill{position:absolute;left:0;right:0;bottom:0;background:var(--water)}
+  #tideState{grid-column:1 / -1;font-size:14px;font-weight:700;text-align:center;margin-top:2px}
+
+  .record h2{font-size:17px;margin:0}
+  .record .sub{margin:2px 0 8px;font-size:14px;color:var(--ink-2)}
+  #chart{display:block;width:100%;height:auto}
+  #chart text{font-family:inherit}
+  #chart .tick{font-size:11px;fill:var(--ink-2)}
+  #chart .rowbg{fill:#f2f5f7}
+  #chart .grid{stroke:#dde3e8;stroke-width:1}
+  #chart .rowlab{font-size:13px;fill:var(--ink-2)}
+  #chart .rowlab.cur{fill:var(--ink);font-weight:700}
+  #chart .area{fill:var(--water-light)}
+  #chart .wline{fill:none;stroke:var(--water);stroke-width:2;stroke-linejoin:round}
+  #chart .dot{fill:var(--beach);stroke:#fff;stroke-width:2}
+  #chart .trend{fill:none;stroke:var(--beach-dark);stroke-width:1.5;stroke-dasharray:4 3}
+  #chart .cursor{stroke:var(--ink);stroke-width:1.5}
+  #chart .tt{font-size:13px;fill:var(--ink);font-variant-numeric:tabular-nums}
+  #recordNote{margin:8px 0 0;font-size:15px;font-weight:700;min-height:1.4em}
+
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--beach);outline-offset:2px}
+
+  @media (max-width:980px){
+    .grid{grid-template-columns:1fr}
+    #diagram{max-height:none;min-height:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ring.on{animation:none;opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Why is high tide about 50 minutes later each day?</h1>
+    <p class="target"><b>Learning target:</b> We are learning why high tide comes about 50 minutes later each day so that we can predict when high tide will happen.</p>
+    <p class="words"><b>Key words:</b> rotate = spin. &nbsp; orbit = the Moon's path around Earth. &nbsp; bulge = where ocean water piles up.</p>
+  </header>
+
+  <main class="grid">
+    <!-- Diagram + controls -->
+    <section class="stage">
+      <svg id="diagram" viewBox="0 0 660 600" role="img" aria-label="Top-down view of Earth, its two ocean bulges, and the Moon's orbit. An orange dot marks our beach.">
+        <defs>
+          <radialGradient id="earthGrad" cx="45%" cy="40%" r="70%">
+            <stop offset="0" stop-color="#3f8a6d"/>
+            <stop offset="1" stop-color="#22533f"/>
+          </radialGradient>
+          <clipPath id="bodyClip">
+            <ellipse id="clipWater" cx="345" cy="300" rx="145" ry="106"/>
+            <circle cx="345" cy="300" r="95"/>
+          </clipPath>
+          <marker id="arrSun" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#ffd27a"/>
+          </marker>
+          <marker id="arrWhite" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#e8eef5"/>
+          </marker>
+          <marker id="arrBeach" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#f28a1e"/>
+          </marker>
+        </defs>
+
+        <g id="stars"></g>
+
+        <!-- Sunlight from the left -->
+        <text x="10" y="150" class="lab" style="fill:#ffd27a;font-weight:700">Sunlight</text>
+        <g stroke="#ffd27a" stroke-width="2.5" marker-end="url(#arrSun)">
+          <line x1="10" y1="172" x2="54" y2="172"/>
+          <line x1="10" y1="236" x2="54" y2="236"/>
+          <line x1="10" y1="300" x2="54" y2="300"/>
+          <line x1="10" y1="364" x2="54" y2="364"/>
+          <line x1="10" y1="428" x2="54" y2="428"/>
+        </g>
+
+        <!-- Moon's orbit -->
+        <circle cx="345" cy="300" r="235" fill="none" stroke="#5c7590" stroke-width="1.5" stroke-dasharray="3 6"/>
+        <g id="chevrons" fill="#8fa6bf"></g>
+        <text id="orbitLabel" class="lab-small" text-anchor="start">Moon's orbit</text>
+
+        <!-- Ocean with bulges -->
+        <ellipse id="water" cx="345" cy="300" rx="145" ry="106" fill="#3f8fd2" stroke="#7cb8e8" stroke-width="1.5"/>
+        <!-- Earth -->
+        <circle cx="345" cy="300" r="95" fill="url(#earthGrad)"/>
+        <g id="spin"></g>
+        <!-- Night side -->
+        <rect x="345" y="140" width="160" height="320" fill="#020812" opacity=".5" clip-path="url(#bodyClip)"/>
+        <!-- Earth spin direction -->
+        <path d="M 286.7 321.2 A 62 62 0 0 0 398.7 331" fill="none" stroke="#e8eef5" stroke-width="2.5" marker-end="url(#arrWhite)" opacity=".9"/>
+        <circle cx="345" cy="300" r="3.5" fill="#e8eef5"/>
+        <text x="345" y="290" class="lab-small" text-anchor="middle" style="fill:#e8eef5">North Pole</text>
+
+        <!-- Bulge axis (lined up with the Moon) -->
+        <line id="axis" stroke="#c9d6ff" stroke-width="1.5" stroke-dasharray="2 5" opacity=".85"/>
+        <text id="bulgeNear" class="lab-bulge" text-anchor="middle">bulge</text>
+        <text id="bulgeFar" class="lab-bulge" text-anchor="middle">bulge</text>
+
+        <!-- Where the Moon was 24 hours ago -->
+        <g id="ghostGroup">
+          <line id="ghostLine" stroke="#9fb3d9" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <circle id="ghostMoon" r="20" fill="none" stroke="#9fb3d9" stroke-width="2" stroke-dasharray="4 4"/>
+          <text id="ghostLabel" class="lab-ghost" text-anchor="middle">Moon 24 hrs ago</text>
+          <path id="arc" marker-end="url(#arrBeach)"/>
+          <text id="arcLabel" class="lab-arc"></text>
+        </g>
+
+        <!-- Line from Earth's center through our beach -->
+        <line id="beachLine" stroke="#f28a1e" stroke-width="2" stroke-dasharray="7 5"/>
+
+        <!-- Moon (sunlit side faces left) -->
+        <g id="moon">
+          <circle r="20" fill="#5d6672"/>
+          <path d="M 0 -20 A 20 20 0 0 0 0 20 Z" fill="#e3e7ec"/>
+        </g>
+        <text id="moonLabel" class="lab" text-anchor="middle" style="font-weight:700">Moon</text>
+
+        <!-- Our beach -->
+        <circle id="ring" class="ring" r="10"/>
+        <g id="beachSpin">
+          <circle cx="440" cy="300" r="7.5" fill="#f28a1e" stroke="#fff" stroke-width="2"/>
+        </g>
+        <text id="beachLabel" class="lab-beach">Our beach</text>
+
+        <!-- Notes -->
+        <text x="650" y="24" class="lab-small" text-anchor="end">View from above the North Pole</text>
+        <text x="14" y="568" class="lab-small">Arrows show direction. Earth spins and the Moon orbits the same way (counterclockwise).</text>
+        <text x="14" y="589" class="lab-small">Not to scale. The bulges are stretched so you can see them.</text>
+      </svg>
+
+      <div class="controls">
+        <div class="row">
+          <button id="play" class="primary" type="button">Play</button>
+          <button id="nextHigh" type="button">Skip to next high tide</button>
+          <button id="plusHour" type="button">+1 hour</button>
+          <button id="reset" type="button">Reset</button>
+          <span class="spacer"></span>
+          <select id="speed" aria-label="Speed">
+            <option value="1">Slow: 1 hour per second</option>
+            <option value="3" selected>Medium: 3 hours per second</option>
+            <option value="8">Fast: 8 hours per second</option>
+          </select>
+        </div>
+        <div class="slider-row">
+          <span>Drag through the week</span>
+          <input id="slider" type="range" min="0" max="161.983" step="0.0166667" value="0" aria-label="Time since start">
+        </div>
+        <div class="row">
+          <label id="freezeLabel"><input id="freeze" type="checkbox"> Freeze the Moon (what if it didn't orbit?)</label>
+          <label><input id="ghost" type="checkbox" checked> Show where the Moon was 24 hrs ago</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Walkthrough, clock, tide record -->
+    <div class="side">
+      <section class="walk" aria-live="polite">
+        <div class="walk-head">
+          <span id="stepNum">Step 1 of 8</span>
+          <div class="dots" id="dots"></div>
+        </div>
+        <p id="stepText"></p>
+        <div class="quiz" id="quiz" hidden>
+          <button type="button" data-a="0">3:00 PM</button>
+          <button type="button" data-a="1">3:50 PM</button>
+          <button type="button" data-a="2">2:10 PM</button>
+          <p id="quizFeedback"></p>
+        </div>
+        <div class="walk-btns">
+          <button id="back" type="button">Back</button>
+          <button id="next" class="primary" type="button">Next</button>
+        </div>
+      </section>
+
+      <section class="now">
+        <div>
+          <div id="clockDay">Day 1</div>
+          <div id="clockTime">6:00 AM</div>
+          <div id="elapsed">Time since start: 0 h 0 min</div>
+          <div id="moonMoved">Moon has moved 0.0° along its orbit</div>
+        </div>
+        <div>
+          <div class="gauge-wrap">
+            <div class="gauge-scale"><span>High</span><span>Low</span></div>
+            <div class="gauge" aria-label="Water level at our beach"><div id="gFill"></div></div>
+          </div>
+          <div id="tideState">High tide</div>
+        </div>
+      </section>
+
+      <section class="record">
+        <h2>Tide record at our beach</h2>
+        <p class="sub">One row per day, midnight to midnight. Orange dots are high tides.</p>
+        <svg id="chart" viewBox="0 0 440 274" role="img" aria-label="Water level at our beach for each day, with high tide times listed on the right."></svg>
+        <p id="recordNote"></p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  // ---------- Model ----------
+  // Clock time comes from the Sun. Earth turns 15 degrees per hour relative to the Sun.
+  // The Moon moves along its orbit just enough that one "tide day" is 24 h 50 min.
+  var LUNAR_DAY = 24 + 50/60;
+  var EARTH_RATE = 15;
+  var MOON_RATE = EARTH_RATE - 360/LUNAR_DAY;   // about 0.503 degrees per hour, about 12 degrees per day
+  var START_CLOCK = 6;                           // start at 6:00 AM on Day 1
+  var START_ANG = 90;                            // beach and Moon both start at the top
+  var TMAX = 7*24 - START_CLOCK - 1/60;          // Day 7, 11:59 PM
+  var CX = 345, CY = 300, RE = 95, RA = 145, RO = 235, RM = 20, RARC = 196;
+
+  var state = { t:0, frozen:false, ghost:true, playing:false, speed:3, step:0, anim:null };
+
+  function $(id){ return document.getElementById(id); }
+  function mRate(){ return state.frozen ? 0 : MOON_RATE; }
+  function beachAng(t){ return START_ANG + EARTH_RATE*t; }
+  function moonAng(t){ return START_ANG + mRate()*t; }
+  function phase(t){ return (beachAng(t) - moonAng(t)) * Math.PI/180; }
+  function level(t){ return (Math.cos(2*phase(t)) + 1) / 2; }
+  function rising(t){ return Math.sin(2*phase(t)) < 0; }
+  function period(){ return state.frozen ? 12 : LUNAR_DAY/2; }
+  function pt(r, a){ var q = a*Math.PI/180; return { x: CX + r*Math.cos(q), y: CY - r*Math.sin(q) }; }
+  function f(n){ return n.toFixed(1); }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  function fmtClock(totalMin){
+    var m = ((totalMin % 1440) + 1440) % 1440;
+    var h = Math.floor(m/60), mm = m % 60;
+    var ap = h < 12 ? 'AM' : 'PM';
+    var h12 = (h % 12) || 12;
+    return h12 + ':' + String(mm).padStart(2,'0') + ' ' + ap;
+  }
+  function clockOf(t){
+    var total = Math.round((START_CLOCK + t)*60);
+    return { day: Math.floor(total/1440) + 1, time: fmtClock(total) };
+  }
+  function elapsedText(t){
+    var total = Math.round(t*60), h = Math.floor(total/60), m = total % 60;
+    if (total < 48*60) return h + ' h ' + m + ' min';
+    var d = Math.floor(h/24);
+    return d + ' days, ' + (h - d*24) + ' h ' + m + ' min';
+  }
+
+  // ---------- Static drawing ----------
+  (function drawStatic(){
+    var s = 11, stars = '';
+    function rnd(){ s = (s*9301 + 49297) % 233280; return s/233280; }
+    for (var i=0; i<46; i++){
+      var x = rnd()*660, y = rnd()*545, dx = x-CX, dy = y-CY;
+      if (Math.sqrt(dx*dx+dy*dy) < 170 || x < 70) continue;
+      stars += '<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+(rnd()<.2?1.4:0.9)+'" fill="#c8d6e8" opacity="'+(0.25+rnd()*0.4).toFixed(2)+'"/>';
+    }
+    $('stars').innerHTML = stars;
+
+    var chev = '';
+    [315, 25, 245].forEach(function(a){
+      var p = pt(RO, a), q = a*Math.PI/180;
+      var rot = Math.atan2(-Math.cos(q), -Math.sin(q)) * 180/Math.PI;
+      chev += '<path d="M -6 -6 L 6 0 L -6 6 z" transform="translate('+f(p.x)+' '+f(p.y)+') rotate('+f(rot)+')"/>';
+    });
+    $('chevrons').innerHTML = chev;
+    var ol = pt(RO+14, -32);
+    $('orbitLabel').setAttribute('x', f(ol.x)); $('orbitLabel').setAttribute('y', f(ol.y));
+
+    var spin = '';
+    for (var k=0; k<12; k++){
+      var a = k*30, p1 = pt(14, a), p2 = pt(RE, a);
+      spin += '<line x1="'+f(p1.x)+'" y1="'+f(p1.y)+'" x2="'+f(p2.x)+'" y2="'+f(p2.y)+'" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.2"/>';
+    }
+    spin += '<circle cx="345" cy="300" r="48" fill="none" stroke="#ffffff" stroke-opacity=".12"/>';
+    $('spin').innerHTML = spin;
+  })();
+
+  function setLine(el, p1, p2){
+    el.setAttribute('x1', f(p1.x)); el.setAttribute('y1', f(p1.y));
+    el.setAttribute('x2', f(p2.x)); el.setAttribute('y2', f(p2.y));
+  }
+  function place(el, p, dy){ el.setAttribute('x', f(p.x)); el.setAttribute('y', f(p.y + (dy||0))); }
+  // Put a label beside a body on the orbit, ahead of it (dir 1) or behind it (dir -1)
+  function besideTangent(el, c, ang, dir, dist){
+    var q = ang*Math.PI/180, tx = -Math.sin(q)*dir, ty = -Math.cos(q)*dir;
+    var anchor = tx < -0.45 ? 'end' : (tx > 0.45 ? 'start' : 'middle');
+    var dy = anchor === 'middle' ? (ty > 0 ? 14 : -4) : 5;
+    el.setAttribute('text-anchor', anchor);
+    place(el, { x: c.x + tx*dist, y: c.y + ty*dist }, dy);
+  }
+
+  // ---------- Diagram ----------
+  function renderDiagram(){
+    var t = state.t, b = beachAng(t), m = moonAng(t);
+    var rotW = 'rotate(' + f(-m) + ' ' + CX + ' ' + CY + ')';
+    $('water').setAttribute('transform', rotW);
+    $('clipWater').setAttribute('transform', rotW);
+    var rotB = 'rotate(' + f(-b) + ' ' + CX + ' ' + CY + ')';
+    $('spin').setAttribute('transform', rotB);
+    $('beachSpin').setAttribute('transform', rotB);
+
+    var mp = pt(RO, m);
+    $('moon').setAttribute('transform', 'translate(' + f(mp.x) + ' ' + f(mp.y) + ')');
+    setLine($('axis'), pt(RA + 24, m + 180), pt(RO - RM - 4, m));
+
+    var showG = state.ghost && !state.frozen && t >= 24 - 1e-9;
+    $('ghostGroup').style.display = showG ? '' : 'none';
+    $('bulgeNear').style.display = showG ? 'none' : '';
+    $('bulgeFar').style.display = showG ? 'none' : '';
+    if (!showG){
+      $('moonLabel').setAttribute('text-anchor', 'middle');
+      place($('moonLabel'), pt(RO + 34, m), 5);
+      place($('bulgeNear'), pt(RA + 18, m), 5);
+      place($('bulgeFar'), pt(RA + 18, m + 180), 5);
+    } else {
+      var g = moonAng(t - 24), gp = pt(RO, g);
+      // Moon label on the side it is moving toward, ghost label on the side it came from
+      besideTangent($('moonLabel'), mp, m, 1, 28);
+      besideTangent($('ghostLabel'), gp, g, -1, 28);
+      $('ghostMoon').setAttribute('cx', f(gp.x)); $('ghostMoon').setAttribute('cy', f(gp.y));
+      setLine($('ghostLine'), pt(RE + 4, g), pt(RO - RM - 4, g));
+      var a1 = pt(RARC, g + 1), a2 = pt(RARC, m - 1);
+      $('arc').setAttribute('d', 'M ' + f(a1.x) + ' ' + f(a1.y) + ' A ' + RARC + ' ' + RARC + ' 0 0 0 ' + f(a2.x) + ' ' + f(a2.y));
+      var focus = state.step === 3 || state.step === 4;
+      $('arc').classList.toggle('focus', focus);
+      var al = $('arcLabel');
+      al.classList.toggle('focus', focus);
+      al.textContent = focus ? 'Moon moved about 12\u00b0' : 'about 12\u00b0';
+      var mid = (g + m)/2, rc = Math.cos(mid*Math.PI/180);
+      al.setAttribute('text-anchor', rc < -0.5 ? 'start' : (rc > 0.5 ? 'end' : 'middle'));
+      place(al, pt(RARC - 18, mid), 5);
+    }
+
+    var showBL = state.step >= 2 && state.step <= 4;
+    $('beachLine').style.display = showBL ? '' : 'none';
+    if (showBL) setLine($('beachLine'), pt(RE + 9, b), pt(RO - RM - 4, b));
+
+    var lv = level(t), bp = pt(RE, b);
+    $('ring').setAttribute('cx', f(bp.x)); $('ring').setAttribute('cy', f(bp.y));
+    $('ring').classList.toggle('on', lv > 0.985);
+    var bl = $('beachLabel'), q = b*Math.PI/180, c = Math.cos(q), sn = Math.sin(q);
+    var anchorB = c > 0.35 ? 'start' : (c < -0.35 ? 'end' : 'middle');
+    var dyB = sn < -0.35 ? 14 : (sn > 0.35 ? -2 : 5);
+    bl.setAttribute('text-anchor', anchorB);
+    place(bl, pt(RE + 26, b), dyB);
+    bl.textContent = lv > 0.985 ? 'Our beach: high tide' : 'Our beach';
+  }
+
+  // ---------- Readouts ----------
+  function renderReadouts(){
+    var t = state.t, c = clockOf(t), lv = level(t);
+    $('clockDay').textContent = 'Day ' + c.day;
+    $('clockTime').textContent = c.time;
+    $('elapsed').textContent = 'Time since start: ' + elapsedText(t);
+    $('moonMoved').textContent = state.frozen ? 'Moon is frozen in place' :
+      'Moon has moved ' + (MOON_RATE*t).toFixed(1) + '\u00b0 along its orbit';
+    $('gFill').style.height = (6 + lv*88).toFixed(1) + '%';
+    $('tideState').textContent = lv > 0.985 ? 'High tide' : (lv < 0.015 ? 'Low tide' : (rising(t) ? 'Water rising' : 'Water falling'));
+    $('slider').value = t;
+    $('play').textContent = state.playing ? 'Pause' : 'Play';
+  }
+
+  // ---------- Tide record ----------
+  function renderChart(){
+    var t = state.t, P = period();
+    var X0 = 52, X1 = 268, TOP = 24, RH = 30, GAP = 6, C1 = 286, C2 = 362, pxH = (X1 - X0)/24;
+    var head = '', rows = '', dots = '', texts = '', cursor = '', A = [], B = [];
+    ['12 AM','6 AM','12 PM','6 PM','12 AM'].forEach(function(lab, i){
+      head += '<text x="' + f(X0 + i*6*pxH) + '" y="13" class="tick" text-anchor="' + (i === 0 ? 'start' : (i === 4 ? 'end' : 'middle')) + '">' + lab + '</text>';
+    });
+    head += '<text x="' + C1 + '" y="13" class="tick">High tide times</text>';
+    var curDay = clockOf(t).day;
+
+    for (var d = 1; d <= 7; d++){
+      var y0 = TOP + (d-1)*(RH + GAP), yb = y0 + RH;
+      var rs = (d-1)*24 - START_CLOCK, re = d*24 - START_CLOCK;
+      rows += '<rect x="' + X0 + '" y="' + y0 + '" width="' + (X1 - X0) + '" height="' + RH + '" class="rowbg"/>';
+      for (var i = 1; i < 4; i++){ var gx = f(X0 + i*6*pxH); rows += '<line x1="' + gx + '" x2="' + gx + '" y1="' + y0 + '" y2="' + yb + '" class="grid"/>'; }
+      rows += '<text x="0" y="' + (y0 + RH/2 + 5) + '" class="rowlab' + (d === curDay ? ' cur' : '') + '">Day ' + d + '</text>';
+
+      var a = Math.max(0, rs), e = Math.min(t, re);
+      if (e > a){
+        var xOf = function(tt){ return X0 + (tt - rs)*pxH; };
+        var yOf = function(tt){ return yb - 2 - level(tt)*(RH - 5); };
+        var n = Math.max(2, Math.ceil((e - a)/0.2)), pts = [];
+        for (var j = 0; j <= n; j++){ var tt = a + (e - a)*j/n; pts.push(f(xOf(tt)) + ' ' + f(yOf(tt))); }
+        rows += '<path class="area" d="M' + f(xOf(a)) + ' ' + yb + ' L' + pts.join(' L') + ' L' + f(xOf(e)) + ' ' + yb + ' Z"/>';
+        rows += '<path class="wline" d="M' + pts.join(' L') + '"/>';
+      }
+
+      var times = [];
+      for (var k = Math.max(0, Math.ceil(rs/P - 1e-9)); k*P < re - 1e-9; k++){
+        var tk = k*P;
+        if (tk > t + 1e-6) break;
+        var x = X0 + (tk - rs)*pxH, y = yb - 2 - (RH - 5);
+        (k % 2 === 0 ? A : B).push({ x:x, y:y });
+        var lab = fmtClock(Math.round((START_CLOCK + tk)*60));
+        dots += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="5" class="dot"><title>Day ' + d + ': high tide at ' + lab + '</title></circle>';
+        times.push(lab);
+      }
+      times.forEach(function(lab, i){ texts += '<text x="' + (i ? C2 : C1) + '" y="' + (y0 + RH/2 + 5) + '" class="tt">' + lab + '</text>'; });
+
+      if (d === curDay && t >= rs){
+        var cx = f(X0 + (t - rs)*pxH);
+        cursor = '<line x1="' + cx + '" x2="' + cx + '" y1="' + (y0 - 2) + '" y2="' + (yb + 2) + '" class="cursor"/>';
+      }
+    }
+    function poly(arr){ return arr.length > 1 ? '<polyline class="trend" points="' + arr.map(function(p){ return f(p.x) + ',' + f(p.y); }).join(' ') + '"/>' : ''; }
+    $('chart').innerHTML = head + rows + poly(A) + poly(B) + cursor + dots + texts;
+
+    $('recordNote').textContent = t < 24 ? '' :
+      (state.frozen ? 'With the Moon frozen, high tide happens at the same times every day.' :
+                      'Each day\u2019s high tides come about 50 minutes later than the day before.');
+  }
+
+  function render(){ renderDiagram(); renderReadouts(); renderChart(); }
+
+  // ---------- Walkthrough ----------
+  var STEPS = [
+    { t:0, dur:500,
+      html:'This is Earth seen from above the North Pole. The Moon\u2019s gravity pulls the ocean into two <strong>bulges</strong>: one facing the Moon and one on the far side. Our beach (orange dot) is lined up with the Moon, so it is <strong>high tide</strong> at 6:00 AM.' },
+    { t:LUNAR_DAY/2, dur:3400,
+      html:'Earth <strong>rotates</strong> (spins) once every 24 hours. About 12 hours and 25 minutes later, the beach passes through the <strong>other bulge</strong>. That is the second high tide of the day, at 6:25 PM.' },
+    { t:24, dur:2600,
+      html:'Earth has made <strong>one full spin</strong>. It is 6:00 AM again, and the beach is back in the same spot facing the Sun. But look at the water gauge: the beach is <strong>not</strong> at high tide yet.' },
+    { t:24, dur:0,
+      html:'While Earth was spinning, the Moon kept moving along its <strong>orbit</strong>, about 12\u00b0 in one day, in the same direction Earth spins. The bulges follow the Moon, so the high tide bulge is now a little <strong>ahead</strong> of our beach.' },
+    { t:LUNAR_DAY, dur:3000,
+      html:'Earth has to keep turning to <strong>catch up</strong>. Earth turns 15\u00b0 every hour, so catching up takes about <strong>50 more minutes</strong>. High tide is now at <strong>6:50 AM</strong>, not 6:00 AM.<span class="aside">It is like running laps while a friend walks ahead of you on the track. After one lap you still have a little farther to go to catch them.</span>' },
+    { t:TMAX, dur:9500, linear:true,
+      html:'This happens <strong>every day</strong>. Watch the tide record: each day\u2019s high tides come about <strong>50 minutes later</strong> than the day before. By Day 7, the morning high tide is at 11:00 AM.' },
+    { t:null, quiz:true,
+      html:'<strong>Check yourself:</strong> High tide at a beach is at 3:00 PM on Monday. About when will the afternoon high tide happen on Tuesday?' },
+    { t:null, freeze:true,
+      html:'<strong>Try it:</strong> Check <strong>Freeze the Moon</strong>, press <strong>Reset</strong>, then press <strong>Play</strong>. What happens to the high tide times in the tide record? Explain why, using the word <em>orbit</em>.' }
+  ];
+
+  var QUIZ_FB = [
+    'Not quite. That would be true if the Moon stood still. The Moon moves along its orbit, so Earth needs extra time to catch up.',
+    'Yes. The Moon moved about 12\u00b0 ahead, so Earth needs about 50 more minutes to line the beach up with the bulge again.',
+    'Not quite. The Moon moves the same direction Earth spins, so the beach has to turn farther, not less. High tide comes later, not earlier.'
+  ];
+
+  (function buildDots(){
+    var h = '';
+    for (var i = 0; i < STEPS.length; i++) h += '<button type="button" data-s="' + i + '" aria-label="Go to step ' + (i+1) + '"></button>';
+    $('dots').innerHTML = h;
+    Array.prototype.forEach.call($('dots').children, function(btn){
+      btn.addEventListener('click', function(){ goStep(+btn.getAttribute('data-s')); });
+    });
+  })();
+
+  function renderWalk(){
+    var s = STEPS[state.step];
+    $('stepNum').textContent = 'Step ' + (state.step + 1) + ' of ' + STEPS.length;
+    $('stepText').innerHTML = s.html;
+    $('quiz').hidden = !s.quiz;
+    $('freezeLabel').classList.toggle('callout', !!s.freeze);
+    $('back').disabled = state.step === 0;
+    $('next').disabled = state.step === STEPS.length - 1;
+    Array.prototype.forEach.call($('dots').children, function(btn, i){
+      btn.classList.toggle('cur', i === state.step);
+      btn.classList.toggle('done', i < state.step);
+    });
+  }
+
+  function goStep(i){
+    state.step = clamp(i, 0, STEPS.length - 1);
+    var s = STEPS[state.step];
+    stopPlay();
+    if (!s.freeze) setFrozen(false);
+    if (state.step >= 2) setGhost(true);
+    if (s.t !== null){
+      if (s.dur === 0 || s.t < state.t - 1e-6){ state.anim = null; state.t = s.t; }
+      else animateTo(s.t, s.dur, s.linear);
+    }
+    if (s.quiz) resetQuiz();
+    renderWalk();
+    render();
+  }
+
+  function resetQuiz(){
+    Array.prototype.forEach.call($('quiz').querySelectorAll('button'), function(b){ b.classList.remove('right','wrong'); });
+    $('quizFeedback').textContent = '';
+  }
+  Array.prototype.forEach.call($('quiz').querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){
+      var a = +b.getAttribute('data-a');
+      resetQuiz();
+      b.classList.add(a === 1 ? 'right' : 'wrong');
+      $('quizFeedback').textContent = QUIZ_FB[a];
+    });
+  });
+
+  // ---------- Time control ----------
+  function animateTo(target, dur, linear){
+    state.playing = false;
+    state.anim = { from: state.t, to: clamp(target, 0, TMAX), dur: Math.max(1, dur), linear: !!linear, start: null };
+  }
+  function stopPlay(){ state.playing = false; }
+  function setFrozen(v){ state.frozen = v; $('freeze').checked = v; }
+  function setGhost(v){ state.ghost = v; $('ghost').checked = v; }
+
+  var last = null;
+  function frame(ts){
+    if (state.anim){
+      var a = state.anim;
+      if (a.start === null) a.start = ts;
+      var p = Math.min(1, (ts - a.start)/a.dur);
+      var e = a.linear ? p : (p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2)/2);
+      state.t = a.from + (a.to - a.from)*e;
+      if (p >= 1){ state.t = a.to; state.anim = null; }
+      render();
+    } else if (state.playing && last !== null){
+      state.t = Math.min(TMAX, state.t + state.speed*(ts - last)/1000);
+      if (state.t >= TMAX) state.playing = false;
+      render();
+    }
+    last = ts;
+    requestAnimationFrame(frame);
+  }
+
+  $('play').addEventListener('click', function(){
+    state.anim = null;
+    if (!state.playing && state.t >= TMAX - 1e-6) state.t = 0;
+    state.playing = !state.playing;
+    render();
+  });
+  $('nextHigh').addEventListener('click', function(){
+    var P = period(), k = Math.floor((state.t + 0.01)/P) + 1, tk = k*P;
+    if (tk > TMAX) return;
+    animateTo(tk, clamp((tk - state.t)*260, 600, 3200));
+  });
+  $('plusHour').addEventListener('click', function(){ animateTo(state.t + 1, 600); });
+  $('reset').addEventListener('click', function(){ state.anim = null; stopPlay(); state.t = 0; render(); });
+  $('speed').addEventListener('change', function(){ state.speed = +this.value; });
+  $('slider').addEventListener('input', function(){ state.anim = null; stopPlay(); state.t = +this.value; render(); });
+  $('freeze').addEventListener('change', function(){ state.frozen = this.checked; render(); });
+  $('ghost').addEventListener('change', function(){ state.ghost = this.checked; render(); });
+  $('back').addEventListener('click', function(){ goStep(state.step - 1); });
+  $('next').addEventListener('click', function(){ goStep(state.step + 1); });
+
+  // For screenshots and testing: ?step=N&t=hours
+  var qs = new URLSearchParams(location.search);
+  goStep(qs.has('step') ? (+qs.get('step') - 1) : 0);
+  if (qs.has('t')){ state.anim = null; state.t = +qs.get('t'); }
+  if (qs.has('freeze')) setFrozen(true);
+  render();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
